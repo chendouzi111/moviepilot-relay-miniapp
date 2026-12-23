@@ -1,0 +1,10 @@
+<view wx:if="{{adminUrl && !failed}}" class="gateway-web">
+  <web-view src="{{adminUrl}}" binderror="onWebError"></web-view>
+</view>
+<view wx:else class="gateway-fallback">
+  <view class="title">网关管理</view>
+  <view wx:if="{{base}}" class="addr">当前网关：{{base}}</view>
+  <view wx:if="{{adminUrl}}" class="url">{{adminUrl}}</view>
+  <view class="tip">如果无法在小程序内嵌打开管理页，请复制地址到手机浏览器中打开。</view>
+  <view wx:if="{{adminUrl}}" class="btn" bindtap="onCopy">复制管理页地址</view>
+</view>

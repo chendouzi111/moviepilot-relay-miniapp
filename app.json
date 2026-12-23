@@ -2,7 +2,8 @@
   "pages": [
     "pages/relay/relay",
     "pages/chat/chat",
-    "pages/login/login"
+    "pages/login/login",
+    "pages/gateway/gateway"
   ],
   "window": {
     "navigationBarTitleText": "MoviePilot 助手",

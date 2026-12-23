@@ -1,0 +1,7 @@
+.gateway-web { width: 100%; height: 100vh; }
+.gateway-fallback { min-height: 100vh; box-sizing: border-box; padding: 80rpx 40rpx; background: #D1D1D6; color: #18181B; }
+.gateway-fallback .title { font-size: 40rpx; font-weight: 700; margin-bottom: 32rpx; }
+.gateway-fallback .addr { font-size: 26rpx; color: rgba(60,60,67,0.75); word-break: break-all; margin-bottom: 16rpx; }
+.gateway-fallback .url { font-size: 28rpx; background: rgba(255,255,255,0.55); border-radius: 20rpx; padding: 24rpx; word-break: break-all; margin-bottom: 24rpx; }
+.gateway-fallback .tip { font-size: 24rpx; color: rgba(60,60,67,0.65); line-height: 1.7; margin-bottom: 32rpx; }
+.gateway-fallback .btn { text-align: center; padding: 26rpx 0; border-radius: 999rpx; background: #8D51F9; color: #fff; font-size: 30rpx; font-weight: 600; }

@@ -5,17 +5,53 @@ const auth = require('./auth');
 const nacl = require('./tweetnacl');
 
 const KEY_SESSION = 'mp_relay_session';
+const KEY_SESSIONS = 'mp_relay_sessions';
 const KEY_SITES = 'mp_relay_sites';
 const KEY_ACTIVE = 'mp_relay_active';
 
 const B64CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
+function normalizeBase(url) {
+  let base = String(url || '').trim().replace(/\/+$/, '');
+  if (!base) return '';
+  if (!/^https:\/\//i.test(base)) throw new Error('网关地址必须使用 HTTPS');
+  return base;
+}
+
+function defaultBase() {
+  try { return normalizeBase(config.relayBaseUrl); } catch (e) { return ''; }
+}
+
 function isRelayMode() {
-  return !!String(config.relayBaseUrl || '').trim();
+  // 统一版小程序始终以共享网关模式运行；未扫码/未配置默认地址时显示扫码入口
+  return true;
 }
 
 function relayBase() {
-  return String(config.relayBaseUrl || '').trim().replace(/\/+$/, '');
+  const site = currentSite();
+  if (site && site.gateway_base) return normalizeBase(site.gateway_base);
+  return defaultBase();
+}
+
+function gatewayBaseForSite(siteId) {
+  const site = cachedSites().filter((s) => s.site_id === siteId)[0];
+  return normalizeBase((site && site.gateway_base) || config.relayBaseUrl || '');
+}
+
+function gatewayAdminUrl(base) {
+  const b = normalizeBase(base || relayBase());
+  return b ? b + '/admin' : '';
+}
+
+function gatewayBases() {
+  const set = {};
+  cachedSites().forEach((s) => {
+    const b = normalizeBase((s && s.gateway_base) || '');
+    if (b) set[b] = true;
+  });
+  const def = defaultBase();
+  if (def) set[def] = true;
+  return Object.keys(set);
 }
 
 function b64encode(bytes) {
@@ -152,8 +188,33 @@ function setStorage(key, value) {
   try { wx.setStorageSync(key, value); } catch (e) { /* ignore */ }
 }
 
-function sessionToken() {
-  return getStorage(KEY_SESSION, '') || '';
+function sessionsMap() {
+  const m = getStorage(KEY_SESSIONS, {});
+  return m && typeof m === 'object' ? m : {};
+}
+
+function saveSessionsMap(map) {
+  setStorage(KEY_SESSIONS, map || {});
+}
+
+function sessionToken(base) {
+  const b = normalizeBase(base || relayBase());
+  if (b) {
+    const token = sessionsMap()[b];
+    if (token) return token;
+  }
+  // 兼容旧版单网关会话
+  if (b && b === defaultBase()) return getStorage(KEY_SESSION, '') || '';
+  return '';
+}
+
+function setSessionToken(base, token) {
+  const b = normalizeBase(base);
+  if (!b) return;
+  const m = sessionsMap();
+  if (token) m[b] = token; else delete m[b];
+  saveSessionsMap(m);
+  if (b === defaultBase()) setStorage(KEY_SESSION, token || '');
 }
 
 function cachedSites() {
@@ -183,12 +244,14 @@ function currentSite() {
 // ---- HTTP 基础请求（网关会话 token）----
 function relayHttp(method, path, data, options) {
   const opts = options || {};
+  const base = normalizeBase(opts.base || relayBase());
+  if (!base) return Promise.reject(new Error('请先扫描绑定二维码连接网关'));
   return new Promise((resolve, reject) => {
     const header = Object.assign({ 'Content-Type': 'application/json' }, opts.header || {});
-    const token = sessionToken();
+    const token = opts.token || sessionToken(base);
     if (opts.useSession !== false && token) header.Authorization = 'Bearer ' + token;
     wx.request({
-      url: relayBase() + path,
+      url: base + path,
       method: method || 'GET',
       header,
       data,
@@ -225,77 +288,106 @@ function currentMiniAppId() {
   }
 }
 
-function login() {
+function normalizeSite(site, base) {
+  const copy = Object.assign({}, site || {});
+  if (!copy.gateway_base) copy.gateway_base = normalizeBase(base);
+  return copy;
+}
+
+function mergeSitesForBase(base, sites) {
+  const b = normalizeBase(base);
+  const rest = cachedSites().filter((s) => normalizeBase(s.gateway_base || config.relayBaseUrl) !== b);
+  saveSites(rest.concat((sites || []).map((s) => normalizeSite(s, b))));
+}
+
+function loginFor(base) {
+  const b = normalizeBase(base);
+  if (!b) return Promise.reject(new Error('请先扫描绑定二维码连接网关'));
   return wxLoginCode()
-    .then((code) => relayHttp('POST', '/api/relay/auth/wx', { code, appid: currentMiniAppId() }, { useSession: false }))
+    .then((code) => relayHttp('POST', '/api/relay/auth/wx', { code, appid: currentMiniAppId() }, { useSession: false, base: b }))
     .then((res) => {
       if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
       const data = res.body.data || {};
-      setStorage(KEY_SESSION, data.token || '');
-      saveSites(data.sites || []);
-      return { token: data.token || '', sites: data.sites || [] };
+      setSessionToken(b, data.token || '');
+      const sites = (data.sites || []).map((s) => normalizeSite(s, b));
+      mergeSitesForBase(b, sites);
+      return { base: b, token: data.token || '', sites };
     });
 }
 
+function login() {
+  return loginFor(relayBase());
+}
+
 function refreshSites() {
-  if (!sessionToken()) return login();
-  return relayHttp('GET', '/api/relay/sites').then((res) => {
-    if (res.statusCode === 401) return login();
-    if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
-    const sites = (res.body.data && res.body.data.sites) || [];
-    saveSites(sites);
-    return { token: sessionToken(), sites };
-  });
+  const bases = gatewayBases();
+  if (!bases.length) return Promise.resolve({ token: '', sites: cachedSites() });
+  const base = relayBase() || bases[0];
+  return loginFor(base).then((result) => ({ token: sessionToken(base), sites: cachedSites() }));
 }
 
 function bootstrap() {
-  // 每次打开都静默 wx.login：只返回这个微信号绑定过的站点
-  return login().then((result) => {
-    // 清理已解绑站点的本地设备密钥没有关系；active 若已失效则清空
-    saveSites(result.sites || []);
+  const bases = gatewayBases();
+  if (!bases.length) {
+    return Promise.resolve({ token: '', sites: cachedSites() });
+  }
+  const errors = [];
+  let chain = Promise.resolve();
+  bases.forEach((base) => {
+    chain = chain.then(() => loginFor(base).catch((err) => { errors.push(err); }));
+  });
+  return chain.then(() => {
+    const sites = cachedSites();
     const active = getStorage(KEY_ACTIVE, '');
-    if (active && !(result.sites || []).some((s) => s.site_id === active)) {
+    if (active && !sites.some((s) => s.site_id === active)) {
       setStorage(KEY_ACTIVE, '');
     }
-    return result;
+    if (!sites.length && errors.length === bases.length) throw errors[0];
+    return { token: sessionToken(relayBase()), sites, errors: errors.map((e) => (e && e.message) || String(e)) };
   });
 }
 
 function parseScanPayload(raw) {
   const text = String(raw || '').trim();
   let token = '';
+  let base = '';
+  let obj = null;
   try {
-    const obj = JSON.parse(text);
+    obj = JSON.parse(text);
     token = obj && (obj.t || obj.token) || '';
+    base = obj && (obj.u || obj.gateway_base) || '';
   } catch (e) {
-    // 也允许插件直接显示纯 token
     if (/^[A-Za-z0-9_-]{16,64}$/.test(text)) token = text;
   }
   if (!token) throw new Error('二维码内容无法识别');
-  return token;
+  if (base) base = normalizeBase(base);
+  else base = defaultBase();
+  if (!base) throw new Error('二维码缺少网关地址，请更新插件后重新生成');
+  return { token, gateway_base: base };
 }
 
-function pairPreview(token) {
-  return relayHttp('POST', '/api/relay/pair/info', { token }).then((res) => {
+function pairPreview(token, base) {
+  return relayHttp('POST', '/api/relay/pair/info', { token }, { base: normalizeBase(base || defaultBase()) }).then((res) => {
     if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
     return Object.assign({ token }, res.body.data || {});
   });
 }
 
-function completePair(token) {
+function completePair(token, base) {
+  const b = normalizeBase(base || defaultBase());
   let siteInfo = null;
   return ensureRandom(64)
-    .then(() => pairPreview(token))
+    .then(() => pairPreview(token, b))
     .then((info) => {
       siteInfo = info;
       const keyPair = nacl.box.keyPair.fromSecretKey(randBytes(32));
-      const deviceId = 'dev_' + Array.from(randBytes(8)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const deviceId = 'dev_' + Array.from(randBytes(8)).map((x) => x.toString(16).padStart(2, '0')).join('');
       const pub = b64encode(keyPair.publicKey);
       return relayHttp('POST', '/api/relay/pair/complete', {
         token,
         device_id: deviceId,
         device_pubkey: pub
-      }).then((res) => {
+      }, { base: b }).then((res) => {
         if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
         const data = res.body.data || {};
         setStorage('mp_relay_dev_' + data.site_id, {
@@ -303,7 +395,9 @@ function completePair(token) {
           priv: b64encode(keyPair.secretKey),
           pub
         });
-        return Object.assign({}, info, data);
+        const site = normalizeSite(Object.assign({}, siteInfo, data), b);
+        setStorage(KEY_ACTIVE, site.site_id);
+        return loginFor(b).then(() => site);
       });
     });
 }
@@ -311,7 +405,8 @@ function completePair(token) {
 function unbindSite(siteId) {
   const sid = String(siteId || '').trim();
   if (!sid) return Promise.reject(new Error('缺少站点 ID'));
-  return relayHttp('POST', '/api/relay/site/unbind', { site_id: sid }).then((res) => {
+  const base = gatewayBaseForSite(sid);
+  return relayHttp('POST', '/api/relay/site/unbind', { site_id: sid }, { base }).then((res) => {
     if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
     try { wx.removeStorageSync('mp_relay_dev_' + sid); } catch (e) { /* ignore */ }
     try { wx.removeStorageSync('mp_relay_auth_' + sid); } catch (e) { /* ignore */ }
@@ -391,12 +486,14 @@ function prepareRpc(siteId, options) {
   if (!site) return Promise.reject(new Error('尚未选择 NAS'));
   const dev = deviceKeyRecord(site.site_id);
   if (!dev) return Promise.reject(new Error('本机未绑定该 NAS'));
-  if (!sessionToken()) return Promise.reject(new Error('微信登录已失效'));
+  const base = normalizeBase(site.gateway_base || config.relayBaseUrl || '');
+  if (!base) return Promise.reject(new Error('站点缺少网关地址，请重新扫码绑定'));
+  if (!sessionToken(base)) return Promise.reject(new Error('微信登录已失效'));
   return ensureRandom(32).then(() => {
     const shared = sharedKeyFor(site, dev.priv);
     const inner = buildInner(options);
     const box = encryptInner(inner, shared);
-    return { site, dev, shared, box };
+    return { site, dev, shared, box, base };
   });
 }
 
@@ -406,10 +503,10 @@ function request(options, siteId) {
     return relayHttp('POST', '/api/relay/rpc/' + encodeURIComponent(ctx.site.site_id), {
       device_id: ctx.dev.device_id,
       box: ctx.box
-    }, { timeout: options.timeout || 30000 }).then((res) => {
+    }, { timeout: options.timeout || 30000, base: ctx.base }).then((res) => {
       if (res.statusCode === 401) {
-        // 网关会话失效：尝试静默续期一次
-        return login().then(() => prepareRpc(siteId, options)).then((ctx2) => relayRpcCall(ctx2, options));
+        // 网关会话失效：只对当前站点所属网关静默续期一次
+        return loginFor(ctx.base).then(() => prepareRpc(siteId, options)).then((ctx2) => relayRpcCall(ctx2, options));
       }
       return relayRpcCall(ctx, options, res);
     });
@@ -432,7 +529,7 @@ function relayRpcCall(ctx, options, preRes) {
   return relayHttp('POST', '/api/relay/rpc/' + encodeURIComponent(ctx.site.site_id), {
     device_id: ctx.dev.device_id,
     box: ctx.box
-  }, { timeout: options.timeout || 30000 }).then(run);
+  }, { timeout: options.timeout || 30000, base: ctx.base }).then(run);
 }
 
 // SSE 流：NDJSON 每行 {"box": "..."}；第一段解密为 JSON 头，之后为原始 SSE 字节
@@ -455,13 +552,13 @@ function stream(options, handlers, siteId) {
   };
   prepareRpc(siteId, options).then((ctx) => {
     task = wx.request({
-      url: relayBase() + '/api/relay/rpc/' + encodeURIComponent(ctx.site.site_id),
+      url: ctx.base + '/api/relay/rpc/' + encodeURIComponent(ctx.site.site_id),
       method: 'POST',
       enableChunked: true,
       timeout: options.timeout || 180000,
       header: {
         'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + sessionToken()
+        Authorization: 'Bearer ' + sessionToken(ctx.base)
       },
       data: JSON.stringify({ device_id: ctx.dev.device_id, box: ctx.box, stream: true }),
       success: (res) => {
@@ -519,6 +616,9 @@ function stream(options, handlers, siteId) {
 module.exports = {
   isRelayMode,
   relayBase,
+  gatewayBaseForSite,
+  gatewayAdminUrl,
+  gatewayBases,
   bootstrap,
   refreshSites,
   login,

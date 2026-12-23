@@ -5,6 +5,11 @@
     <view class="subtitle">只显示这个微信号已绑定的 NAS</view>
   </view>
 
+  <view wx:if="{{gatewayBase}}" class="gateway-bar">
+    <view class="gateway-url">当前网关：{{gatewayBase}}</view>
+    <view class="gateway-btn" bindtap="onGoManage">网关管理</view>
+  </view>
+
   <view wx:if="{{loading}}" class="state">正在连接网关…</view>
   <view wx:if="{{!loading && error}}" class="state error">
     <view>{{error}}</view>
@@ -25,10 +30,10 @@
       </view>
       <view class="site-ops">
         <view class="site-unbind" data-id="{{item.site_id}}" data-name="{{item.name || item.site_id}}" catchtap="onUnbindSite">解绑</view>
-        <view class="site-arrow">进入 ›</view>
+        <view class="site-arrow">{{item.site_id === activeSiteId ? '已选择' : '选择'}}</view>
       </view>
     </view>
-    <view wx:if="{{activeSiteId}}" class="btn primary" bindtap="onGoLogin">继续使用当前 NAS</view>
+    <view wx:if="{{activeSiteId}}" class="btn primary" bindtap="onGoLogin">进入当前 NAS</view>
     <view class="btn primary {{busy ? 'disabled' : ''}}" bindtap="onBindNas">{{busy ? '处理中…' : '绑定新的 NAS'}}</view>
     <view class="btn ghost" bindtap="onRefresh">刷新列表</view>
   </view>
