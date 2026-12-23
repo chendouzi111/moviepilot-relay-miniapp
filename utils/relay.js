@@ -217,9 +217,17 @@ function wxLoginCode() {
   });
 }
 
+function currentMiniAppId() {
+  try {
+    return (wx.getAccountInfoSync().miniProgram.appId || '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
 function login() {
   return wxLoginCode()
-    .then((code) => relayHttp('POST', '/api/relay/auth/wx', { code }, { useSession: false }))
+    .then((code) => relayHttp('POST', '/api/relay/auth/wx', { code, appid: currentMiniAppId() }, { useSession: false }))
     .then((res) => {
       if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
       const data = res.body.data || {};
