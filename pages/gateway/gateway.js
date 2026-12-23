@@ -137,6 +137,8 @@ Page({
 
   onToggleSite(e) {
     const siteId = e.currentTarget.dataset.site;
+    const target = (this.data.sites || []).filter((s) => s.site_id === siteId)[0];
+    if (!target || !target.members || !target.members.length) return;
     const sites = this.data.sites.map((s) => s.site_id === siteId ? Object.assign({}, s, { expanded: !s.expanded }) : s);
     this.setData({ sites });
   },
