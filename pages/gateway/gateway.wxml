@@ -109,7 +109,7 @@
 
     <view class="section-head">
       <view class="card-title">站点授权</view>
-      <view class="section-hint">← 左右滑动查看全部列 →</view>
+      <view class="section-hint">点击站点名称展开用户</view>
     </view>
 
     <scroll-view class="table-scroll" scroll-x enhanced show-scrollbar="{{false}}">
