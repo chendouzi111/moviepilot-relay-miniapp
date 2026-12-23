@@ -112,7 +112,7 @@
       <view class="section-hint">点击站点名称展开用户</view>
     </view>
 
-    <scroll-view class="table-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="table-scroll">
       <view class="table">
         <view class="tr tr-head">
           <view class="th c-site">站点名称</view>
@@ -151,7 +151,7 @@
               <text wx:else class="muted">—</text>
             </view>
             <view class="td c-save">
-              <button class="mini-btn" data-site="{{site.site_id}}" bindtap="onSaveSite">保存</button>
+              <view class="mini-btn" data-site="{{site.site_id}}" bindtap="onSaveSite">保存</view>
             </view>
           </view>
 
@@ -172,12 +172,12 @@
                 </picker>
               </view>
               <view class="td c-save">
-                <button class="mini-btn" data-site="{{site.site_id}}" data-index="{{mi}}" bindtap="onSaveMember">保存</button>
+                <view class="mini-btn" data-site="{{site.site_id}}" data-index="{{mi}}" bindtap="onSaveMember">保存</view>
               </view>
             </view>
           </block>
         </block>
       </view>
-    </scroll-view>
+    </view>
   </block>
 </view>
