@@ -40,7 +40,8 @@ page { background: #D1D1D6; }
 .ph { color: rgba(60,60,67,0.38); }
 .login-msg { margin-top: 16rpx; min-height: 34rpx; font-size: 24rpx; color: #C0392B; text-align: center; }
 .login-btn {
-  margin-top: 18rpx; height: 94rpx; line-height: 94rpx; border-radius: 999rpx;
+  display: flex; align-items: center; justify-content: center; padding: 0; width: 100%;
+  margin: 18rpx 0 0; height: 94rpx; line-height: normal; border-radius: 999rpx;
   background: linear-gradient(135deg, #9463FF 0%, #7442E8 100%);
   color: #fff; font-size: 31rpx; font-weight: 700; letter-spacing: 4rpx;
   box-shadow: 0 16rpx 34rpx rgba(116, 66, 232, 0.32); border: none;
@@ -83,7 +84,8 @@ page { background: #D1D1D6; }
 .select-box { height: 78rpx; }
 .chevron { font-size: 22rpx; color: #8B80A8; }
 .btn-primary {
-  margin-top: 26rpx; height: 84rpx; line-height: 84rpx; border-radius: 999rpx;
+  display: flex; align-items: center; justify-content: center; padding: 0; width: 100%;
+  margin: 26rpx 0 0; height: 84rpx; line-height: normal; text-align: center; border-radius: 999rpx;
   background: linear-gradient(135deg, #9463FF 0%, #7442E8 100%);
   color: #fff; font-size: 28rpx; font-weight: 700; border: none;
   box-shadow: 0 12rpx 26rpx rgba(116,66,232,0.22);
@@ -121,7 +123,8 @@ page { background: #D1D1D6; }
 }
 .cell-select { height: 62rpx; font-size: 23rpx; border-radius: 14rpx; }
 .mini-btn {
-  width: 96rpx; height: 60rpx; line-height: 60rpx; padding: 0; margin: 0; border-radius: 999rpx;
+  display: flex; align-items: center; justify-content: center;
+  width: 96rpx; height: 60rpx; line-height: normal; padding: 0; margin: 0; border-radius: 999rpx;
   background: #7B45F0; color: #fff; font-size: 22rpx; font-weight: 600; border: none;
 }
 .mini-btn::after { border: none; }
