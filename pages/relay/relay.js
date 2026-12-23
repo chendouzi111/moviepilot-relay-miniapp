@@ -59,6 +59,33 @@ Page({
     }
   },
 
+  onUnbindSite(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {};
+    const siteId = ds.id;
+    const name = ds.name || siteId;
+    if (!siteId || this.data.busy) return;
+    wx.showModal({
+      title: '解绑 NAS',
+      content: '确定解绑「' + name + '」吗？\n解绑后需要重新扫码才能再次访问这台 NAS。',
+      confirmText: '解绑',
+      confirmColor: '#C0392B',
+      success: (res) => {
+        if (!res.confirm) return;
+        this.setData({ busy: true });
+        relay.unbindSite(siteId)
+          .then(() => {
+            wx.showToast({ title: '已解绑', icon: 'success' });
+            this.setData({ busy: false });
+            this.loadSites();
+          })
+          .catch((err) => {
+            this.setData({ busy: false });
+            wx.showToast({ title: (err && err.message) || '解绑失败', icon: 'none' });
+          });
+      }
+    });
+  },
+
   onGoLogin() {
     if (auth.getToken()) wx.reLaunch({ url: '/pages/chat/chat' });
     else wx.reLaunch({ url: '/pages/login/login' });

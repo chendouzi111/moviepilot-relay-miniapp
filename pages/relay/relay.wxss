@@ -38,6 +38,12 @@
 .site-item.active { border-color: #8D51F9; }
 .site-name { font-size: 31rpx; font-weight: 600; }
 .site-meta { margin-top: 8rpx; font-size: 23rpx; color: rgba(60,60,67,0.65); }
+.site-ops { display: flex; align-items: center; flex-shrink: 0; }
+.site-unbind {
+  padding: 8rpx 18rpx; margin-left: 12rpx;
+  font-size: 23rpx; color: #C0392B;
+  background: rgba(255, 255, 255, 0.55); border-radius: 999rpx;
+}
 .site-arrow { color: #8D51F9; font-size: 26rpx; margin-left: 16rpx; }
 
 .btn {

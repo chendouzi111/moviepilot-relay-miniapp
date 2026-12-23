@@ -23,7 +23,10 @@
         <view class="site-name">{{item.name || item.site_id}}<text wx:if="{{item.site_id === activeSiteId}}" class="site-current">当前</text></view>
         <view class="site-meta">安全码 {{item.fingerprint}} · {{item.online ? '在线' : '离线'}} · {{item.role === 'owner' ? '拥有者' : '成员'}}</view>
       </view>
-      <view class="site-arrow">进入 ›</view>
+      <view class="site-ops">
+        <view class="site-unbind" data-id="{{item.site_id}}" data-name="{{item.name || item.site_id}}" catchtap="onUnbindSite">解绑</view>
+        <view class="site-arrow">进入 ›</view>
+      </view>
     </view>
     <view wx:if="{{activeSiteId}}" class="btn primary" bindtap="onGoLogin">继续使用当前 NAS</view>
     <view class="btn primary {{busy ? 'disabled' : ''}}" bindtap="onBindNas">{{busy ? '处理中…' : '绑定新的 NAS'}}</view>

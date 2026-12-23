@@ -300,6 +300,23 @@ function completePair(token) {
     });
 }
 
+function unbindSite(siteId) {
+  const sid = String(siteId || '').trim();
+  if (!sid) return Promise.reject(new Error('缺少站点 ID'));
+  return relayHttp('POST', '/api/relay/site/unbind', { site_id: sid }).then((res) => {
+    if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
+    try { wx.removeStorageSync('mp_relay_dev_' + sid); } catch (e) { /* ignore */ }
+    try { wx.removeStorageSync('mp_relay_auth_' + sid); } catch (e) { /* ignore */ }
+    const sites = cachedSites().filter((s) => s.site_id !== sid);
+    saveSites(sites);
+    if (getStorage(KEY_ACTIVE, '') === sid) {
+      setStorage(KEY_ACTIVE, '');
+      auth.clearAuth();
+    }
+    return res.body.data || {};
+  });
+}
+
 function selectSite(siteId) {
   const site = cachedSites().filter((s) => s.site_id === siteId)[0];
   if (!site) throw new Error('站点不存在');
@@ -499,6 +516,7 @@ module.exports = {
   login,
   pairPreview,
   completePair,
+  unbindSite,
   selectSite,
   currentSite,
   saveMpAuth,
