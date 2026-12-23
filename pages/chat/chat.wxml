@@ -1,0 +1,170 @@
+<view class="page theme-{{theme}}" style="{{themeStyle}}" bindtap="onPageTap">
+  <view class="header-wrap">
+  <view class="topbar">
+    <view class="switch-site" wx:if="{{relayMode}}" bindtap="onSwitchSite">切换 NAS</view>
+    <view class="who">
+      <text class="name">{{user.user_name || '未登录'}}</text>
+      <text class="tag {{roleClass}}">{{roleText}}</text>
+    </view>
+    <view class="actions">
+      <view class="theme-btn" bindtap="onEnablePush">🔔{{pushQuota > 0 ? pushQuota : ''}}</view>
+      <view class="theme-btn" bindtap="onOpenCustomizer">🎨 主题</view>
+      <view class="logout" bindtap="onLogout">退出</view>
+    </view>
+  </view>
+
+  <view wx:if="{{allowed === false}}" class="hint">
+    💡 发送片名即可搜索影视并订阅，例如：流浪地球。点击卡片订阅后，订阅、下载、入库的进度会在这里通知你。
+  </view>
+  <view wx:if="{{mode === 'agent'}}" class="hint agent-hint">
+    🧠 智能体会话中 · 点左侧「退出」回到基础会话
+  </view>
+  <view wx:if="{{mode === 'agent' && agentBusy}}" class="hint agent-busy">
+    ⏳ 智能体正在执行上一轮任务，完成后会自动刷新结果… <text class="agent-stop" bindtap="onStopAgentTask">停止任务</text>
+  </view>
+  </view>
+
+  <scroll-view class="msg-list" scroll-y="{{true}}" scroll-into-view="{{scrollIntoView}}" scroll-with-animation="{{true}}">
+    <view wx:if="{{loading}}" class="empty">正在加载会话…</view>
+    <block wx:else>
+      <view wx:if="{{messages.length === 0}}" class="empty">{{mode === 'agent' ? '和 MoviePilot 智能体说点什么吧' : '发送片名即可搜索并订阅，例如：流浪地球'}}</view>
+      <block wx:for="{{messages}}" wx:key="key">
+        <view id="msg-{{index}}" class="row {{item.role}}">
+          <block wx:if="{{item.cards && item.cards.length}}">
+            <view class="card-group">
+              <view wx:if="{{item.content}}" class="group-title">{{item.content}}</view>
+              <block wx:for="{{item.cards}}" wx:for-item="card" wx:key="key">
+                <view class="card {{card.subscribed ? 'subscribed' : ''}}" data-callback="{{card.callback_data}}" bindtap="onChoiceTap">
+                  <image wx:if="{{card.poster}}" class="card-poster" src="{{card.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+                  <view wx:else class="card-poster card-poster-empty">无海报</view>
+                  <view class="card-body">
+                    <view class="card-title">{{card.title}}{{card.year ? '（' + card.year + '）' : ''}}</view>
+                    <view class="card-meta">{{card.metaText}}</view>
+                    <view wx:if="{{card.extraText}}" class="card-meta">{{card.extraText}}</view>
+                    <view wx:if="{{card.actorsText}}" class="card-line">{{card.actorsText}}</view>
+                    <view wx:if="{{card.overview}}" class="card-desc">{{card.overview}}</view>
+                    <view class="card-btn">{{card.subscribed ? '已订阅' : '点击订阅'}}</view>
+                  </view>
+                </view>
+              </block>
+              <view wx:if="{{item.status === 'streaming'}}" class="typing">正在加载…</view>
+              <block wx:for="{{item.choices}}" wx:for-item="choice" wx:key="key">
+                <view class="pager">
+                  <view class="pager-btn" wx:for="{{choice.buttons}}" wx:for-item="btn" wx:key="callback_data" data-callback="{{btn.callback_data}}" bindtap="onChoiceTap">{{btn.label}}</view>
+                </view>
+              </block>
+            </view>
+          </block>
+          <block wx:elif="{{item.func}}">
+            <view class="func-card">
+              <view class="func-head">
+                <text class="func-title">{{item.func.icon}} {{item.func.title}}</text>
+                <view class="func-close" data-msg="{{item.key}}" data-act="close" bindtap="onFuncAction">✕</view>
+              </view>
+              <view wx:if="{{item.func.loading && !item.func.rows.length}}" class="func-empty">加载中…</view>
+              <view wx:if="{{item.func.error}}" class="func-empty">{{item.func.error}}</view>
+              <block wx:for="{{item.func.rows}}" wx:for-item="row" wx:key="key">
+                <view class="func-row">
+                  <block wx:if="{{!item.func.noPoster}}">
+                    <image wx:if="{{row.poster}}" class="func-poster" src="{{row.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+                    <view wx:else class="func-poster func-poster-empty">无图</view>
+                  </block>
+                  <view class="func-body">
+                    <view class="func-rtitle">{{row.title}}</view>
+                    <view wx:if="{{row.meta}}" class="func-meta">{{row.meta}}</view>
+                    <view wx:if="{{row.progress >= 0}}" class="func-progress">
+                      <view class="func-bar"><view class="func-bar-in" style="width: {{row.progress}}%;"></view></view>
+                      <text class="func-num">{{row.progress}}%</text>
+                    </view>
+                    <view wx:if="{{row.status}}" class="func-meta">{{row.status}}</view>
+                    <view wx:if="{{row.sub}}" class="func-meta">{{row.sub}}</view>
+                    <block wx:if="{{row.lines && row.lines.length}}">
+                      <view wx:for="{{row.lines}}" wx:for-item="ln" wx:key="t" class="func-meta {{ln.warn ? 'func-warn' : ''}}">{{ln.t}}</view>
+                    </block>
+                  </view>
+                  <view wx:if="{{row.actions && row.actions.length}}" class="func-acts">
+                    <view wx:for="{{row.actions}}" wx:for-item="act" wx:key="label" class="func-mini {{act.danger ? 'danger' : ''}}" data-msg="{{item.key}}" data-act="{{act.act}}" data-arg="{{act.arg}}" catchtap="onFuncAction">{{act.label}}</view>
+                  </view>
+                </view>
+              </block>
+              <view wx:if="{{item.func.loading && item.func.rows.length}}" class="func-empty">刷新中…</view>
+              <view wx:if="{{item.func.confirm}}" class="func-confirm">
+                <view class="func-confirm-text">{{item.func.confirm.text}}</view>
+                <view class="func-confirm-row">
+                  <view class="func-mini" data-msg="{{item.key}}" data-act="cancel" bindtap="onFuncAction">取消</view>
+                  <view class="func-mini danger" data-msg="{{item.key}}" data-act="confirm" bindtap="onFuncAction">{{item.func.confirm.okText || '确认'}}</view>
+                </view>
+              </view>
+              <view wx:if="{{item.func.actionBtn}}" class="func-big-btn {{item.func.loading ? 'disabled' : ''}}" data-msg="{{item.key}}" data-act="{{item.func.actionBtn.act}}" bindtap="onFuncAction">{{item.func.loading ? '执行中…' : item.func.actionBtn.label}}</view>
+              <view class="func-foot" wx:if="{{item.func.rows.length && (item.func.page > 1 || item.func.hasMore)}}">
+                <view wx:if="{{item.func.page > 1}}" class="func-btn" data-msg="{{item.key}}" data-act="page" data-arg="{{item.func.page - 1}}" bindtap="onFuncAction">上一页</view>
+                <view wx:if="{{item.func.hasMore}}" class="func-btn" data-msg="{{item.key}}" data-act="page" data-arg="{{item.func.page + 1}}" bindtap="onFuncAction">下一页</view>
+              </view>
+            </view>
+          </block>
+          <view wx:else class="bubble {{item.role}} {{item.notice ? 'notice' : ''}}">
+            <image wx:if="{{item.poster}}" class="poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+            <text class="text" user-select="{{true}}">{{item.content}}</text>
+            <view wx:if="{{item.status === 'streaming' && !item.content}}" class="typing">正在思考…</view>
+            <block wx:for="{{item.choices}}" wx:for-item="choice" wx:key="key">
+              <view class="choice">
+                <text wx:if="{{choice.title}}" class="choice-title">{{choice.title}}</text>
+                <view class="choice-btns">
+                  <view class="choice-btn" wx:for="{{choice.buttons}}" wx:for-item="btn" wx:key="callback_data" data-callback="{{btn.callback_data}}" bindtap="onChoiceTap">{{btn.label}}</view>
+                </view>
+              </view>
+            </block>
+          </view>
+        </view>
+      </block>
+    </block>
+    <view id="msg-bottom" class="bottom-anchor"></view>
+  </scroll-view>
+
+  <view class="composer">
+    <block wx:if="{{mode === 'agent'}}">
+      <view class="left-btn" data-new="1" bindtap="onAgentControl">新会话</view>
+      <view class="left-btn" data-new="0" bindtap="onAgentControl">退出</view>
+    </block>
+    <view wx:else class="left-btn" bindtap="onOpenMenu">功能</view>
+    <input class="input" value="{{inputValue}}" bindinput="onInput" bindconfirm="onSend" confirm-type="send" disabled="{{allowed === null || sending}}" placeholder="{{mode === 'agent' ? '输入消息…' : '输入片名或消息…'}}" placeholder-class="input-placeholder" maxlength="2000" />
+    <view class="send-btn {{(allowed === null || sending || !inputValue) ? 'disabled' : ''}}" bindtap="onSend">发送</view>
+  </view>
+
+  <view wx:if="{{menuOpen}}" class="sheet-mask" bindtap="onCloseMenu">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">功能</view>
+      <block wx:for="{{menuGroups}}" wx:key="title" wx:for-item="grp">
+        <view class="sheet-label">{{grp.title}}</view>
+        <view class="menu-list">
+          <view wx:for="{{grp.items}}" wx:key="key" wx:for-item="mi" class="menu-item {{mi.disabled ? 'disabled' : ''}}" data-key="{{mi.key}}" data-disabled="{{mi.disabled ? '1' : ''}}" bindtap="onPickMenu">
+            <view class="menu-icon">{{mi.icon}}</view>
+            <view class="menu-body">
+              <view class="menu-label">{{mi.label}}{{mi.disabled ? '（暂不可用）' : ''}}</view>
+              <view class="menu-desc">{{mi.desc}}</view>
+            </view>
+            <view class="menu-arrow">›</view>
+          </view>
+        </view>
+      </block>
+      <view class="sheet-done" bindtap="onCloseMenu">关闭</view>
+    </view>
+  </view>
+
+  <view wx:if="{{customizerOpen}}" class="sheet-mask" bindtap="onCloseCustomizer">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">主题设置</view>
+      <view class="sheet-label">外观</view>
+      <view class="opt-row">
+        <view class="opt-chip {{cfgMode === 'light' ? 'active' : ''}}" data-mode="light" bindtap="onPickMode">浅色</view>
+        <view class="opt-chip {{cfgMode === 'dark' ? 'active' : ''}}" data-mode="dark" bindtap="onPickMode">深色</view>
+        <view class="opt-chip {{cfgMode === 'auto' ? 'active' : ''}}" data-mode="auto" bindtap="onPickMode">跟随系统</view>
+      </view>
+      <view class="sheet-label">主题色（MoviePilot 主题色板）</view>
+      <view class="swatches">
+        <view wx:for="{{palette}}" wx:key="value" class="swatch {{cfgPrimary === item.value ? 'active' : ''}}" style="background: {{item.value}};" data-color="{{item.value}}" bindtap="onPickColor"></view>
+      </view>
+      <view class="sheet-done" bindtap="onCloseCustomizer">完成</view>
+    </view>
+  </view>
+</view>

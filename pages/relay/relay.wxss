@@ -1,0 +1,60 @@
+.relay-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 80rpx 40rpx 60rpx;
+  background: #D1D1D6;
+  color: #18181B;
+  display: flex;
+  flex-direction: column;
+}
+
+.head { display: flex; flex-direction: column; align-items: center; margin-bottom: 48rpx; }
+.logo {
+  width: 120rpx; height: 120rpx; border-radius: 30rpx;
+  background: #8D51F9; color: #fff; font-size: 48rpx; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 12rpx 30rpx rgba(141, 81, 249, 0.35);
+}
+.title { margin-top: 24rpx; font-size: 42rpx; font-weight: 700; }
+.subtitle { margin-top: 12rpx; font-size: 26rpx; color: rgba(60,60,67,0.72); }
+
+.state { text-align: center; color: rgba(60,60,67,0.75); font-size: 28rpx; padding: 60rpx 0; }
+.state.error { color: #C0392B; }
+
+.empty {
+  background: rgba(255,255,255,0.44); border-radius: 28rpx; padding: 48rpx 36rpx;
+  display: flex; flex-direction: column; align-items: center;
+}
+.empty-title { font-size: 32rpx; font-weight: 600; }
+.empty-tip { margin-top: 18rpx; font-size: 25rpx; line-height: 1.7; color: rgba(60,60,67,0.75); text-align: center; }
+
+.site-list { display: flex; flex-direction: column; gap: 20rpx; }
+.list-title { font-size: 26rpx; color: rgba(60,60,67,0.65); margin: 0 8rpx 4rpx; }
+.site-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.5); border-radius: 24rpx; padding: 28rpx 28rpx;
+  border: 2rpx solid transparent;
+}
+.site-item.active { border-color: #8D51F9; }
+.site-name { font-size: 31rpx; font-weight: 600; }
+.site-meta { margin-top: 8rpx; font-size: 23rpx; color: rgba(60,60,67,0.65); }
+.site-arrow { color: #8D51F9; font-size: 26rpx; margin-left: 16rpx; }
+
+.btn {
+  margin-top: 24rpx; width: 100%; box-sizing: border-box; text-align: center;
+  padding: 26rpx 0; border-radius: 999rpx; font-size: 30rpx; font-weight: 600;
+}
+.btn.primary { background: #8D51F9; color: #FFFFFF; }
+.btn.disabled { opacity: 0.55; }
+.btn.ghost { background: rgba(255,255,255,0.5); color: #5E3AA8; }
+.foot { margin-top: auto; padding-top: 48rpx; text-align: center; font-size: 22rpx; color: rgba(60,60,67,0.55); line-height: 1.6; }
+
+
+.site-current {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  font-size: 20rpx;
+  color: #8D51F9;
+  background: rgba(141, 81, 249, 0.12);
+  border-radius: 999rpx;
+}

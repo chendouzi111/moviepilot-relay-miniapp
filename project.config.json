@@ -1,0 +1,19 @@
+{
+  "description": "MoviePilot 共享版微信小程序（微信登录 + 扫码绑定 NAS + 端到端加密中转）",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "2.32.3",
+  "appid": "touristappid",
+  "projectname": "moviepilot-relay-miniapp",
+  "condition": {}
+}

@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "pages/relay/relay",
+    "pages/chat/chat",
+    "pages/login/login"
+  ],
+  "window": {
+    "navigationBarTitleText": "MoviePilot 助手",
+    "navigationBarBackgroundColor": "#D1D1D6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#D1D1D6"
+  },
+  "networkTimeout": {
+    "request": 180000
+  },
+  "style": "v2",
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}
