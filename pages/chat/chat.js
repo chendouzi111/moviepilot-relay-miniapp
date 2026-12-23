@@ -9,8 +9,8 @@ const SSE_SPLIT = /\r?\n\r?\n/;
 const LOCAL_SUB_PREFIX = 'local-sub:';
 const LOCAL_PAGE_PREFIX = 'local-page:';
 const SEARCH_PAGE_SIZE = 6;
-// 微信订阅消息模板（新电视剧订阅通知）
-const WX_SUBSCRIBE_TEMPLATE = 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs';
+// 微信订阅消息模板（在 utils/config.js 中填写 subscribeTemplateId）
+const WX_SUBSCRIBE_TEMPLATE = config.subscribeTemplateId || '';
 // 每次打开小程序操作时，尽量把提醒次数补到 10 次（不常打开，攒着慢慢用）
 const AUTO_PUSH_TARGET = 10;
 
@@ -1536,6 +1536,7 @@ Page({
 
   // 查询用户是否勾选过「总是保持以上选择（允许）」——是的话后续调用不再弹窗，可一次补多次
   checkPushAlways() {
+    if (!WX_SUBSCRIBE_TEMPLATE) return;
     if (typeof wx.getSetting !== 'function') return;
     try {
       wx.getSetting({
@@ -1561,6 +1562,7 @@ Page({
   // - 已勾选「总是保持以上选择」：本次点击直接并发补到 10 次（不弹窗）
   // - 还没勾选：本次打开只自动弹一次授权框，拒绝后本次打开不再打扰
   maybeAutoTopupPush() {
+    if (!WX_SUBSCRIBE_TEMPLATE) return;
     if (!this.data.pushReady || typeof wx.requestSubscribeMessage !== 'function') return;
     if (Number(this.data.pushQuota || 0) >= AUTO_PUSH_TARGET) return;
     if (this._pushBusy || this._pushDeniedSession) return;
@@ -1571,6 +1573,7 @@ Page({
 
   // 请求订阅消息授权。burst=true 时同步并发请求多不弹窗（需已勾选“总是允许”），一次补到 10 次
   requestPushSubscription(auto, burst) {
+    if (!WX_SUBSCRIBE_TEMPLATE) return;
     if (!this.data.pushReady || typeof wx.requestSubscribeMessage !== 'function') return;
     if (this._pushBusy) return;
     const quota = Number(this.data.pushQuota || 0);

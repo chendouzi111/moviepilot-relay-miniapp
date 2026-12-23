@@ -15,11 +15,11 @@
 
 1. 服务器安装 Docker，准备 `/opt/relay-gateway`，写入 `.env`（`RELAY_WX_APPID`、`RELAY_WX_SECRET`）。
 2. `docker compose up -d --build`，容器监听 `127.0.0.1:18787`。
-3. Nginx 反代 `relay.jyking.top` 到 `127.0.0.1:18787`：
+3. Nginx 反代 `relay.example.com` 到 `127.0.0.1:18787`：
    - `/api/relay/connector/ws` 开启 WebSocket Upgrade，`proxy_read_timeout 3600s`；
    - `/api/relay/rpc/` 关闭 `proxy_buffering` / `proxy_request_buffering` / `gzip`，`proxy_read_timeout 3600s`；
    - 其它路径返回 404。
-4. 验证：`curl https://relay.jyking.top/api/relay/healthz` 返回 `{"ok":true,"sites_online":1}`。
+4. 验证：`curl https://relay.example.com/api/relay/healthz` 返回 `{"ok":true,"sites_online":1}`。
 
 ## 3. 在 NAS 安装 AgentTrustRelay 插件
 
@@ -27,7 +27,7 @@
 2. 在 MoviePilot 插件页安装/重装 `AgentTrustRelay`（`GET /api/v1/plugin/install/AgentTrustRelay?force=true`）。
 3. 配置：
    - `enabled: true`
-   - `gateway_url: wss://relay.jyking.top/api/relay/connector/ws`
+   - `gateway_url: wss://relay.example.com/api/relay/connector/ws`
    - `site_name: 我家的 NAS`
    - 微信推送：`wechat_appid`、`wechat_appsecret`、`wechat_template_id`、`wechat_state`（体验版 `trial`，正式版 `formal`）
    - `trusted_users`：可使用智能体的普通用户名单（管理员默认可用）
@@ -41,12 +41,13 @@
 
 ```js
 module.exports = {
-  relayBaseUrl: 'https://relay.jyking.top', // 你的 Gateway 地址
-  baseUrl: '' // 共享版留空
+  relayBaseUrl: 'https://relay.example.com', // 你的 Gateway 地址
+  baseUrl: '', // 共享版留空
+  subscribeTemplateId: '' // 你的微信订阅消息模板 ID（可选，不填则不弹订阅授权）
 };
 ```
 
-2. 微信公众平台 → 开发管理 → 开发设置 → 服务器域名 → request 合法域名：加入 `https://relay.jyking.top`。
+2. 微信公众平台 → 开发管理 → 开发设置 → 服务器域名 → request 合法域名：加入 `https://relay.example.com`。
 3. 微信开发者工具导入本目录（`project.config.json` 里 `appid` 默认是 `touristappid`，改成你自己的 AppID）。
 4. 上传体验版 / 预览码。
 

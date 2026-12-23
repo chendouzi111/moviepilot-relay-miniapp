@@ -62,14 +62,14 @@
 - **基础会话**：普通用户发送片名 → 搜索卡片 → 点击订阅；订阅/下载/入库进度以通知气泡展示。
 - **智能体会话**：授信用户/管理员可用；SSE 流式输出；退出小程序后任务继续执行，回来自动续接；流式连接被手机端中断时自动拉取会话并轮询到完成，不显示「网络中断」。
 - **功能卡片**：我的订阅、我的下载、入库记录、订阅管理、下载管理、站点状态、站点签到、保号查询、网络状态、插件管理、系统状态。
-- **微信订阅消息推送**：订阅成功 / 开始下载 / 入库完成；每次打开操作自动补到 10 次额度；推送内容带片名、主演、评分（明文，用户确认）。
+- **微信订阅消息推送**（可选，需在 `utils/config.js` 填 `subscribeTemplateId` 并在插件配置填 AppID/AppSecret）：订阅成功 / 开始下载 / 入库完成；每次打开操作自动补到 10 次额度；推送内容带片名、主演、评分（明文，用户确认）。
 - **主题**：白天 `#D1D1D6` 底色 + 白色半透明气泡/卡片；夜间 `#0D0E11`；12 色主题色板。
 
 ## 快速开始
 
 1. **部署中转服务器**：按配套插件仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay) 的 `gateway/` 说明部署 Gateway（需要一台有公网 IP 的服务器 + 域名 + HTTPS 证书）。
 2. **在 NAS 安装插件**：安装并启用 `AgentTrustRelay`（微信互联中转），配置 Gateway 地址、站点名称、微信小程序 AppID/AppSecret/订阅消息模板 ID。
-3. **配置小程序**：修改 `utils/config.js` 里的 `relayBaseUrl` 为你的 Gateway 地址（如 `https://relay.jyking.top`）。
+3. **配置小程序**：修改 `utils/config.js`：`relayBaseUrl` 填你的 Gateway 地址（如 `https://relay.example.com`）；如需微信订阅消息推送，填写你自己的 `subscribeTemplateId`（在微信公众平台「订阅消息」申请）。
 4. **配置合法域名**：在微信公众平台「开发管理 → 开发设置 → 服务器域名 → request 合法域名」加入 Gateway 域名。
 5. **上传/预览**：用微信开发者工具导入本目录，或用 `miniprogram-ci` 上传体验版；在插件页打开绑定二维码，用小程序扫码绑定 NAS。
 
