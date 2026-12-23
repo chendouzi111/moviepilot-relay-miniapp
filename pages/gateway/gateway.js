@@ -15,6 +15,7 @@ Page({
     loggedIn: false,
     username: '',
     password: '',
+    saveCreds: true,
     loginMsg: '',
     csrf: '',
     token: '',
@@ -46,7 +47,43 @@ Page({
       return;
     }
     wx.setNavigationBarTitle({ title: '网关管理' });
+    this.restoreSavedCreds();
     this.fetchStatus();
+  },
+
+  credsKey() {
+    return 'mp_gw_admin_creds_' + String(this.data.base || '').replace(/[^a-zA-Z0-9]/g, '_');
+  },
+
+  restoreSavedCreds() {
+    try {
+      const saved = wx.getStorageSync(this.credsKey()) || null;
+      if (saved && saved.username) {
+        this.setData({
+          username: saved.username,
+          password: saved.password || '',
+          saveCreds: true
+        });
+      }
+    } catch (e) {
+      // 忽略读取失败
+    }
+  },
+
+  onToggleSaveCreds() {
+    this.setData({ saveCreds: !this.data.saveCreds });
+  },
+
+  storeCredsIfNeeded(username, password) {
+    try {
+      if (this.data.saveCreds) {
+        wx.setStorageSync(this.credsKey(), { username, password });
+      } else {
+        wx.removeStorageSync(this.credsKey());
+      }
+    } catch (e) {
+      // 忽略存储失败
+    }
   },
 
   api(path, method, body, withCsrf) {
@@ -153,6 +190,7 @@ Page({
     this.setData({ loading: true, loginMsg: '' });
     const path = this.data.configured ? '/api/admin/login' : '/api/admin/setup';
     this.api(path, 'POST', { username, password }).then((d) => {
+      this.storeCredsIfNeeded(username, password);
       this.setData({ token: d.token || '', csrf: d.csrf || '', loggedIn: true, loading: false, password: '', loginMsg: '' });
       this.loadOverview();
     }).catch((err) => {
@@ -162,6 +200,7 @@ Page({
 
   onLogout() {
     this.setData({ loggedIn: false, token: '', csrf: '', sites: [], password: '' });
+    this.restoreSavedCreds();
   },
 
   indexOf(list, value) {
@@ -234,6 +273,8 @@ Page({
     };
     this.setData({ accountMsg: '' });
     this.api('/api/admin/account', 'PUT', body, true).then((d) => {
+      try { wx.removeStorageSync(this.credsKey()); } catch (e) { /* ignore */ }
+      this.setData({ saveCreds: false, username: '', password: '' });
       wx.showModal({
         title: '已保存',
         content: d.password_changed ? '账号/密码已修改，请重新登录' : '账号已修改，请重新登录',

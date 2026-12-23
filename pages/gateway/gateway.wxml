@@ -30,6 +30,12 @@
         </view>
       </view>
 
+      <view class="save-row" bindtap="onToggleSaveCreds">
+        <view class="checkbox {{saveCreds ? 'checked' : ''}}"><text wx:if="{{saveCreds}}" class="check-mark">✓</text></view>
+        <text class="save-text">保存账号密码</text>
+        <text class="save-hint">下次进入自动填入</text>
+      </view>
+
       <view class="login-msg">{{loginMsg}}</view>
       <button class="login-btn" bindtap="onLogin" loading="{{loading}}" disabled="{{loading}}">{{loading ? '处理中…' : (configured ? '登 录' : '创建并登录')}}</button>
       <view class="login-foot">仅管理员可访问网关配置</view>
@@ -51,7 +57,7 @@
         <view class="card-title">默认小程序配置</view>
         <view class="chip">仅显示已覆盖项</view>
       </view>
-      <view class="tip">留空使用默认小程序配置（你的小程序）；填写新值即覆盖，除 AppSecret 外会明文显示已填值。</view>
+      <view class="tip">留空使用默认小程序配置；填写新值即覆盖，除 AppSecret 外会明文显示已填值。</view>
 
       <view class="form-item">
         <view class="form-label">AppID</view>

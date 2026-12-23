@@ -128,3 +128,14 @@ page { background: #D1D1D6; }
 .tr-child { background: rgba(141,81,249,0.055); }
 .tr-child .td { min-height: 84rpx; }
 .child-label { font-size: 23rpx; color: #6B5A9A; font-weight: 600; margin-bottom: 4rpx; }
+
+.save-row { display: flex; align-items: center; gap: 12rpx; margin-top: 26rpx; padding: 0 6rpx; }
+.checkbox {
+  width: 36rpx; height: 36rpx; border-radius: 10rpx; box-sizing: border-box;
+  border: 2rpx solid rgba(123, 69, 240, 0.35); background: rgba(255,255,255,0.85);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.checkbox.checked { background: #7B45F0; border-color: #7B45F0; }
+.check-mark { color: #fff; font-size: 24rpx; font-weight: 700; line-height: 1; }
+.save-text { font-size: 25rpx; color: rgba(60,60,67,0.82); }
+.save-hint { margin-left: auto; font-size: 21rpx; color: rgba(60,60,67,0.45); }
