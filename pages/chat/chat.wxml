@@ -61,44 +61,79 @@
                 <text class="func-title">{{item.func.icon}} {{item.func.title}}</text>
                 <view class="func-close" data-msg="{{item.key}}" data-act="close" bindtap="onFuncAction">✕</view>
               </view>
-              <view wx:if="{{item.func.loading && !item.func.rows.length}}" class="func-empty">加载中…</view>
-              <view wx:if="{{item.func.error}}" class="func-empty">{{item.func.error}}</view>
-              <block wx:for="{{item.func.rows}}" wx:for-item="row" wx:key="key">
-                <view class="func-row">
-                  <block wx:if="{{!item.func.noPoster}}">
-                    <image wx:if="{{row.poster}}" class="func-poster" src="{{row.poster}}" mode="aspectFill" lazy-load="{{true}}" />
-                    <view wx:else class="func-poster func-poster-empty">无图</view>
-                  </block>
-                  <view class="func-body">
-                    <view class="func-rtitle">{{row.title}}</view>
-                    <view wx:if="{{row.meta}}" class="func-meta">{{row.meta}}</view>
-                    <view wx:if="{{row.progress >= 0}}" class="func-progress">
-                      <view class="func-bar"><view class="func-bar-in" style="width: {{row.progress}}%;"></view></view>
-                      <text class="func-num">{{row.progress}}%</text>
-                    </view>
-                    <view wx:if="{{row.status}}" class="func-meta">{{row.status}}</view>
-                    <view wx:if="{{row.sub}}" class="func-meta">{{row.sub}}</view>
-                    <block wx:if="{{row.lines && row.lines.length}}">
-                      <view wx:for="{{row.lines}}" wx:for-item="ln" wx:key="t" class="func-meta {{ln.warn ? 'func-warn' : ''}}">{{ln.t}}</view>
+              <block wx:if="{{!item.func.form}}">
+                <view wx:if="{{item.func.loading && !item.func.rows.length}}" class="func-empty">加载中…</view>
+                <view wx:if="{{item.func.error}}" class="func-empty">{{item.func.error}}</view>
+                <block wx:for="{{item.func.rows}}" wx:for-item="row" wx:key="key">
+                  <view class="func-row">
+                    <block wx:if="{{!item.func.noPoster}}">
+                      <image wx:if="{{row.poster}}" class="func-poster" src="{{row.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+                      <view wx:else class="func-poster func-poster-empty">无图</view>
                     </block>
+                    <view class="func-body">
+                      <view class="func-rtitle">{{row.title}}</view>
+                      <view wx:if="{{row.meta}}" class="func-meta">{{row.meta}}</view>
+                      <view wx:if="{{row.progress >= 0}}" class="func-progress">
+                        <view class="func-bar"><view class="func-bar-in" style="width: {{row.progress}}%;"></view></view>
+                        <text class="func-num">{{row.progress}}%</text>
+                      </view>
+                      <view wx:if="{{row.status}}" class="func-meta">{{row.status}}</view>
+                      <view wx:if="{{row.sub}}" class="func-meta">{{row.sub}}</view>
+                      <block wx:if="{{row.lines && row.lines.length}}">
+                        <view wx:for="{{row.lines}}" wx:for-item="ln" wx:key="t" class="func-meta {{ln.warn ? 'func-warn' : ''}}">{{ln.t}}</view>
+                      </block>
+                    </view>
+                    <view wx:if="{{row.actions && row.actions.length}}" class="func-acts">
+                      <view wx:for="{{row.actions}}" wx:for-item="act" wx:key="label" class="func-mini {{act.danger ? 'danger' : ''}}" data-msg="{{item.key}}" data-act="{{act.act}}" data-arg="{{act.arg}}" catchtap="onFuncAction">{{act.label}}</view>
+                    </view>
                   </view>
-                  <view wx:if="{{row.actions && row.actions.length}}" class="func-acts">
-                    <view wx:for="{{row.actions}}" wx:for-item="act" wx:key="label" class="func-mini {{act.danger ? 'danger' : ''}}" data-msg="{{item.key}}" data-act="{{act.act}}" data-arg="{{act.arg}}" catchtap="onFuncAction">{{act.label}}</view>
+                </block>
+                <view wx:if="{{item.func.loading && item.func.rows.length}}" class="func-empty">刷新中…</view>
+                <view wx:if="{{item.func.confirm}}" class="func-confirm">
+                  <view class="func-confirm-text">{{item.func.confirm.text}}</view>
+                  <view class="func-confirm-row">
+                    <view class="func-mini" data-msg="{{item.key}}" data-act="cancel" bindtap="onFuncAction">取消</view>
+                    <view class="func-mini danger" data-msg="{{item.key}}" data-act="confirm" bindtap="onFuncAction">{{item.func.confirm.okText || '确认'}}</view>
                   </view>
+                </view>
+                <view wx:if="{{item.func.actionBtn}}" class="func-big-btn {{item.func.loading ? 'disabled' : ''}}" data-msg="{{item.key}}" data-act="{{item.func.actionBtn.act}}" bindtap="onFuncAction">{{item.func.loading ? '执行中…' : item.func.actionBtn.label}}</view>
+                <view class="func-foot" wx:if="{{item.func.rows.length && (item.func.page > 1 || item.func.hasMore)}}">
+                  <view wx:if="{{item.func.page > 1}}" class="func-btn" data-msg="{{item.key}}" data-act="page" data-arg="{{item.func.page - 1}}" bindtap="onFuncAction">上一页</view>
+                  <view wx:if="{{item.func.hasMore}}" class="func-btn" data-msg="{{item.key}}" data-act="page" data-arg="{{item.func.page + 1}}" bindtap="onFuncAction">下一页</view>
                 </view>
               </block>
-              <view wx:if="{{item.func.loading && item.func.rows.length}}" class="func-empty">刷新中…</view>
-              <view wx:if="{{item.func.confirm}}" class="func-confirm">
-                <view class="func-confirm-text">{{item.func.confirm.text}}</view>
+              <view wx:if="{{item.func.form}}" class="func-form">
+                <view class="func-form-title">{{item.func.form.title}}</view>
+                <view wx:if="{{item.func.form.error}}" class="func-meta func-warn">{{item.func.form.error}}</view>
+                <block wx:for="{{item.func.form.fields}}" wx:for-item="f" wx:for-index="fidx" wx:key="key">
+                  <view class="form-field">
+                    <view class="form-label">{{f.label}}</view>
+                    <block wx:if="{{f.type === 'switch'}}">
+                      <view class="form-switch" data-msg="{{item.key}}" data-idx="{{fidx}}" bindtap="onFormSwitch">{{f.value ? '✅ 已开启（点击关闭）' : '⭕ 已关闭（点击开启）'}}</view>
+                    </block>
+                    <block wx:elif="{{f.type === 'multiselect'}}">
+                      <view class="form-chips">
+                        <view wx:for="{{f.options}}" wx:for-item="opt" wx:for-index="oidx" wx:key="value" class="form-chip {{opt.checked ? 'on' : ''}}" data-msg="{{item.key}}" data-idx="{{fidx}}" data-oidx="{{oidx}}" catchtap="onFormOptionTap">{{opt.label}}</view>
+                      </view>
+                    </block>
+                    <block wx:elif="{{f.type === 'select'}}">
+                      <picker mode="selector" range="{{f.optionLabels}}" value="{{f.optionIndex}}" data-msg="{{item.key}}" data-idx="{{fidx}}" bindchange="onFormPicker">
+                        <view class="form-select">{{f.display || '请选择'}} ▾</view>
+                      </picker>
+                    </block>
+                    <block wx:elif="{{f.type === 'textarea'}}">
+                      <textarea class="form-textarea" value="{{f.value}}" data-msg="{{item.key}}" data-idx="{{fidx}}" bindinput="onFormInput" auto-height="{{true}}" maxlength="-1" placeholder="{{f.placeholder}}" />
+                    </block>
+                    <block wx:else>
+                      <input class="form-input" value="{{f.value}}" password="{{f.type === 'password'}}" type="{{f.type === 'number' ? 'digit' : 'text'}}" data-msg="{{item.key}}" data-idx="{{fidx}}" bindinput="onFormInput" placeholder="{{f.placeholder}}" />
+                    </block>
+                    <view wx:if="{{f.hint}}" class="form-hint">{{f.hint}}</view>
+                  </view>
+                </block>
                 <view class="func-confirm-row">
-                  <view class="func-mini" data-msg="{{item.key}}" data-act="cancel" bindtap="onFuncAction">取消</view>
-                  <view class="func-mini danger" data-msg="{{item.key}}" data-act="confirm" bindtap="onFuncAction">{{item.func.confirm.okText || '确认'}}</view>
+                  <view class="func-mini" data-msg="{{item.key}}" data-act="formCancel" bindtap="onFuncAction">取消</view>
+                  <view class="func-mini" data-msg="{{item.key}}" data-act="formSave" bindtap="onFuncAction">{{item.func.loading ? '保存中…' : '保存'}}</view>
                 </view>
-              </view>
-              <view wx:if="{{item.func.actionBtn}}" class="func-big-btn {{item.func.loading ? 'disabled' : ''}}" data-msg="{{item.key}}" data-act="{{item.func.actionBtn.act}}" bindtap="onFuncAction">{{item.func.loading ? '执行中…' : item.func.actionBtn.label}}</view>
-              <view class="func-foot" wx:if="{{item.func.rows.length && (item.func.page > 1 || item.func.hasMore)}}">
-                <view wx:if="{{item.func.page > 1}}" class="func-btn" data-msg="{{item.key}}" data-act="page" data-arg="{{item.func.page - 1}}" bindtap="onFuncAction">上一页</view>
-                <view wx:if="{{item.func.hasMore}}" class="func-btn" data-msg="{{item.key}}" data-act="page" data-arg="{{item.func.page + 1}}" bindtap="onFuncAction">下一页</view>
               </view>
             </view>
           </block>

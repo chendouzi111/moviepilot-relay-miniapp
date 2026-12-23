@@ -9,7 +9,7 @@ const SSE_SPLIT = /\r?\n\r?\n/;
 const LOCAL_SUB_PREFIX = 'local-sub:';
 const LOCAL_PAGE_PREFIX = 'local-page:';
 const SEARCH_PAGE_SIZE = 6;
-// 微信订阅消息模板（在 utils/config.js 中填写 subscribeTemplateId）
+// 微信订阅消息模板（新电视剧订阅通知）
 const WX_SUBSCRIBE_TEMPLATE = config.subscribeTemplateId || '';
 // 每次打开小程序操作时，尽量把提醒次数补到 10 次（不常打开，攒着慢慢用）
 const AUTO_PUSH_TARGET = 10;
@@ -131,12 +131,29 @@ const FUNC_CARD_META = {
   siteKeep: { icon: '🛡️', title: '保号查询' },
   netCheck: { icon: '🌐', title: '网络状态' },
   plugins: { icon: '🧩', title: '插件管理' },
+  mpSettings: { icon: '⚙️', title: 'MP 设置' },
   sysStatus: { icon: '🩺', title: '系统状态' }
 };
 const FUNC_PAGE_SIZE = 10;
 const DL_PAUSED_STATES = ['paused', 'stopped', 'error', 'queued'];
-const NO_POSTER_KINDS = ['siteStatus', 'siteSignin', 'siteKeep', 'netCheck', 'plugins', 'sysStatus'];
-const ADMIN_ONLY_KINDS = ['siteStatus', 'siteSignin', 'siteKeep', 'netCheck', 'plugins', 'sysStatus'];
+const NO_POSTER_KINDS = ['siteStatus', 'siteSignin', 'siteKeep', 'netCheck', 'plugins', 'mpSettings', 'sysStatus'];
+const ADMIN_ONLY_KINDS = ['siteStatus', 'siteSignin', 'siteKeep', 'netCheck', 'plugins', 'mpSettings', 'sysStatus'];
+
+// MoviePilot 系统设置的常用分组（其余复杂/低频设置仍可在 MP 网页端修改）
+const MP_SETTING_GROUPS = [
+  { group: 'tmdb', title: 'TMDB 与元数据', desc: 'TMDB API Key、访问域名、语言、原图刮削' },
+  { group: 'subscriptions', title: '订阅设置', desc: '订阅搜索、RSS 刷新间隔、本地已存在检查' },
+  { group: 'downloads', title: '下载设置', desc: '下载字幕、临时文件后缀、种子标签' },
+  { group: 'transfer', title: '整理与文件', desc: '默认订阅、文件代理开关与超时' },
+  { group: 'network', title: '网络与代理', desc: '代理服务器、DoH 解析设置' },
+  { group: 'dependencies', title: 'GitHub 与依赖', desc: 'GitHub Token、加速代理、pip 代理' },
+  { group: 'media_metadata', title: '媒体识别', desc: '识别源、动漫类型、4K 背景图' },
+  { group: 'system_update', title: '系统更新', desc: 'MP 自动更新、站点资源更新' },
+  { group: 'plugins', title: '插件系统', desc: '插件自动更新、本地仓库路径' },
+  { group: 'database_backup', title: '数据库备份', desc: '备份计划、保留份数、升级前备份' },
+  { group: 'telemetry', title: '统计与分享', desc: '插件安装/订阅/识别分享开关' },
+  { group: 'security', title: '安全', desc: 'API 文档、允许主机、图片代理等' }
+];
 
 function buildMenuGroups(allowed, isAdmin) {
   const groups = [
@@ -171,7 +188,8 @@ function buildMenuGroups(allowed, isAdmin) {
     groups.push({
       title: '系统',
       items: [
-        { key: 'plugins', icon: '🧩', label: '插件管理', desc: '启用 · 停用 · 重载插件' },
+        { key: 'mpSettings', icon: '⚙️', label: 'MP 设置', desc: '修改 MoviePilot 系统设置' },
+        { key: 'plugins', icon: '🧩', label: '插件管理', desc: '启用 · 停用 · 设置 · 重载' },
         { key: 'sysStatus', icon: '🩺', label: '系统状态', desc: '版本 · CPU · 内存 · 存储' }
       ]
     });
@@ -318,6 +336,184 @@ function fmtRuntime(sec) {
   return parts.join(' ') || (Math.floor(s % 60) + ' 秒');
 }
 
+const MP_SETTING_SCALAR_TYPES = ['str', 'string', 'int', 'integer', 'float', 'number', 'bool', 'boolean'];
+
+function formatSettingValue(value) {
+  if (value === null || value === undefined) return '（空）';
+  if (typeof value === 'boolean') return value ? '开启' : '关闭';
+  if (typeof value === 'object') return trimText(JSON.stringify(value), 60);
+  const text = String(value);
+  return text ? trimText(text, 80) : '（空）';
+}
+
+function mpSettingGroupRows() {
+  return MP_SETTING_GROUPS.map((g, i) => ({
+    key: 'sg' + i,
+    poster: '',
+    title: g.title,
+    meta: g.group,
+    status: '',
+    sub: g.desc,
+    progress: -1,
+    actions: [{ label: '查看', act: 'settingsGroup', arg: g.group }]
+  }));
+}
+
+function mpSettingRows(items, values) {
+  return (items || []).map((it, i) => {
+    const key = String(it.setting_key || '');
+    const type = String(it.declared_type || '').toLowerCase();
+    const scalar = MP_SETTING_SCALAR_TYPES.indexOf(type) >= 0;
+    const editable = scalar && it.generic_write_allowed !== false;
+    const rec = values ? values[key] : null;
+    const ok = !!(rec && rec.ok);
+    const raw = ok ? rec.value : undefined;
+    let status = '';
+    if (it.sensitive) status = '当前：已隐藏（敏感设置）';
+    else if (!scalar) status = '复杂结构，请在 MP 网页端查看';
+    else if (!values || !ok) status = '当前值读取失败';
+    else status = '当前：' + formatSettingValue(raw);
+    const lines = [];
+    let sub = String(it.description || '').trim();
+    if (sub && sub === String(it.label || '').trim()) sub = '';
+    if (!scalar) {
+      lines.push({ t: '此类设置是对象或列表，小程序里不提供修改，请到 MP 网页端设置里修改', warn: true });
+    }
+    return {
+      key: 'st_' + key + '_' + i,
+      poster: '',
+      title: String(it.label || key),
+      meta: [key, type || 'value'].filter(Boolean).join(' · '),
+      status,
+      sub: trimText(sub, 100),
+      lines,
+      progress: -1,
+      settingKey: key,
+      rawValue: raw,
+      settingType: type,
+      settingSensitive: !!it.sensitive,
+      actions: editable
+        ? (type === 'bool' || type === 'boolean'
+          ? [{ label: raw === true ? '关闭' : '开启', act: 'settingToggle', arg: key }]
+          : [{ label: '修改', act: 'settingEdit', arg: key }])
+        : []
+    };
+  });
+}
+
+function normalizeOptionItems(items) {
+  if (!Array.isArray(items)) return [];
+  const out = [];
+  items.forEach((it) => {
+    if (it && typeof it === 'object') {
+      const value = it.value !== undefined ? it.value : (it.title !== undefined ? it.title : '');
+      const label = it.title !== undefined ? it.title : (it.label !== undefined ? it.label : String(value));
+      if (String(label) !== '') out.push({ label: String(label), value: value });
+    } else if (it !== undefined && it !== null) {
+      out.push({ label: String(it), value: it });
+    }
+  });
+  return out;
+}
+
+function collectFormNodes(nodes, out) {
+  (nodes || []).forEach((node) => {
+    if (!node || typeof node !== 'object') return;
+    const comp = String(node.component || '');
+    const props = node.props || {};
+    if (props.model) out.push({ comp: comp, props: props, key: String(props.model) });
+    if (Array.isArray(node.content)) collectFormNodes(node.content, out);
+  });
+}
+
+function buildPluginFields(conf, model, cfg) {
+  const nodes = [];
+  collectFormNodes(conf || [], nodes);
+  const modelObj = (model && typeof model === 'object') ? model : {};
+  const cfgObj = (cfg && typeof cfg === 'object') ? cfg : {};
+  const getVal = (key) => (modelObj[key] !== undefined ? modelObj[key] : cfgObj[key]);
+  const seen = {};
+  const fields = [];
+  nodes.forEach(({ comp, props, key }) => {
+    if (seen[key]) return;
+    const raw = getVal(key);
+    const label = String(props.label || key);
+    const hint = String(props.hint || '').trim();
+    const placeholder = String(props.placeholder || '');
+    const base = { key: key, label: label, hint: trimText(hint, 140), placeholder: placeholder };
+    if (comp === 'VSwitch' || comp === 'VCheckbox' || comp === 'VSwitchInput') {
+      seen[key] = true;
+      fields.push(Object.assign(base, { type: 'switch', value: raw === true || raw === 'true' || raw === 1 || raw === '1' }));
+      return;
+    }
+    if (comp === 'VSelect' || comp === 'VCombobox' || comp === 'VAutocomplete') {
+      const options = normalizeOptionItems(props.items);
+      if (!options.length) {
+        if (raw !== undefined && raw !== null && typeof raw !== 'object') {
+          seen[key] = true;
+          fields.push(Object.assign(base, { type: String(props.type || '') === 'password' ? 'password' : 'text', value: String(raw) }));
+        }
+        return;
+      }
+      seen[key] = true;
+      if (props.multiple) {
+        const arr = Array.isArray(raw) ? raw : (raw === undefined || raw === null || raw === '' ? [] : [raw]);
+        const selected = arr.map((x) => String(x));
+        const opts = options.map((o) => Object.assign({}, o, { checked: selected.indexOf(String(o.value)) >= 0 }));
+        fields.push(Object.assign(base, { type: 'multiselect', options: opts, value: opts.filter((o) => o.checked).map((o) => o.value) }));
+      } else {
+        const hit = options.filter((o) => String(o.value) === String(raw))[0];
+        const hitIdx = hit ? options.indexOf(hit) : -1;
+        fields.push(Object.assign(base, {
+          type: 'select',
+          options: options,
+          optionLabels: options.map((o) => o.label),
+          optionIndex: hitIdx >= 0 ? hitIdx : 0,
+          value: hit ? hit.value : (raw !== undefined && raw !== null ? raw : ''),
+          display: hit ? hit.label : (raw !== undefined && raw !== null ? String(raw) : '请选择')
+        }));
+      }
+      return;
+    }
+    if (comp === 'VTextarea') {
+      seen[key] = true;
+      fields.push(Object.assign(base, { type: 'textarea', value: raw === undefined || raw === null ? '' : (typeof raw === 'object' ? JSON.stringify(raw, null, 2) : String(raw)) }));
+      return;
+    }
+    if (comp === 'VSlider' || comp === 'VNumberInput' || comp === 'VTextField' || comp === 'VInput') {
+      if (raw !== undefined && raw !== null && typeof raw === 'object') return;
+      seen[key] = true;
+      const isPassword = String(props.type || '').toLowerCase() === 'password';
+      const isNumber = comp === 'VSlider' || comp === 'VNumberInput' || String(props.type || '').toLowerCase() === 'number' || typeof raw === 'number';
+      let type = 'text';
+      if (isPassword) type = 'password';
+      else if (isNumber) type = 'number';
+      fields.push(Object.assign(base, {
+        type: type,
+        value: raw === undefined || raw === null ? '' : String(raw),
+        valueType: isNumber ? 'number' : 'string'
+      }));
+    }
+  });
+  if (!fields.length) {
+    Object.keys(cfgObj).forEach((key) => {
+      const raw = cfgObj[key];
+      if (raw !== undefined && raw !== null && typeof raw === 'object') return;
+      if (fields.length >= 40) return;
+      const lower = key.toLowerCase();
+      const isSecret = lower.indexOf('secret') >= 0 || lower.indexOf('password') >= 0 || lower.indexOf('token') >= 0 || lower.indexOf('key') >= 0;
+      if (typeof raw === 'boolean') {
+        fields.push({ key: key, label: key, hint: '', placeholder: '', type: 'switch', value: raw });
+      } else if (typeof raw === 'number') {
+        fields.push({ key: key, label: key, hint: '', placeholder: '', type: 'number', value: String(raw), valueType: 'number' });
+      } else {
+        fields.push({ key: key, label: key, hint: '', placeholder: '', type: isSecret ? 'password' : 'text', value: raw === undefined || raw === null ? '' : String(raw), valueType: 'string' });
+      }
+    });
+  }
+  return fields;
+}
+
 function pluginRows(items) {
   return (items || []).map((it) => {
     const id = it.id || '';
@@ -338,6 +534,7 @@ function pluginRows(items) {
       lines,
       progress: -1,
       actions: [
+        { label: '设置', act: 'pluginConfig', arg: id },
         { label: it.enabled ? '停用' : '启用', act: 'pluginToggle', arg: id + ':' + (it.enabled ? '0' : '1'), danger: !!it.enabled },
         { label: '重载', act: 'pluginReload', arg: id }
       ]
@@ -1536,7 +1733,6 @@ Page({
 
   // 查询用户是否勾选过「总是保持以上选择（允许）」——是的话后续调用不再弹窗，可一次补多次
   checkPushAlways() {
-    if (!WX_SUBSCRIBE_TEMPLATE) return;
     if (typeof wx.getSetting !== 'function') return;
     try {
       wx.getSetting({
@@ -1562,7 +1758,6 @@ Page({
   // - 已勾选「总是保持以上选择」：本次点击直接并发补到 10 次（不弹窗）
   // - 还没勾选：本次打开只自动弹一次授权框，拒绝后本次打开不再打扰
   maybeAutoTopupPush() {
-    if (!WX_SUBSCRIBE_TEMPLATE) return;
     if (!this.data.pushReady || typeof wx.requestSubscribeMessage !== 'function') return;
     if (Number(this.data.pushQuota || 0) >= AUTO_PUSH_TARGET) return;
     if (this._pushBusy || this._pushDeniedSession) return;
@@ -1573,7 +1768,6 @@ Page({
 
   // 请求订阅消息授权。burst=true 时同步并发请求多不弹窗（需已勾选“总是允许”），一次补到 10 次
   requestPushSubscription(auto, burst) {
-    if (!WX_SUBSCRIBE_TEMPLATE) return;
     if (!this.data.pushReady || typeof wx.requestSubscribeMessage !== 'function') return;
     if (this._pushBusy) return;
     const quota = Number(this.data.pushQuota || 0);
@@ -1783,6 +1977,7 @@ Page({
     else if (base === 'siteKeep') request = api.request({ url: '/api/v1/plugin/AgentTrustRelay/site/keep/result', timeout: 40000 });
     else if (base === 'siteSignin') request = api.request({ url: '/api/v1/plugin/AgentTrustRelay/site/signin/result', timeout: 30000 });
     else if (base === 'plugins') request = api.request({ url: '/api/v1/plugin/AgentTrustRelay/admin/plugins?page=' + page + '&count=' + FUNC_PAGE_SIZE, timeout: 40000 });
+    else if (base === 'mpSettings') request = Promise.resolve({ __mpGroups: true });
     else if (base === 'sysStatus') request = api.request({ url: '/api/v1/plugin/AgentTrustRelay/admin/system', timeout: 40000 });
     else request = Promise.reject(new Error('暂不支持的功能'));
     request.then((data) => {
@@ -1884,6 +2079,9 @@ Page({
         total = Number(data && data.total) || 0;
         rows = pluginRows(list);
         hasMore = list.length >= FUNC_PAGE_SIZE && page * FUNC_PAGE_SIZE < total;
+      } else if (base === 'mpSettings') {
+        rows = mpSettingGroupRows();
+        hasMore = false;
       } else if (base === 'sysStatus') {
         rows = sysRows(data || {});
         hasMore = false;
@@ -1895,6 +2093,7 @@ Page({
       else if (base === 'siteSignin') emptyText = '还没有签到记录';
       else if (base === 'siteKeep') emptyText = '点「开始查询」现场查询保号数据';
       else if (base === 'plugins') emptyText = '没有已安装的插件';
+      else if (base === 'mpSettings') emptyText = '暂无可修改的设置分组';
       else if (base === 'sysStatus') emptyText = '暂无系统状态数据';
       else emptyText = '暂无站点数据';
       this.patchFuncCard(key, (f) => {
@@ -1904,6 +2103,12 @@ Page({
         f.hasMore = hasMore;
         f.total = total;
         f.error = rows.length ? '' : emptyText;
+        if (base === 'mpSettings') {
+          f.group = '';
+          f.groupTitle = '';
+          f.actionBtn = null;
+          f.form = null;
+        }
       });
     }).catch((err) => {
       this.patchFuncCard(key, (f) => {
@@ -1913,7 +2118,132 @@ Page({
     });
   },
 
-  // 插件启用 / 重载：操作后刷新插件列表卡片
+  // 打开 MP 设置分组：读取该组设置及当前值
+  openSettingsGroup(key, group) {
+    const def = MP_SETTING_GROUPS.filter((g) => g.group === group)[0] || { group: group, title: group };
+    this.patchFuncCard(key, (f) => {
+      f.loading = true;
+      f.error = '';
+      f.form = null;
+      f.confirm = null;
+      f.group = group;
+      f.groupTitle = def.title;
+      f.actionBtn = { label: '返回分组', act: 'settingsGroups' };
+      f.rows = [];
+      f.hasMore = false;
+      f.total = 0;
+      f.page = 1;
+    });
+    api.request({ url: '/api/v1/system/settings/catalog?group=' + encodeURIComponent(group) + '&limit=100', timeout: 30000 })
+      .then((data) => {
+        const items = (data && data.settings) || [];
+        const needValue = items.filter((it) => !it.sensitive && MP_SETTING_SCALAR_TYPES.indexOf(String(it.declared_type || '').toLowerCase()) >= 0);
+        return Promise.all(needValue.map((it) => {
+          const sk = String(it.setting_key || '');
+          return api.request({ url: '/api/v1/system/setting/' + encodeURIComponent(sk), timeout: 20000 })
+            .then((res) => ({ key: sk, ok: true, value: res && res.value }))
+            .catch(() => ({ key: sk, ok: false }));
+        })).then((vals) => {
+          const map = {};
+          vals.forEach((v) => { map[v.key] = v; });
+          return { items: items, map: map };
+        });
+      })
+      .then((pack) => {
+        const rows = mpSettingRows(pack.items, pack.map);
+        this.patchFuncCard(key, (f) => {
+          f.loading = false;
+          f.rows = rows;
+          f.error = rows.length ? '' : '该分组没有可显示的设置';
+        });
+      })
+      .catch((err) => {
+        this.patchFuncCard(key, (f) => { f.loading = false; f.error = (err && err.message) || '读取设置失败'; });
+      });
+  },
+
+  // 读取插件配置表单，渲染在插件管理卡片内（不新开板块）
+  loadPluginConfig(key, pluginId) {
+    if (!pluginId) return;
+    this.patchFuncCard(key, (f) => { f.loading = true; f.error = ''; f.confirm = null; });
+    const enc = encodeURIComponent(pluginId);
+    Promise.all([
+      api.request({ url: '/api/v1/plugin/form/' + enc, timeout: 30000 }).catch(() => null),
+      api.request({ url: '/api/v1/plugin/' + enc, timeout: 20000 })
+    ]).then((pair) => {
+      const form = pair[0];
+      const config = pair[1];
+      if (!config || typeof config !== 'object') throw new Error('读取插件配置失败');
+      const fields = buildPluginFields(form && form.conf, form && form.model, config);
+      this.patchFuncCard(key, (f) => {
+        f.loading = false;
+        f.form = {
+          mode: 'plugin',
+          pluginId: pluginId,
+          title: '插件设置 · ' + pluginId,
+          fields: fields,
+          baseConfig: config,
+          error: fields.length ? '' : '该插件没有可在小程序里编辑的配置项'
+        };
+      });
+    }).catch((err) => {
+      this.patchFuncCard(key, (f) => { f.loading = false; f.error = (err && err.message) || '读取插件设置失败'; });
+      wx.showToast({ title: (err && err.message) || '读取设置失败', icon: 'none' });
+    });
+  },
+
+  saveMpSetting(key, settingKey, value) {
+    return api.request({
+      url: '/api/v1/system/setting/' + encodeURIComponent(settingKey),
+      method: 'POST',
+      data: JSON.stringify(value),
+      timeout: 30000
+    });
+  },
+
+  onFormInput(e) {
+    const ds = e.currentTarget.dataset || {};
+    const idx = Number(ds.idx);
+    const val = (e.detail && e.detail.value !== undefined) ? e.detail.value : '';
+    this.patchFuncCard(ds.msg, (f) => {
+      if (f.form && f.form.fields[idx]) f.form.fields[idx].value = val;
+    });
+  },
+
+  onFormSwitch(e) {
+    const ds = e.currentTarget.dataset || {};
+    const idx = Number(ds.idx);
+    this.patchFuncCard(ds.msg, (f) => {
+      if (f.form && f.form.fields[idx]) f.form.fields[idx].value = !f.form.fields[idx].value;
+    });
+  },
+
+  onFormPicker(e) {
+    const ds = e.currentTarget.dataset || {};
+    const idx = Number(ds.idx);
+    const optIdx = Number(e.detail && e.detail.value) || 0;
+    this.patchFuncCard(ds.msg, (f) => {
+      const field = f.form && f.form.fields[idx];
+      if (!field || !field.options || !field.options[optIdx]) return;
+      const opt = field.options[optIdx];
+      field.value = opt.value;
+      field.display = opt.label;
+      field.optionIndex = optIdx;
+    });
+  },
+
+  onFormOptionTap(e) {
+    const ds = e.currentTarget.dataset || {};
+    const idx = Number(ds.idx);
+    const optIdx = Number(ds.oidx);
+    this.patchFuncCard(ds.msg, (f) => {
+      const field = f.form && f.form.fields[idx];
+      if (!field || !field.options || !field.options[optIdx]) return;
+      field.options[optIdx].checked = !field.options[optIdx].checked;
+      field.value = field.options.filter((o) => o.checked).map((o) => o.value);
+    });
+  },
+
   pluginAction(key, mode, pluginId, enabled) {
     const base = '/api/v1/plugin/AgentTrustRelay/admin/plugin/';
     const url = mode === 'reload'
@@ -1990,7 +2320,7 @@ Page({
     const hit = this.data.messages.filter((m) => m.key === key && m.func)[0];
     if (!hit) return;
     const func = hit.func;
-    const busyActs = ['page', 'confirm', 'siteSignin', 'siteKeep', 'netCheck', 'pluginToggle', 'pluginReload'];
+    const busyActs = ['page', 'confirm', 'siteSignin', 'siteKeep', 'netCheck', 'pluginToggle', 'pluginReload', 'pluginConfig', 'formSave', 'settingToggle'];
     if (func.loading && busyActs.indexOf(act) >= 0) return;
     if (act === 'close') {
       const messages = this.data.messages.filter((m) => m.key !== key);
@@ -2068,6 +2398,142 @@ Page({
     if (act === 'pluginReload') {
       if (!arg) return;
       this.pluginAction(key, 'reload', arg, false);
+      return;
+    }
+    if (act === 'pluginConfig') {
+      if (!arg) return;
+      this.loadPluginConfig(key, arg);
+      return;
+    }
+    if (act === 'settingsGroup') {
+      if (!arg) return;
+      this.openSettingsGroup(key, arg);
+      return;
+    }
+    if (act === 'settingsGroups') {
+      this.fetchFuncCard(key, 'mpSettings', 1);
+      return;
+    }
+    if (act === 'settingEdit') {
+      const row = (func.rows || []).filter((r) => r.settingKey === arg)[0];
+      if (!row) return;
+      const st = String(row.settingType || '').toLowerCase();
+      const numeric = st === 'int' || st === 'integer' || st === 'float' || st === 'number';
+      let val = '';
+      if (!row.settingSensitive) {
+        val = (row.rawValue === undefined || row.rawValue === null) ? '' : String(row.rawValue);
+      }
+      const hint = row.meta + (row.settingSensitive ? ' · 当前值已隐藏，请输入新值' : '');
+      this.patchFuncCard(key, (f) => {
+        f.confirm = null;
+        f.form = {
+          mode: 'setting',
+          title: '修改设置',
+          settingKey: row.settingKey,
+          settingType: row.settingType,
+          settingSensitive: !!row.settingSensitive,
+          group: func.group || '',
+          fields: [{
+            key: 'value',
+            label: row.title,
+            type: numeric ? 'number' : 'text',
+            hint: hint,
+            placeholder: row.settingSensitive ? '输入新值' : '输入新的设置值',
+            value: val
+          }]
+        };
+      });
+      return;
+    }
+    if (act === 'settingToggle') {
+      const row = (func.rows || []).filter((r) => r.settingKey === arg)[0];
+      if (!row) return;
+      const next = !(row.rawValue === true);
+      this.patchFuncCard(key, (f) => { f.loading = true; f.form = null; });
+      this.saveMpSetting(key, row.settingKey, next).then(() => {
+        wx.showToast({ title: '已保存', icon: 'success' });
+        this.openSettingsGroup(key, func.group || '');
+      }).catch((err) => {
+        this.patchFuncCard(key, (f) => { f.loading = false; f.error = (err && err.message) || '保存失败'; });
+        wx.showToast({ title: (err && err.message) || '保存失败', icon: 'none' });
+      });
+      return;
+    }
+    if (act === 'formCancel') {
+      this.patchFuncCard(key, (f) => { f.form = null; });
+      return;
+    }
+    if (act === 'formSave') {
+      const form = func.form;
+      if (!form || func.loading) return;
+      if (form.mode === 'setting') {
+        const field = (form.fields || [])[0] || {};
+        let value = field.value;
+        if (form.settingSensitive && String(value === undefined || value === null ? '' : value).trim() === '') {
+          wx.showToast({ title: '请输入新值', icon: 'none' });
+          return;
+        }
+        const st = String(form.settingType || '').toLowerCase();
+        if (st === 'int' || st === 'integer' || st === 'float' || st === 'number') {
+          const text = String(value === undefined || value === null ? '' : value).trim();
+          const num = Number(text);
+          if (text === '' || !isFinite(num)) {
+            wx.showToast({ title: '请输入数字', icon: 'none' });
+            return;
+          }
+          value = (st === 'int' || st === 'integer') ? Math.trunc(num) : num;
+        } else if (st === 'bool' || st === 'boolean') {
+          value = value === true || value === 'true' || value === 1 || value === '1';
+        } else {
+          value = value === undefined || value === null ? '' : String(value);
+        }
+        const group = func.group || form.group || '';
+        this.patchFuncCard(key, (f) => { f.loading = true; });
+        this.saveMpSetting(key, form.settingKey, value).then(() => {
+          wx.showToast({ title: '已保存', icon: 'success' });
+          this.openSettingsGroup(key, group);
+        }).catch((err) => {
+          this.patchFuncCard(key, (f) => { f.loading = false; f.error = (err && err.message) || '保存失败'; });
+          wx.showToast({ title: (err && err.message) || '保存失败', icon: 'none' });
+        });
+        return;
+      }
+      if (form.mode === 'plugin') {
+        const values = {};
+        (form.fields || []).forEach((fld) => {
+          let v = fld.value;
+          if (fld.type === 'switch') v = !!v;
+          else if (fld.type === 'number') {
+            const s = String(v === undefined || v === null ? '' : v).trim();
+            const n = Number(s);
+            v = (s !== '' && isFinite(n)) ? n : 0;
+          } else if (fld.type === 'multiselect') {
+            v = Array.isArray(v) ? v : [];
+          } else if (fld.type === 'select') {
+            v = fld.value;
+          } else {
+            v = (v === undefined || v === null) ? '' : String(v);
+          }
+          if (fld.key) values[fld.key] = v;
+        });
+        const full = Object.assign({}, form.baseConfig || {}, values);
+        this.patchFuncCard(key, (f) => { f.loading = true; });
+        api.request({
+          url: '/api/v1/plugin/' + encodeURIComponent(form.pluginId),
+          method: 'PUT',
+          data: full,
+          timeout: 40000
+        }).then(() => {
+          wx.showToast({ title: '已保存', icon: 'success' });
+          const page = func.page || 1;
+          this.patchFuncCard(key, (f) => { f.form = null; });
+          this.fetchFuncCard(key, 'plugins', page);
+        }).catch((err) => {
+          this.patchFuncCard(key, (f) => { f.loading = false; });
+          wx.showToast({ title: (err && err.message) || '保存失败', icon: 'none' });
+        });
+        return;
+      }
       return;
     }
     if (act === 'siteSignin' || act === 'siteKeep') {

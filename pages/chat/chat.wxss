@@ -818,6 +818,80 @@ page {
   color: #F5B74F;
 }
 
+.func-form {
+  margin-top: 6rpx;
+}
+
+.func-form-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text);
+  padding: 6rpx 0 4rpx;
+}
+
+.form-field {
+  padding: 12rpx 0;
+  border-top: 1rpx solid var(--border);
+}
+
+.form-label {
+  font-size: 23rpx;
+  color: var(--text-sub);
+  margin-bottom: 6rpx;
+}
+
+.form-input,
+.form-select,
+.form-textarea,
+.form-switch {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12rpx 16rpx;
+  border-radius: 12rpx;
+  background: var(--input-bg);
+  border: 1rpx solid var(--border);
+  color: var(--text);
+  font-size: 25rpx;
+}
+
+.form-textarea {
+  min-height: 130rpx;
+  line-height: 1.5;
+}
+
+.form-select {
+  color: var(--accent);
+  text-align: right;
+}
+
+.form-chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.form-chip {
+  margin: 0 10rpx 10rpx 0;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: var(--text-sub);
+  background: var(--accent-soft);
+  border: 1rpx solid var(--border);
+}
+
+.form-chip.on {
+  color: #FFFFFF;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.form-hint {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 .switch-site {
   margin-right: 16rpx;
   padding: 6rpx 18rpx;
