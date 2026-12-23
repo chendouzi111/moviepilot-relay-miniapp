@@ -1,10 +1,87 @@
-<view wx:if="{{adminUrl && !failed}}" class="gateway-web">
-  <web-view src="{{adminUrl}}" binderror="onWebError"></web-view>
-</view>
-<view wx:else class="gateway-fallback">
-  <view class="title">网关管理</view>
-  <view wx:if="{{base}}" class="addr">当前网关：{{base}}</view>
-  <view wx:if="{{adminUrl}}" class="url">{{adminUrl}}</view>
-  <view class="tip">如果无法在小程序内嵌打开管理页，请复制地址到手机浏览器中打开。</view>
-  <view wx:if="{{adminUrl}}" class="btn" bindtap="onCopy">复制管理页地址</view>
+<view class="page">
+  <view class="gw">网关：{{base}}</view>
+
+  <view wx:if="{{!loggedIn}}" class="card">
+    <view class="card-title">{{configured ? '管理员登录' : '创建管理员账号'}}</view>
+    <input class="input" placeholder="账号" value="{{username}}" data-field="username" bindinput="onInput" />
+    <input class="input" password placeholder="密码" value="{{password}}" data-field="password" bindinput="onInput" />
+    <view class="msg">{{loginMsg}}</view>
+    <button class="primary" bindtap="onLogin">{{loading ? '处理中…' : (configured ? '登录' : '创建并登录')}}</button>
+  </view>
+
+  <block wx:else>
+    <view class="topbar">
+      <text class="topbar-title">网关管理</text>
+      <text class="link" bindtap="onLogout">退出登录</text>
+    </view>
+
+    <view class="card">
+      <view class="card-title">默认小程序配置</view>
+      <view class="tip">留空使用默认小程序配置（你的小程序）；填写新值即覆盖，除 AppSecret 外会明文显示已填值。</view>
+      <input class="input" placeholder="{{phAppid}}" value="{{defaults.appid}}" data-field="appid" bindinput="onDefaultInput" />
+      <input class="input" password placeholder="{{phSecret}}" value="{{defaults.wx_appsecret}}" data-field="wx_appsecret" bindinput="onDefaultInput" />
+      <input class="input" placeholder="{{phTpl}}" value="{{defaults.template_id}}" data-field="template_id" bindinput="onDefaultInput" />
+      <input class="input" placeholder="{{phBase}}" value="{{defaults.public_base_url}}" data-field="public_base_url" bindinput="onDefaultInput" />
+      <view class="row">
+        <text class="row-label">新站点使用默认配置时</text>
+        <picker mode="selector" range="{{newLabels}}" value="{{defaults.newIndex}}" bindchange="onNewAuthChange">
+          <view class="picker">{{newLabels[defaults.newIndex]}}</view>
+        </picker>
+      </view>
+      <button class="primary" bindtap="onSaveConfig">保存配置</button>
+      <view class="msg">{{configMsg}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">管理员账号</view>
+      <input class="input" placeholder="账号" value="{{adminUser}}" data-field="adminUser" bindinput="onInput" />
+      <input class="input" password placeholder="当前密码（修改账号/密码必填）" value="{{currentPassword}}" data-field="currentPassword" bindinput="onInput" />
+      <input class="input" password placeholder="新密码（留空不修改，至少 8 位）" value="{{newPassword}}" data-field="newPassword" bindinput="onInput" />
+      <button class="primary" bindtap="onSaveAccount">保存账号/密码</button>
+      <view class="msg">{{accountMsg}}</view>
+    </view>
+
+    <view class="card" wx:for="{{sites}}" wx:for-item="site" wx:key="site_id">
+      <view class="site-head">
+        <view class="site-title-wrap">
+          <text class="site-name">{{site.name}}</text>
+          <text class="badge {{site.online ? 'on' : ''}}">{{site.online ? '在线' : '离线'}}</text>
+        </view>
+        <text wx:if="{{site.members.length > 0}}" class="link" data-site="{{site.site_id}}" bindtap="onToggleSite">{{site.expanded ? '收起' : '展开其他用户'}}</text>
+      </view>
+      <view class="sub">站点管理员</view>
+      <view class="openid">{{site.ownerOpenid || '未绑定'}}</view>
+      <view class="row">
+        <text class="row-label">可绑定数</text>
+        <input class="num" type="number" value="{{site.max_openids}}" data-site="{{site.site_id}}" data-field="max_openids" bindinput="onSiteInput" />
+      </view>
+      <view class="row">
+        <text class="row-label">授权状态（站点）</text>
+        <picker mode="selector" range="{{authLabels}}" value="{{site.authIndex}}" data-site="{{site.site_id}}" bindchange="onSiteAuthChange">
+          <view class="picker">{{authLabels[site.authIndex]}}</view>
+        </picker>
+      </view>
+      <view class="row" wx:if="{{site.ownerOpenid}}">
+        <text class="row-label">用户授权（管理员）</text>
+        <picker mode="selector" range="{{userLabels}}" value="{{site.ownerAuthIndex}}" data-site="{{site.site_id}}" bindchange="onOwnerAuthChange">
+          <view class="picker">{{userLabels[site.ownerAuthIndex]}}</view>
+        </picker>
+      </view>
+      <button class="primary" data-site="{{site.site_id}}" bindtap="onSaveSite">保存站点</button>
+
+      <block wx:if="{{site.expanded}}">
+        <view class="member" wx:for="{{site.members}}" wx:for-item="m" wx:for-index="mi" wx:key="openid">
+          <view class="sub">普通用户（不可设置可绑定数）</view>
+          <view class="openid">{{m.openid}}</view>
+          <view class="row">
+            <text class="row-label">用户授权</text>
+            <picker mode="selector" range="{{userLabels}}" value="{{m.authIndex}}" data-site="{{site.site_id}}" data-index="{{mi}}" bindchange="onMemberAuthChange">
+              <view class="picker">{{userLabels[m.authIndex]}}</view>
+            </picker>
+          </view>
+          <button class="primary" data-site="{{site.site_id}}" data-index="{{mi}}" bindtap="onSaveMember">保存</button>
+        </view>
+      </block>
+    </view>
+  </block>
 </view>
