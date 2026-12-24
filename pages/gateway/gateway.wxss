@@ -142,3 +142,25 @@ page { background: #D1D1D6; }
 .check-mark { color: #fff; font-size: 24rpx; font-weight: 700; line-height: 1; }
 .save-text { font-size: 25rpx; color: rgba(60,60,67,0.82); }
 .save-hint { margin-left: auto; font-size: 21rpx; color: rgba(60,60,67,0.45); }
+
+/* 全局主题 */
+.page { --accent: #8D51F9; --accent-soft: rgba(141,81,249,0.14); }
+.brand-icon, .login-btn, .btn-primary, .mini-btn { background: var(--accent, #8D51F9); }
+.chip, .arrow { color: var(--accent, #5E3AA8); }
+.chip { background: var(--accent-soft, rgba(141,81,249,0.12)); }
+.logout-btn, .link { color: var(--accent, #5E3AA8); }
+.page.theme-night { background: #0D0E11; color: #F2F3F5; }
+.theme-night .orb { opacity: 0.18; }
+.theme-night .brand-gw, .theme-night .login-card-tip, .theme-night .login-foot, .theme-night .topbar-gw, .theme-night .section-hint, .theme-night .muted, .theme-night .online-line, .theme-night .tip, .theme-night .form-label, .theme-night .field-label { color: rgba(235,235,245,0.56); }
+.theme-night .login-card, .theme-night .card, .theme-night .table { background: rgba(28,29,34,0.84); border-color: rgba(255,255,255,0.08); box-shadow: none; }
+.theme-night .field-box, .theme-night .form-input, .theme-night .select-box, .theme-night .cell-select, .theme-night .cell-input { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.10); color: #F2F3F5; }
+.theme-night .field-input { color: #F2F3F5; }
+.theme-night .ph { color: rgba(235,235,245,0.35); }
+.theme-night .tr-head { background: rgba(255,255,255,0.06); }
+.theme-night .th { color: rgba(235,235,245,0.6); }
+.theme-night .tr-child { background: rgba(255,255,255,0.04); }
+.theme-night .openid-text { color: rgba(235,235,245,0.82); }
+.theme-night .select-box, .theme-night .cell-select { color: #E6E1FF; }
+.theme-night .chevron { color: rgba(235,235,245,0.55); }
+.theme-night .logout-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.1); }
+.theme-night .tr { border-bottom-color: rgba(255,255,255,0.08); }

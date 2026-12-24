@@ -3,6 +3,7 @@
 const config = require('../../utils/config');
 const auth = require('../../utils/auth');
 const relay = require('../../utils/relay');
+const themeUtil = require('../../utils/theme');
 
 // 本机记住账号密码（只存在这台手机的小程序本地缓存）
 const KEY_REMEMBER = 'mp_login_remember';
@@ -14,10 +15,15 @@ Page({
     remember: false,
     loading: false,
     error: '',
-    relaySite: ''
+    relaySite: '',
+    theme: 'light',
+    themeStyle: ''
   },
 
   onLoad() {
+    this.themeCfg = themeUtil.load();
+    themeUtil.applyToPage(this);
+    themeUtil.hookSystem(this);
     if (relay.isRelayMode()) {
       const site = relay.currentSite();
       if (!site) {
@@ -50,6 +56,10 @@ Page({
     } catch (e) {
       // 忽略读取失败
     }
+  },
+
+  applyTheme() {
+    themeUtil.applyToPage(this);
   },
 
   onSwitchNas() {

@@ -140,3 +140,11 @@ page {
   font-size: 24rpx;
   color: #6b7280;
 }
+
+/* 全局主题 */
+.login { --accent: #8D51F9; }
+.login.theme-night { background: #0D0E11; color: #F2F3F5; }
+.theme-night .logo { background: var(--accent, #8D51F9); }
+.theme-night .btn-primary, .theme-night .login-btn { background: var(--accent, #8D51F9); }
+.theme-night .login input, .theme-night .field, .theme-night .card { background: rgba(28,29,34,0.84); color: #F2F3F5; border-color: rgba(255,255,255,0.08); }
+.theme-night .title, .theme-night .subtitle, .theme-night .label { color: #F2F3F5; }

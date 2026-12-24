@@ -1,4 +1,4 @@
-<view class="login">
+<view class="login theme-{{theme}}" style="{{themeStyle}}">
   <view class="back-row" wx:if="{{relaySite}}">
     <view class="back-btn" bindtap="onSwitchNas">‹ 切换 NAS</view>
   </view>

@@ -1,8 +1,13 @@
-<view class="relay-page">
+<view class="relay-page theme-{{theme}}" style="{{themeStyle}}">
   <view class="head">
     <view class="logo">MP</view>
     <view class="title">MoviePilot 助手</view>
     <view class="subtitle">只显示这个微信号已绑定的 NAS</view>
+  </view>
+
+  <view class="top-actions">
+    <view class="theme-btn" bindtap="onEnablePush">🔔{{pushQuota > 0 ? pushQuota : ''}}</view>
+    <view class="theme-btn" bindtap="onOpenCustomizer">🎨 主题</view>
   </view>
 
   <view wx:if="{{gatewayBase}}" class="gateway-bar">
@@ -26,7 +31,7 @@
     <view wx:for="{{sites}}" wx:key="site_id" class="site-item {{item.site_id === activeSiteId ? 'active' : ''}}" data-id="{{item.site_id}}" bindtap="onSelectSite">
       <view class="site-main">
         <view class="site-name">{{item.name || item.site_id}}<text wx:if="{{item.site_id === activeSiteId}}" class="site-current">当前</text></view>
-        <view class="site-meta">安全码 {{item.fingerprint}} · {{item.online ? '在线' : '离线'}} · {{item.role === 'owner' ? '拥有者' : '成员'}}</view>
+        <view class="site-meta">站点指纹 {{item.fingerprint}} · {{item.online ? '在线' : '离线'}} · {{item.role === 'owner' ? '拥有者' : '成员'}}</view>
       </view>
       <view class="site-ops">
         <view class="site-unbind" data-id="{{item.site_id}}" data-name="{{item.name || item.site_id}}" catchtap="onUnbindSite">解绑</view>
@@ -39,4 +44,20 @@
   </view>
 
   <view class="foot">共享版采用端到端加密：网关看不到你的 MoviePilot 账号、聊天与片单内容。</view>
+  <view wx:if="{{customizerOpen}}" class="sheet-mask" bindtap="onCloseCustomizer">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">主题设置</view>
+      <view class="sheet-label">外观</view>
+      <view class="opt-row">
+        <view class="opt-chip {{cfgMode === 'light' ? 'active' : ''}}" data-mode="light" bindtap="onPickMode">浅色</view>
+        <view class="opt-chip {{cfgMode === 'dark' ? 'active' : ''}}" data-mode="dark" bindtap="onPickMode">深色</view>
+        <view class="opt-chip {{cfgMode === 'auto' ? 'active' : ''}}" data-mode="auto" bindtap="onPickMode">跟随系统</view>
+      </view>
+      <view class="sheet-label">主题色（MoviePilot 主题色板）</view>
+      <view class="swatches">
+        <view wx:for="{{palette}}" wx:key="value" class="swatch {{cfgPrimary === item.value ? 'active' : ''}}" style="background: {{item.value}};" data-color="{{item.value}}" bindtap="onPickColor"></view>
+      </view>
+      <view class="sheet-done" bindtap="onCloseCustomizer">完成</view>
+    </view>
+  </view>
 </view>

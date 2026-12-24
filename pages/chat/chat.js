@@ -3,6 +3,7 @@ const config = require('../../utils/config');
 const auth = require('../../utils/auth');
 const api = require('../../utils/api');
 const relay = require('../../utils/relay');
+const themeUtil = require('../../utils/theme');
 const Utf8Stream = require('../../utils/utf8').Utf8Stream;
 
 const SSE_SPLIT = /\r?\n\r?\n/;
@@ -10,7 +11,7 @@ const LOCAL_SUB_PREFIX = 'local-sub:';
 const LOCAL_PAGE_PREFIX = 'local-page:';
 const SEARCH_PAGE_SIZE = 6;
 // 微信订阅消息模板（新电视剧订阅通知）
-const WX_SUBSCRIBE_TEMPLATE = config.subscribeTemplateId || '';
+const WX_SUBSCRIBE_TEMPLATE = 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs';
 // 每次打开小程序操作时，尽量把提醒次数补到 10 次（不常打开，攒着慢慢用）
 const AUTO_PUSH_TARGET = 10;
 
@@ -1607,34 +1608,11 @@ Page({
     }
   },
 
-  // 初始化主题配置（兼容旧版 mp_theme = night）
+  // 初始化全局主题配置
   initTheme() {
-    const cfg = { mode: 'light', primary: '#8D51F9' };
-    try {
-      const raw = wx.getStorageSync('mp_theme_cfg_' + this.storageScope() || 'mp_theme_cfg');
-      if (raw && typeof raw === 'object') {
-        cfg.mode = (raw.mode === 'dark' || raw.mode === 'auto') ? raw.mode : 'light';
-        cfg.primary = normalizeHex(raw.primary) || '#8D51F9';
-      } else if (wx.getStorageSync('mp_theme') === 'night') {
-        cfg.mode = 'dark';
-      }
-    } catch (e) {
-      // 读取失败时使用默认主题
-    }
-    this.themeCfg = cfg;
+    this.themeCfg = themeUtil.load();
     this.applyTheme();
-    // 监听器只注册一次，页面重进不重复挂载
-    if (typeof wx.onThemeChange === 'function' && typeof getApp === 'function' && typeof getCurrentPages === 'function') {
-      const app = getApp();
-      if (app && !app.__mpThemeHooked) {
-        app.__mpThemeHooked = true;
-        wx.onThemeChange(() => {
-          const pages = getCurrentPages();
-          const cur = pages[pages.length - 1];
-          if (cur && cur.themeCfg && cur.themeCfg.mode === 'auto' && typeof cur.applyTheme === 'function') cur.applyTheme();
-        });
-      }
-    }
+    themeUtil.hookSystem(this);
   },
 
   // 读取系统当前的外观（浅色 / 深色）
@@ -1647,26 +1625,14 @@ Page({
     }
   },
 
-  // 应用主题：外观模式 + 主题色
+  // 应用主题：外观模式 + 主题色（全局生效，所有页面共用）
   applyTheme() {
-    const cfg = this.themeCfg || { mode: 'light', primary: '#8D51F9' };
-    let mode = cfg.mode;
-    if (mode === 'auto') mode = this.systemTheme();
-    const night = mode === 'dark';
-    this.setData({
-      theme: night ? 'night' : 'light',
-      themeStyle: buildThemeStyle(cfg, night)
-    });
-    this.applyNavBarColor(night ? 'night' : 'light');
+    themeUtil.applyToPage(this);
   },
 
   // 保存主题配置并立即生效
   saveThemeCfg() {
-    try {
-      wx.setStorageSync('mp_theme_cfg_' + this.storageScope() || 'mp_theme_cfg', this.themeCfg);
-    } catch (e) {
-      // 忽略存储失败
-    }
+    this.themeCfg = themeUtil.save(this.themeCfg);
     this.applyTheme();
   },
 

@@ -1,6 +1,9 @@
 // 共享版入口：微信登录 → 只显示本微信号绑定的 NAS → 选择站点 → MP 账号登录
 const relay = require('../../utils/relay');
 const auth = require('../../utils/auth');
+const api = require('../../utils/api');
+const config = require('../../utils/config');
+const themeUtil = require('../../utils/theme');
 
 Page({
   data: {
@@ -11,7 +14,15 @@ Page({
     activeSiteId: '',
     relayEnabled: false,
     gatewayBase: '',
-    adminUrl: ''
+    adminUrl: '',
+    theme: 'light',
+    themeStyle: '',
+    customizerOpen: false,
+    cfgMode: 'light',
+    cfgPrimary: '#8D51F9',
+    palette: themeUtil.PALETTE,
+    pushQuota: 0,
+    pushReady: false
   },
 
   onShow() {
@@ -20,6 +31,7 @@ Page({
       return;
     }
     this.setData({ relayEnabled: true });
+    this.initTheme();
     this.loadSites();
   },
 
@@ -38,6 +50,7 @@ Page({
           gatewayBase: base,
           adminUrl: base ? relay.gatewayAdminUrl(base) : ''
         });
+        this.refreshPushStatus();
       })
       .catch((err) => {
         this.setData({ loading: false, error: (err && err.message) || '连接网关失败', sites: [] });
@@ -174,5 +187,153 @@ Page({
         this.setData({ busy: false });
         wx.showToast({ title: (err && err.message) || '绑定失败', icon: 'none' });
       });
+  },
+
+  initTheme() {
+    this.themeCfg = themeUtil.load();
+    this.applyTheme();
+    themeUtil.hookSystem(this);
+  },
+
+  applyTheme() {
+    themeUtil.applyToPage(this);
+  },
+
+  onOpenCustomizer() {
+    this.setData({
+      customizerOpen: true,
+      cfgMode: (this.themeCfg && this.themeCfg.mode) || 'light',
+      cfgPrimary: (this.themeCfg && this.themeCfg.primary) || '#8D51F9',
+      palette: themeUtil.PALETTE
+    });
+  },
+
+  onCloseCustomizer() {
+    this.setData({ customizerOpen: false });
+  },
+
+  noop() {},
+
+  onPickMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (!mode) return;
+    if (!this.themeCfg) this.themeCfg = themeUtil.load();
+    this.themeCfg.mode = mode;
+    this.themeCfg = themeUtil.save(this.themeCfg);
+    this.applyTheme();
+  },
+
+  onPickColor(e) {
+    const color = themeUtil.normalizeHex(e.currentTarget.dataset.color);
+    if (!color) return;
+    if (!this.themeCfg) this.themeCfg = themeUtil.load();
+    this.themeCfg.primary = color;
+    this.themeCfg = themeUtil.save(this.themeCfg);
+    this.applyTheme();
+  },
+
+  refreshPushStatus() {
+    const site = relay.currentSite();
+    if (!site || !auth.getToken()) {
+      this.setData({ pushQuota: 0, pushReady: false });
+      return;
+    }
+    api.request({ url: '/api/v1/plugin/AgentTrustRelay/wx/status', method: 'GET' })
+      .then((data) => {
+        if (!data) return;
+        this.setData({ pushQuota: Number(data.quota) || 0, pushReady: !!data.push_ready });
+        if (!data.bound) this.bindWechat();
+      })
+      .catch(() => {});
+  },
+
+  bindWechat() {
+    if (this._wxBound) return;
+    this._wxBound = true;
+    wx.login({
+      success: (res) => {
+        const code = (res && res.code) || '';
+        if (!code) return;
+        api.request({ url: '/api/v1/plugin/AgentTrustRelay/wx/bind', method: 'POST', data: { code } })
+          .catch(() => {});
+      }
+    });
+  },
+
+  checkPushAlways() {
+    if (typeof wx.getSetting !== 'function') return;
+    try {
+      wx.getSetting({
+        withSubscriptions: true,
+        success: (res) => {
+          const sub = (res && res.subscriptionsSetting) || {};
+          const items = sub.itemSettings || {};
+          const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
+          this.pushAlways = sub.mainSwitch !== false && items[tmpl] === 'accept';
+        },
+        fail: () => {}
+      });
+    } catch (e) { /* ignore */ }
+  },
+
+  onEnablePush() {
+    const site = relay.currentSite();
+    if (!site || !auth.getToken()) {
+      wx.showToast({ title: '请先选择并进入 NAS 登录', icon: 'none' });
+      return;
+    }
+    if (typeof wx.requestSubscribeMessage !== 'function') {
+      wx.showToast({ title: '当前微信版本不支持订阅消息', icon: 'none' });
+      return;
+    }
+    if (!this.data.pushReady) {
+      this.refreshPushStatus();
+      wx.showToast({ title: '正在刷新通知状态，请稍后再点', icon: 'none' });
+      return;
+    }
+    if (this._pushBusy) return;
+    this.checkPushAlways();
+    const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
+    const burst = !!this.pushAlways;
+    const quota = Number(this.data.pushQuota || 0);
+    const need = burst ? Math.max(0, 10 - quota) : 1;
+    if (need <= 0) {
+      wx.showToast({ title: '提醒次数已满', icon: 'none' });
+      return;
+    }
+    const attempts = Math.min(need, 10);
+    this._pushBusy = true;
+    let finished = 0;
+    let accepted = 0;
+    const doneOne = () => {
+      finished += 1;
+      if (finished < attempts) return;
+      this._pushBusy = false;
+      if (accepted > 0) {
+        wx.showToast({ title: '微信提醒 +' + accepted + '，共 ' + this.data.pushQuota + ' 条', icon: 'none' });
+      } else {
+        wx.showToast({ title: '未授权', icon: 'none' });
+      }
+    };
+    for (let i = 0; i < attempts; i += 1) {
+      wx.requestSubscribeMessage({
+        tmplIds: [tmpl],
+        success: (res) => {
+          const status = res && res[tmpl];
+          if (status === 'accept' || status === 'acceptWithAlert' || status === 'acceptWithAudio') {
+            accepted += 1;
+            this.setData({ pushQuota: Math.min(50, Number(this.data.pushQuota || 0) + 1) });
+            api.request({ url: '/api/v1/plugin/AgentTrustRelay/wx/quota', method: 'POST', data: { count: 1 } })
+              .then((data) => {
+                const latest = Number((data && data.quota) || 0);
+                if (latest > Number(this.data.pushQuota || 0)) this.setData({ pushQuota: latest });
+              })
+              .catch(() => {});
+          }
+          doneOne();
+        },
+        fail: () => doneOne()
+      });
+    }
   }
 });

@@ -1,5 +1,6 @@
 // 原生网关管理页：直接在小程序内管理网关配置、账号与站点授权
 const relay = require('../../utils/relay');
+const themeUtil = require('../../utils/theme');
 
 const AUTH_LABELS = ['待授权', '已授权', '已禁止'];
 const AUTH_VALUES = ['pending', 'approved', 'denied'];
@@ -11,6 +12,8 @@ const NEW_VALUES = ['pending', 'approved'];
 Page({
   data: {
     base: '',
+    theme: 'light',
+    themeStyle: '',
     configured: true,
     loggedIn: false,
     username: '',
@@ -47,8 +50,19 @@ Page({
       return;
     }
     wx.setNavigationBarTitle({ title: '网关管理' });
+    this.initTheme();
     this.restoreSavedCreds();
     this.fetchStatus();
+  },
+
+  initTheme() {
+    this.themeCfg = themeUtil.load();
+    this.applyTheme();
+    themeUtil.hookSystem(this);
+  },
+
+  applyTheme() {
+    themeUtil.applyToPage(this);
   },
 
   credsKey() {
