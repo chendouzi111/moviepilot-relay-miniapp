@@ -1942,7 +1942,9 @@ Page({
     else if (kind === 'siteKeep') actionBtn = { label: '开始查询', act: 'siteKeep' };
     else if (kind === 'netCheck') actionBtn = { label: '开始测试', act: 'netCheck' };
     const func = { kind, icon: meta.icon, title: meta.title, loading: true, error: '', page: 1, hasMore: false, rows: [], total: 0, noPoster, actionBtn };
-    const messages = this.data.messages.concat([
+    // 同一时间只保留一张功能卡片：打开新功能时自动关闭之前的功能卡片
+    const kept = this.data.messages.filter((m) => !m.func);
+    const messages = kept.concat([
       { key, role: 'assistant', content: '', status: 'done', choices: [], cards: [], func }
     ]);
     this.setData({ messages });
@@ -2286,6 +2288,8 @@ Page({
     const resultUrl = urls[act] || urls.siteSignin;
     api.request({ url: resultUrl, timeout: 30000 })
       .then((data) => {
+        // 旧卡片已被新功能自动关闭时，停止继续轮询和回写
+        if (!this.data.messages.some((m) => m.key === key && m.func)) return;
         const running = !!(data && data.running);
         const items = (data && data.items) || [];
         let rows = [];
