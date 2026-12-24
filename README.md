@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="MoviePilot 共享小程序" width="100%">
+  <img src="assets/banner.svg" alt="MP小程序公共版" width="100%">
 </p>
 
-<h1 align="center">MoviePilot 共享小程序</h1>
+<h1 align="center">MP小程序公共版</h1>
 
 <p align="center">
   微信小程序 × 微信互联中转插件 · 普通用户无公网 IP / 无域名也能访问家里的 MoviePilot
@@ -19,14 +19,14 @@
   <a href="#快速开始">快速开始</a> ·
   <a href="#隐私与安全">隐私与安全</a> ·
   <a href="docs/deploy.md">部署指南</a> ·
-  <a href="https://github.com/chendouzi111/moviepilot-agenttrust-relay">配套插件仓库 ↗</a>
+  <a href="https://github.com/chendouzi111/MoviePilot-Plugins">配套插件仓库 ↗</a>
 </p>
 
 ---
 
 ## 这是什么
 
-**MoviePilot 共享小程序**（方案 C）是给 [MoviePilot v3](https://github.com/jxxghp/MoviePilot) 用的共享版微信小程序：
+**MP小程序公共版**（方案 C）是给 [MoviePilot v3](https://github.com/jxxghp/MoviePilot) 用的公共版微信小程序：
 
 - **普通用户不需要公网 IP、不需要域名、不需要内网穿透**：NAS 上的插件主动向中转服务器建立一条出站 WSS 长连接，小程序只访问中转服务器。
 - **一个微信号可以绑定多个 NAS**：登录后只显示这个微信号已绑定的站点，可随时切换。
@@ -67,7 +67,7 @@
 
 ## 快速开始
 
-1. **部署中转服务器**：按配套插件仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay) 的 `gateway/` 说明部署 Gateway（需要一台有公网 IP 的服务器 + 域名 + HTTPS 证书）。
+1. **部署中转服务器**：按配套插件仓库 [MoviePilot-Plugins](https://github.com/chendouzi111/MoviePilot-Plugins) 的 `gateway/` 说明部署 Gateway（需要一台有公网 IP 的服务器 + 域名 + HTTPS 证书）。
 2. **在 NAS 安装插件**：安装并启用 `AgentTrustRelay`（微信互联中转），配置 Gateway 地址、站点名称、微信小程序 AppID/AppSecret/订阅消息模板 ID。
 3. **配置小程序**：修改 `utils/config.js`：`relayBaseUrl` 填你的 Gateway 地址（如 `https://relay.example.com`）；如需微信订阅消息推送，填写你自己的 `subscribeTemplateId`（在微信公众平台「订阅消息」申请）。
 4. **配置合法域名**：在微信公众平台「开发管理 → 开发设置 → 服务器域名 → request 合法域名」加入 Gateway 域名。
@@ -95,7 +95,7 @@
 ├─ utils/
 │  ├─ config.js   # relayBaseUrl（Gateway 地址）
 │  ├─ relay.js    # 微信登录 / 配对 / E2E RPC / 流式解密
-│  ├─ api.js      # 统一请求封装（共享版走 relay，单机版走直连）
+│  ├─ api.js      # 统一请求封装（公共版走 relay，单机版走直连）
 │  ├─ auth.js / utf8.js / tweetnacl.js
 ├─ docs/
 │  ├─ deploy.md   # 部署与联调
@@ -106,7 +106,7 @@
 
 ## 相关仓库
 
-- 配套插件 + Gateway：[chendouzi111/moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay)
+- 配套插件 + Gateway：[chendouzi111/MoviePilot-Plugins](https://github.com/chendouzi111/MoviePilot-Plugins)
 - 已停更的直连版小程序：[chendouzi111/moviepilot-agent-miniapp](https://github.com/chendouzi111/moviepilot-agent-miniapp)
 - 已停更的直连版插件：[chendouzi111/moviepilot-agenttrust](https://github.com/chendouzi111/moviepilot-agenttrust)
 

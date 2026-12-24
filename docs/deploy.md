@@ -11,7 +11,7 @@
 
 ## 2. 部署 Gateway
 
-见配套仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay) 的 `gateway/README.md`。核心步骤：
+见配套仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/MoviePilot-Plugins) 的 `gateway/README.md`。核心步骤：
 
 1. 服务器安装 Docker，准备 `/opt/relay-gateway`，写入 `.env`（`RELAY_WX_APPID`、`RELAY_WX_SECRET`）。
 2. `docker compose up -d --build`，容器监听 `127.0.0.1:18787`。
@@ -33,7 +33,7 @@
    - `trusted_users`：可使用智能体的普通用户名单（管理员默认可用）
 4. 保存后插件页应显示「Gateway 连接：已连接」和绑定二维码（每次刷新随机安全码，120 秒有效）。
 
-> 共享版只需要 `AgentTrustRelay` 一个插件；`AgentTrust`、`PTSiteSignIn`、`PTDepilerMp` 可以停用（AgentTrustRelay 已内置保号规则与自建签到实例）。
+> 公共版只需要 `AgentTrustRelay` 一个插件；`AgentTrust`、`PTSiteSignIn`、`PTDepilerMp` 可以停用（AgentTrustRelay 已内置保号规则与自建签到实例）。
 
 ## 4. 配置小程序
 
@@ -42,7 +42,7 @@
 ```js
 module.exports = {
   relayBaseUrl: 'https://relay.example.com', // 你的 Gateway 地址
-  baseUrl: '', // 共享版留空
+  baseUrl: '', // 公共版留空
   subscribeTemplateId: '' // 你的微信订阅消息模板 ID（可选，不填则不弹订阅授权）
 };
 ```

@@ -4,7 +4,7 @@
   </view>
   <view class="logo-wrap">
     <view class="logo">MP</view>
-    <view class="title">MoviePilot 助手</view>
+    <view class="title">MP小程序公共版</view>
     <view wx:if="{{relaySite}}" class="subtitle">当前 NAS：{{relaySite}}</view>
     <view class="subtitle">使用 MoviePilot 账号登录</view>
   </view>

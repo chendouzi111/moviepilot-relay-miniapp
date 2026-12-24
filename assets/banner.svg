@@ -32,7 +32,7 @@
     <path d="M32 12 L49 18 V31 C49 41 42 48 32 53 C22 48 15 41 15 31 V18 Z" fill="#FFFFFF" opacity="0.96"/>
     <path d="M23 31 H41 V39 H23 Z" fill="#8D51F9"/>
     <circle cx="27" cy="34" r="1.7" fill="#FFFFFF"/><circle cx="32" cy="34" r="1.7" fill="#FFFFFF"/><circle cx="37" cy="34" r="1.7" fill="#FFFFFF"/>
-    <text x="82" y="28" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="1">MoviePilot 共享小程序</text>
+    <text x="82" y="28" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="1">MP小程序公共版</text>
     <text x="82" y="55" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#C9B8F5" letter-spacing="1.5">微信小程序 × 微信互联中转插件 · 无公网 IP / 域名也能访问家里的 MoviePilot</text>
     <text x="0" y="150" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="46" font-weight="800" fill="#FFFFFF">把 MoviePilot 智能体<tspan fill="#B08CFF">装进微信里</tspan></text>
     <text x="0" y="200" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#B7B9C9">微信登录 · 扫码绑定 NAS · 端到端加密 · 多 NAS 切换</text>
@@ -56,7 +56,7 @@
   <g transform="translate(940,42) rotate(4)" filter="url(#shadow)">
     <rect x="0" y="0" width="252" height="440" rx="38" fill="url(#phone)" stroke="#3C3757" stroke-width="3"/>
     <rect x="88" y="12" width="76" height="18" rx="9" fill="#0B0C11"/>
-    <text x="126" y="52" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">MoviePilot 助手</text>
+    <text x="126" y="52" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">MP小程序公共版</text>
     <rect x="14" y="70" width="224" height="30" rx="10" fill="#1A2A4A" stroke="#2D4B7A"/>
     <text x="24" y="89" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="10" fill="#8FB8FF">🧠 智能体会话中</text>
     <rect x="14" y="110" width="204" height="64" rx="14" fill="#222432"/>

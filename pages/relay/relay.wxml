@@ -1,7 +1,7 @@
 <view class="relay-page theme-{{theme}}" style="{{themeStyle}}" bindtap="onRelayPageTap">
   <view class="head">
     <view class="logo">MP</view>
-    <view class="title">MoviePilot 助手</view>
+    <view class="title">MP小程序公共版</view>
     <view class="subtitle">只显示这个微信号已绑定的 NAS</view>
   </view>
 
@@ -43,7 +43,7 @@
     <view class="btn ghost" bindtap="onRefresh">刷新列表</view>
   </view>
 
-  <view class="foot">共享版采用端到端加密：网关看不到你的 MoviePilot 账号、聊天与片单内容。</view>
+  <view class="foot">MP小程序公共版采用端到端加密：网关看不到你的 MoviePilot 账号、聊天与片单内容。</view>
   <view wx:if="{{customizerOpen}}" class="sheet-mask" bindtap="onCloseCustomizer">
     <view class="sheet" catchtap="noop">
       <view class="sheet-title">主题设置</view>

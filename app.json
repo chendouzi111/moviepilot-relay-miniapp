@@ -6,7 +6,7 @@
     "pages/gateway/gateway"
   ],
   "window": {
-    "navigationBarTitleText": "MoviePilot 助手",
+    "navigationBarTitleText": "MP小程序公共版",
     "navigationBarBackgroundColor": "#D1D1D6",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#D1D1D6"
