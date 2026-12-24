@@ -269,7 +269,7 @@ Page({
         success: (res) => {
           const sub = (res && res.subscriptionsSetting) || {};
           const items = sub.itemSettings || {};
-          const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
+          const tmpl = String(config.subscribeTemplateId || 'YOUR_SUBSCRIBE_TEMPLATE_ID');
           this.pushAlways = sub.mainSwitch !== false && items[tmpl] === 'accept';
         },
         fail: () => {}
@@ -294,7 +294,7 @@ Page({
     }
     if (this._pushBusy) return;
     this.checkPushAlways();
-    const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
+    const tmpl = String(config.subscribeTemplateId || 'YOUR_SUBSCRIBE_TEMPLATE_ID');
     const burst = !!this.pushAlways;
     const quota = Number(this.data.pushQuota || 0);
     const need = burst ? Math.max(0, 10 - quota) : 1;

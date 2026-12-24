@@ -11,7 +11,7 @@ const LOCAL_SUB_PREFIX = 'local-sub:';
 const LOCAL_PAGE_PREFIX = 'local-page:';
 const SEARCH_PAGE_SIZE = 6;
 // 微信订阅消息模板（新电视剧订阅通知）
-const WX_SUBSCRIBE_TEMPLATE = 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs';
+const WX_SUBSCRIBE_TEMPLATE = 'YOUR_SUBSCRIBE_TEMPLATE_ID';
 // 每次打开小程序操作时，尽量把提醒次数补到 10 次（不常打开，攒着慢慢用）
 const AUTO_PUSH_TARGET = 10;
 
