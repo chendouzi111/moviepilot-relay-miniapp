@@ -5,6 +5,12 @@ const api = require('../../utils/api');
 const config = require('../../utils/config');
 const themeUtil = require('../../utils/theme');
 
+function hostOf(url) {
+  const text = String(url || '').trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+  if (!text) return '';
+  return text.split('/')[0].replace(/:443$/, '');
+}
+
 Page({
   data: {
     loading: true,
@@ -14,6 +20,7 @@ Page({
     activeSiteId: '',
     relayEnabled: false,
     gatewayBase: '',
+    gatewayHost: '',
     adminUrl: '',
     theme: 'light',
     themeStyle: '',
@@ -48,6 +55,7 @@ Page({
           error: '',
           activeSiteId: active ? active.site_id : '',
           gatewayBase: base,
+          gatewayHost: hostOf(base),
           adminUrl: base ? relay.gatewayAdminUrl(base) : ''
         });
         this.refreshPushStatus();
@@ -76,6 +84,7 @@ Page({
     this.setData({
       activeSiteId: siteId,
       gatewayBase: base,
+      gatewayHost: hostOf(base),
       adminUrl: base ? relay.gatewayAdminUrl(base) : ''
     });
     this.refreshPushStatus();
@@ -144,9 +153,11 @@ Page({
             this.setData({ busy: false });
             wx.showModal({
               title: '绑定 NAS',
-              content: '站点：' + (info.name || info.site_id) + '\n网关：' + base +
-                '\n本次安全码：' + (info.confirm_code || info.fingerprint || '') +
-                '\n\n请确认与 MoviePilot 插件页面显示的安全码一致，然后点「确认绑定」。',
+              content: '站点：' + (info.name || info.site_id) +
+                '\n站点指纹：' + (info.fingerprint || '-') +
+                '\n网关：' + hostOf(base) +
+                '\n本次安全码：' + (info.confirm_code || '-') +
+                '\n\n请确认站点指纹和本次安全码都与 MoviePilot 插件页面显示一致，然后点「确认绑定」。',
               confirmText: '确认绑定',
               cancelText: '取消',
               success: (choice) => {
@@ -180,6 +191,7 @@ Page({
             error: '',
             activeSiteId: active ? active.site_id : (site ? site.site_id : this.data.activeSiteId),
             gatewayBase: gb,
+            gatewayHost: hostOf(gb),
             adminUrl: gb ? relay.gatewayAdminUrl(gb) : ''
           });
         });

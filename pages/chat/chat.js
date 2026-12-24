@@ -721,6 +721,8 @@ Page({
     this.stream = null;
     this.sseBuffer = '';
     this.streamDone = false;
+    this.streamAborted = false;
+    this.agentLoadSeq = 0;
     this.refreshPermission().then(() => {
       this.loadHistoryForMode();
       this.fetchNotices();
@@ -822,12 +824,26 @@ Page({
     this.loadLocalHistory();
   },
 
+  agentClearKey() {
+    return 'mp_agent_cleared_' + this.storageScope() + ((this.data.user || {}).user_name || 'user');
+  },
+
   // 智能体模式：加载最近一次 WebAgent 会话并继续使用同一个会话
   loadAgentHistory() {
     const me = (this.data.user || {}).user_name;
+    const loadSeq = (this.agentLoadSeq || 0) + 1;
+    this.agentLoadSeq = loadSeq;
+    let clearedAt = 0;
+    try { clearedAt = Number(wx.getStorageSync(this.agentClearKey()) || 0) || 0; } catch (e) { clearedAt = 0; }
     api.request({ url: '/api/v1/message/agent/sessions?page=1&count=30' })
       .then((list) => {
-        const arr = (list || []).filter((s) => !me || s.username === me);
+        if (loadSeq !== this.agentLoadSeq) return null;
+        const arr = (list || []).filter((s) => {
+          if (!s || (me && s.username !== me)) return false;
+          if (!clearedAt) return true;
+          const ts = Date.parse(s.updated_at || '') || 0;
+          return !ts || ts > clearedAt;
+        });
         arr.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
         if (!arr.length) {
           this.setData({ loading: false, messages: [] });
@@ -836,6 +852,7 @@ Page({
         const sid = arr[0].session_id;
         return api.request({ url: '/api/v1/message/agent/sessions/' + encodeURIComponent(sid) })
           .then((detail) => {
+            if (loadSeq !== this.agentLoadSeq) return;
             this.applyAgentDetail(detail, sid);
           });
       })
@@ -1290,6 +1307,7 @@ Page({
   streamChat(text) {
     this.sseBuffer = '';
     this.streamDone = false;
+    this.streamAborted = false;
     this.pendingUserText = text;
     this.stream = new Utf8Stream();
     const payload = { text, echo_user: true };
@@ -1367,6 +1385,7 @@ Page({
   },
 
   handleStreamEvent(evt) {
+    if (this.streamAborted) return;
     const type = evt.type;
     if (type === 'start') {
       if (evt.session_id) this.sessionId = evt.session_id;
@@ -1416,7 +1435,7 @@ Page({
   },
 
   finishStream(errorText) {
-    if (this.streamDone) return;
+    if (this.streamAborted || this.streamDone) return;
     this.streamDone = true;
     const messages = this.data.messages.slice();
     let idx = -1;
@@ -1445,7 +1464,7 @@ Page({
 
   // 上一轮任务还在执行时，新消息会被后端并入当前任务（steering）：显示排队提示并轮询最终结果
   finishSteering(evt) {
-    if (this.streamDone) return;
+    if (this.streamAborted || this.streamDone) return;
     this.streamDone = true;
     const content = (evt && evt.content) || '';
     const tip = '（已作为补充消息并入正在执行的上一轮任务' + (content ? '「' + content + '」' : '') + '，完成后会自动刷新结果）';
@@ -1462,6 +1481,7 @@ Page({
   },
 
   onStreamEnd(res) {
+    if (this.streamAborted) return;
     if (res && res.statusCode === 401) {
       auth.clearAuth();
       wx.reLaunch({ url: '/pages/login/login' });
@@ -1477,6 +1497,7 @@ Page({
   },
 
   onStreamFail(err) {
+    if (this.streamAborted) return;
     if (this.data.mode === 'agent' && this.data.allowed) {
       this.recoverAgentAfterInterruption();
       return;
@@ -1487,7 +1508,7 @@ Page({
   // 手机端流式连接被中断（离开小程序/锁屏/切网络）时，服务端任务通常还在跑：
   // 不显示错误气泡，改为自动拉取会话详情并轮询到完成。
   recoverAgentAfterInterruption() {
-    if (this.streamDone) return;
+    if (this.streamAborted || this.streamDone) return;
     this.streamDone = true;
     const messages = this.data.messages.slice();
     for (let i = messages.length - 1; i >= 0; i -= 1) {
@@ -2561,6 +2582,48 @@ Page({
       };
       request(0);
     }
+  },
+
+  onClearChat() {
+    const isAgent = this.data.mode === 'agent';
+    wx.showModal({
+      title: '清空聊天内容',
+      content: isAgent ? '确定清空当前智能体会话吗？当前会话记录会一并删除，下一次发言将开启新会话。' : '确定清空本机保存的基础聊天内容吗？',
+      confirmText: '清空',
+      confirmColor: '#C0392B',
+      success: (res) => {
+        if (!res || !res.confirm) return;
+        this.stopAgentPolling();
+        this.agentLoadSeq = (this.agentLoadSeq || 0) + 1;
+        this.msgSeq = 0;
+        this.choiceSeq = 0;
+        this.cardSeq = 0;
+        this.stopNoticeTimer();
+        this.setData({ inputValue: '', sending: false, loading: false, agentBusy: false, scrollIntoView: '', messages: [] }, () => {
+          this.setData({ scrollIntoView: 'msg-bottom' });
+        });
+        if (isAgent) {
+          const sid = this.sessionId;
+          this.sessionId = '';
+          this.sessionProcessing = false;
+          this.streamAborted = true;
+          this.streamDone = true;
+          this.pendingUserText = '';
+          try { wx.setStorageSync(this.agentClearKey(), Date.now()); } catch (e) { /* ignore */ }
+          if (sid) {
+            const url = '/api/v1/message/agent/sessions/' + encodeURIComponent(sid);
+            api.request({ url: url + '/stop', method: 'POST', timeout: 15000 })
+              .catch(() => {})
+              .then(() => api.request({ url: url, method: 'DELETE', timeout: 15000 }))
+              .catch(() => {});
+          }
+        } else {
+          try { wx.removeStorageSync(this.localHistoryKey()); } catch (e) { /* ignore */ }
+        }
+        if (auth.getToken()) this.startNoticeTimer();
+        wx.showToast({ title: '已清空', icon: 'success' });
+      }
+    });
   },
 
   onSwitchSite() {

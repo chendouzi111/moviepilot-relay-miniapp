@@ -18,6 +18,10 @@ function normalizeBase(url) {
   return base;
 }
 
+function safeBase(url) {
+  try { return normalizeBase(url); } catch (e) { return ''; }
+}
+
 function defaultBase() {
   try { return normalizeBase(config.relayBaseUrl); } catch (e) { return ''; }
 }
@@ -29,24 +33,24 @@ function isRelayMode() {
 
 function relayBase() {
   const site = currentSite();
-  if (site && site.gateway_base) return normalizeBase(site.gateway_base);
-  return defaultBase();
+  const b = site && site.gateway_base ? safeBase(site.gateway_base) : '';
+  return b || defaultBase();
 }
 
 function gatewayBaseForSite(siteId) {
   const site = cachedSites().filter((s) => s.site_id === siteId)[0];
-  return normalizeBase((site && site.gateway_base) || config.relayBaseUrl || '');
+  return safeBase((site && site.gateway_base) || config.relayBaseUrl || '');
 }
 
 function gatewayAdminUrl(base) {
-  const b = normalizeBase(base || relayBase());
+  const b = safeBase(base || relayBase());
   return b ? b + '/admin' : '';
 }
 
 function gatewayBases() {
   const set = {};
   cachedSites().forEach((s) => {
-    const b = normalizeBase((s && s.gateway_base) || '');
+    const b = safeBase((s && s.gateway_base) || '');
     if (b) set[b] = true;
   });
   const def = defaultBase();
@@ -219,7 +223,8 @@ function setSessionToken(base, token) {
 
 function cachedSites() {
   const sites = getStorage(KEY_SITES, []);
-  return Array.isArray(sites) ? sites : [];
+  if (!Array.isArray(sites)) return [];
+  return sites.filter((s) => s && typeof s === 'object' && s.site_id);
 }
 
 function saveSites(sites) {
@@ -290,7 +295,7 @@ function currentMiniAppId() {
 
 function normalizeSite(site, base) {
   const copy = Object.assign({}, site || {});
-  if (!copy.gateway_base) copy.gateway_base = normalizeBase(base);
+  if (!copy.gateway_base) copy.gateway_base = safeBase(base);
   return copy;
 }
 

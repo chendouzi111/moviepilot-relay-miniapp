@@ -9,6 +9,7 @@
     <view class="actions">
       <view class="theme-btn" bindtap="onEnablePush">🔔{{pushQuota > 0 ? pushQuota : ''}}</view>
       <view class="theme-btn" bindtap="onOpenCustomizer">🎨 主题</view>
+      <view class="theme-btn clear-btn" bindtap="onClearChat">清空</view>
       <view class="logout" bindtap="onLogout">退出</view>
     </view>
   </view>

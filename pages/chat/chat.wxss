@@ -137,6 +137,11 @@ page {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+.clear-btn {
+  padding: 8rpx 14rpx;
+  margin-right: 6rpx;
+}
+
 .logout {
   font-size: 24rpx;
   color: var(--accent);
