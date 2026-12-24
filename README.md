@@ -5,7 +5,7 @@
 <h1 align="center">MP小程序公共版</h1>
 
 <p align="center">
-  微信小程序 × 微信互联中转插件 · 普通用户无公网 IP / 无域名也能访问家里的 MoviePilot
+  微信小程序 × 微信互联基础版 / 网关版 · 普通用户无公网 IP / 无域名也能访问家里的 MoviePilot
 </p>
 
 <p align="center">
@@ -68,7 +68,7 @@
 ## 快速开始
 
 1. **部署中转服务器**：按配套插件仓库 [MoviePilot-Plugins](https://github.com/chendouzi111/MoviePilot-Plugins) 的 `gateway/` 说明部署 Gateway（需要一台有公网 IP 的服务器 + 域名 + HTTPS 证书）。
-2. **在 NAS 安装插件**：安装并启用 `AgentTrustRelay`（微信互联中转），配置 Gateway 地址、站点名称、微信小程序 AppID/AppSecret/订阅消息模板 ID。
+2. **在 NAS 安装插件**：安装并启用 `AgentTrustRelayStd`（微信互联基础版）或 `AgentTrustRelay`（微信互联网关版），填写站点名称与网关域名，其余微信配置在网关管理页完成。
 3. **配置小程序**：修改 `utils/config.js`：`relayBaseUrl` 填你的 Gateway 地址（如 `https://relay.example.com`）；如需微信订阅消息推送，填写你自己的 `subscribeTemplateId`（在微信公众平台「订阅消息」申请）。
 4. **配置合法域名**：在微信公众平台「开发管理 → 开发设置 → 服务器域名 → request 合法域名」加入 Gateway 域名。
 5. **上传/预览**：用微信开发者工具导入本目录，或用 `miniprogram-ci` 上传体验版；在插件页打开绑定二维码，用小程序扫码绑定 NAS。
