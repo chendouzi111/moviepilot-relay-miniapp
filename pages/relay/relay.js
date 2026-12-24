@@ -78,6 +78,7 @@ Page({
       gatewayBase: base,
       adminUrl: base ? relay.gatewayAdminUrl(base) : ''
     });
+    this.refreshPushStatus();
     wx.showToast({ title: '已选择，点击「进入当前 NAS」', icon: 'none' });
   },
 
