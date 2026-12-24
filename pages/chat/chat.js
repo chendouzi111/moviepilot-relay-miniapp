@@ -694,8 +694,12 @@ Page({
     scrollIntoView: ''
   },
 
-  onLoad() {
+  onLoad(options) {
     if (relay.isRelayMode()) {
+      // 订阅消息点开时携带 ?site=site_id，自动切换到对应网关的站点
+      if (options && options.site) {
+        try { relay.selectSite(String(options.site)); } catch (e) { /* 本机未绑定该站点时继续当前站点 */ }
+      }
       const site = relay.currentSite();
       if (!site) {
         wx.reLaunch({ url: '/pages/relay/relay' });
@@ -1666,7 +1670,7 @@ Page({
     this.saveThemeCfg();
   },
 
-  // 微信订阅消息：用 wx.login 的 code 绑定 openid（服务端换取），并刷新剩余推送次数
+  // 微信订阅消息：用 wx.login 的 code 绑定用户标识（服务端换取），并刷新剩余推送次数
   bindWechat() {
     if (this.wxBound) {
       this.refreshPushStatus();

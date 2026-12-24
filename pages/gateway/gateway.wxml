@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page theme-{{theme}}" style="{{themeStyle}}">
   <view class="orb orb-a"></view>
   <view class="orb orb-b"></view>
 
@@ -116,7 +116,7 @@
       <view class="table">
         <view class="tr tr-head">
           <view class="th c-site">站点名称</view>
-          <view class="th c-openid">openid</view>
+          <view class="th c-openid">用户标识</view>
           <view class="th c-count">可绑定数</view>
           <view class="th c-auth">授权状态</view>
           <view class="th c-user">用户授权</view>
