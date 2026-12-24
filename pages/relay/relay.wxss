@@ -70,6 +70,10 @@
   background: rgba(255,255,255,0.44); border-radius: 20rpx; padding: 18rpx 24rpx; margin-bottom: 24rpx;
 }
 .gateway-url { font-size: 23rpx; color: rgba(60,60,67,0.78); word-break: break-all; flex: 1; }
+.gateway-status { margin-left: 10rpx; font-size: 22rpx; font-weight: 600; }
+.gateway-status.online, .site-status.online { color: #1E9E5A; }
+.gateway-status.offline, .site-status.offline { color: #C0392B; }
+.gateway-status.checking, .site-status.checking { color: #B7791F; }
 .gateway-btn {
   flex-shrink: 0; padding: 10rpx 22rpx; border-radius: 999rpx;
   font-size: 24rpx; font-weight: 600; color: #5E3AA8; background: rgba(255,255,255,0.7);
@@ -95,6 +99,9 @@
 .theme-night .site-meta { color: rgba(235,235,245,0.56); }
 .theme-night .gateway-bar { background: rgba(28,29,34,0.82); }
 .theme-night .gateway-url { color: rgba(235,235,245,0.68); }
+.theme-night .gateway-status.online, .theme-night .site-status.online { color: #5FE3A1; }
+.theme-night .gateway-status.offline, .theme-night .site-status.offline { color: #FF8A80; }
+.theme-night .gateway-status.checking, .theme-night .site-status.checking { color: #F5B74F; }
 .theme-night .gateway-btn { color: #fff; background: rgba(255,255,255,0.12); }
 .theme-night .empty { background: rgba(28,29,34,0.82); }
 .theme-night .empty-tip { color: rgba(235,235,245,0.58); }

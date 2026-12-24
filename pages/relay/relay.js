@@ -13,6 +13,14 @@ function hostOf(url) {
   return text.split('/')[0].replace(/:443$/, '');
 }
 
+function decorateSite(site, checking, online) {
+  const copy = Object.assign({}, site || {});
+  copy.online = !!online;
+  copy.checking = !!checking;
+  copy.onlineText = checking ? '检测中…' : (online ? '在线' : '离线');
+  return copy;
+}
+
 Page({
   data: {
     loading: true,
@@ -23,6 +31,9 @@ Page({
     relayEnabled: false,
     gatewayBase: '',
     gatewayHost: '',
+    gatewayOnline: false,
+    gatewayChecking: false,
+    gatewayStatusText: '离线',
     adminUrl: '',
     theme: 'light',
     themeStyle: '',
@@ -43,14 +54,17 @@ Page({
     this.initTheme();
     this.loadSites();
     this.startPushTimer();
+    this.startStatusTimer();
   },
 
   onHide() {
     this.stopPushTimer();
+    this.stopStatusTimer();
   },
 
   onUnload() {
     this.stopPushTimer();
+    this.stopStatusTimer();
   },
 
   startPushTimer() {
@@ -67,6 +81,20 @@ Page({
     }
   },
 
+  startStatusTimer() {
+    if (this.statusTimer) return;
+    this.statusTimer = setInterval(() => {
+      if (this.data.relayEnabled) this.refreshStatuses();
+    }, 20000);
+  },
+
+  stopStatusTimer() {
+    if (this.statusTimer) {
+      clearInterval(this.statusTimer);
+      this.statusTimer = null;
+    }
+  },
+
   onRelayPageTap() {
     const site = relay.currentSite();
     if (!site || !auth.getToken() || !this.data.pushReady) return;
@@ -77,27 +105,166 @@ Page({
     this.requestPushSubscription(true);
   },
 
+  _storedActive() {
+    try { return wx.getStorageSync('mp_relay_active') || ''; } catch (e) { return ''; }
+  },
+
+  _basesFor(sites, extra) {
+    const set = {};
+    const add = (value) => {
+      const b = relay.safeBase(value);
+      if (b) set[b] = true;
+    };
+    (sites || []).forEach((s) => add(s && s.gateway_base));
+    add(extra);
+    relay.gatewayBases().forEach(add);
+    return Object.keys(set);
+  },
+
   loadSites() {
-    this.setData({ loading: true, error: '' });
-    relay.bootstrap()
-      .then((res) => {
-        const active = relay.currentSite();
-        const sites = (res && res.sites) || [];
-        const base = (active && active.gateway_base) || (sites[0] && sites[0].gateway_base) || relay.gatewayBases()[0] || '';
-        this.setData({
-          loading: false,
-          sites,
-          error: '',
-          activeSiteId: active ? active.site_id : '',
-          gatewayBase: base,
-          gatewayHost: hostOf(base),
-          adminUrl: base ? relay.gatewayAdminUrl(base) : ''
-        });
-        this.refreshPushStatus();
-      })
-      .catch((err) => {
-        this.setData({ loading: false, error: (err && err.message) || '连接网关失败', sites: [] });
+    this._checkSeq = (this._checkSeq || 0) + 1;
+    const seq = this._checkSeq;
+    this._statusBusy = false;
+    this._bootstrapRunning = false;
+    const cached = relay.cachedSites();
+    let active = null;
+    try { active = relay.currentSite(); } catch (e) { active = null; }
+    const stored = this._storedActive();
+    const activeId = (active && active.site_id) || (stored && cached.some((s) => s.site_id === stored) ? stored : (cached[0] && cached[0].site_id) || '');
+    const bases = this._basesFor(cached, active && active.gateway_base);
+    const primary = relay.safeBase((active && active.gateway_base) || (cached[0] && cached[0].gateway_base) || bases[0] || '');
+    const sites = cached.map((s) => decorateSite(s, true, false));
+    this.setData({
+      loading: cached.length === 0,
+      error: '',
+      sites,
+      activeSiteId: activeId,
+      gatewayBase: primary,
+      gatewayHost: hostOf(primary),
+      adminUrl: primary ? relay.gatewayAdminUrl(primary) : '',
+      gatewayChecking: !!primary,
+      gatewayOnline: false,
+      gatewayStatusText: primary ? '检测中…' : '离线'
+    });
+    if (!bases.length) {
+      this.setData({ loading: false, gatewayChecking: false });
+      return Promise.resolve();
+    }
+    return this.refreshConnections(seq, true);
+  },
+
+  refreshConnections(seq, allowBootstrap) {
+    const source = (this.data.sites && this.data.sites.length) ? this.data.sites : relay.cachedSites();
+    const bases = this._basesFor(source, this.data.gatewayBase);
+    if (!bases.length) {
+      this.setData({ loading: false, gatewayChecking: false, gatewayOnline: false, gatewayStatusText: '离线' });
+      return Promise.resolve();
+    }
+    const primary = relay.safeBase(this.data.gatewayBase) || bases[0];
+    this.setData({ gatewayChecking: true, gatewayStatusText: '检测中…' });
+    return Promise.all(bases.map((b) => relay.probeGateway(b))).then((results) => {
+      if (seq !== this._checkSeq) return null;
+      const status = {};
+      results.forEach((r) => { status[r.base] = r; });
+      const primaryStatus = status[primary] || status[bases[0]] || { online: false };
+      const onlineBases = results.filter((r) => r.online).map((r) => r.base);
+      this._gatewayStatus = status;
+      const current = source.map((s) => {
+        const b = relay.safeBase(s.gateway_base || primary) || primary;
+        const gw = status[b] || status[primary];
+        return decorateSite(s, !!(gw && gw.online), false);
       });
+      this.setData({
+        gatewayChecking: false,
+        gatewayOnline: !!primaryStatus.online,
+        gatewayStatusText: primaryStatus.online ? '在线' : '离线',
+        sites: current,
+        loading: false,
+        error: (allowBootstrap && !current.length && !primaryStatus.online) ? '无法连接网关，请检查网络后重试' : ''
+      });
+      if (!onlineBases.length) return null;
+      if (!allowBootstrap) {
+        this._probeSites(current, seq);
+        return null;
+      }
+      this._bootstrapRunning = true;
+      this._bootstrapSeq = seq;
+      return relay.bootstrap(onlineBases).then((res) => {
+        if (this._bootstrapSeq === seq) this._bootstrapRunning = false;
+        if (seq !== this._checkSeq) return null;
+        const fresh = (res && res.sites && res.sites.length) ? res.sites : relay.cachedSites();
+        const list = fresh.map((s) => {
+          const b = relay.safeBase(s.gateway_base || primary) || primary;
+          const gw = status[b] || status[primary];
+          return decorateSite(s, !!(gw && gw.online), false);
+        });
+        let activeNow = null;
+        try { activeNow = relay.currentSite(); } catch (e) { activeNow = null; }
+        const stored = this._storedActive();
+        const activeId = (activeNow && activeNow.site_id) || (stored && list.some((s) => s.site_id === stored) ? stored : (list[0] && list[0].site_id) || '');
+        let gatewayBase = this.data.gatewayBase;
+        const chosen = list.filter((s) => s.site_id === activeId)[0] || list[0];
+        if (!relay.safeBase(gatewayBase) && chosen) gatewayBase = relay.safeBase(chosen.gateway_base || '') || gatewayBase;
+        this.setData({
+          sites: list,
+          loading: false,
+          error: '',
+          activeSiteId: activeId,
+          gatewayBase,
+          gatewayHost: hostOf(gatewayBase),
+          adminUrl: gatewayBase ? relay.gatewayAdminUrl(gatewayBase) : ''
+        });
+        this._probeSites(list, seq);
+        return null;
+      }).catch((err) => {
+        if (this._bootstrapSeq === seq) this._bootstrapRunning = false;
+        if (seq !== this._checkSeq) return null;
+        const list = (this.data.sites || []).map((s) => decorateSite(s, false, false));
+        this.setData({ sites: list, loading: false, error: list.length ? '' : ((err && err.message) || '无法连接网关') });
+        return null;
+      });
+    }).catch(() => {
+      if (seq !== this._checkSeq) return null;
+      this._bootstrapRunning = false;
+      const list = (this.data.sites || []).map((s) => decorateSite(s, false, false));
+      this.setData({
+        gatewayChecking: false,
+        gatewayOnline: false,
+        gatewayStatusText: '离线',
+        sites: list,
+        loading: false,
+        error: (allowBootstrap && !list.length) ? '无法连接网关，请检查网络后重试' : ''
+      });
+      return null;
+    });
+  },
+
+  _probeSites(sites, seq) {
+    (sites || []).filter((s) => s.checking).forEach((site) => {
+      relay.checkDevice(site.site_id, { gatewayOnline: true }).then((result) => {
+        if (seq !== this._checkSeq) return;
+        this.updateSiteStatus(site.site_id, !!(result && result.online));
+      }).catch(() => {
+        if (seq !== this._checkSeq) return;
+        this.updateSiteStatus(site.site_id, false);
+      });
+    });
+  },
+
+  updateSiteStatus(siteId, online) {
+    const sites = (this.data.sites || []).map((s) => s.site_id === siteId ? decorateSite(s, false, online) : s);
+    this.setData({ sites });
+  },
+
+  refreshStatuses() {
+    if (this._statusBusy || this._bootstrapRunning || this.data.loading) return;
+    const sites = (this.data.sites && this.data.sites.length) ? this.data.sites : relay.cachedSites();
+    const bases = this._basesFor(sites, this.data.gatewayBase);
+    if (!bases.length) return;
+    this._statusBusy = true;
+    this._checkSeq = (this._checkSeq || 0) + 1;
+    const seq = this._checkSeq;
+    this.refreshConnections(seq, false).then(() => { this._statusBusy = false; }).catch(() => { this._statusBusy = false; });
   },
 
   onRefresh() {
@@ -120,9 +287,13 @@ Page({
       activeSiteId: siteId,
       gatewayBase: base,
       gatewayHost: hostOf(base),
-      adminUrl: base ? relay.gatewayAdminUrl(base) : ''
+      adminUrl: base ? relay.gatewayAdminUrl(base) : '',
+      gatewayChecking: !!base,
+      gatewayOnline: false,
+      gatewayStatusText: base ? '检测中…' : '离线'
     });
     this.refreshPushStatus();
+    this.refreshStatuses();
     wx.showToast({ title: '已选择，点击「进入当前 NAS」', icon: 'none' });
   },
 
@@ -215,7 +386,7 @@ Page({
       .then((site) => {
         wx.showToast({ title: '绑定成功', icon: 'success' });
         return relay.bootstrap().then((res) => {
-          const sites = (res && res.sites) || [];
+          const sites = ((res && res.sites) || []).map((s) => decorateSite(s, true, false));
           const active = relay.currentSite();
           const gb = (active && active.gateway_base) || (site && site.gateway_base) || base || '';
           this.setData({
@@ -226,8 +397,12 @@ Page({
             activeSiteId: active ? active.site_id : (site ? site.site_id : this.data.activeSiteId),
             gatewayBase: gb,
             gatewayHost: hostOf(gb),
-            adminUrl: gb ? relay.gatewayAdminUrl(gb) : ''
+            adminUrl: gb ? relay.gatewayAdminUrl(gb) : '',
+            gatewayChecking: !!gb,
+            gatewayOnline: false,
+            gatewayStatusText: gb ? '检测中…' : '离线'
           });
+          this.refreshStatuses();
         });
       })
       .catch((err) => {
@@ -316,7 +491,7 @@ Page({
         success: (res) => {
           const sub = (res && res.subscriptionsSetting) || {};
           const items = sub.itemSettings || {};
-          const tmpl = String(config.subscribeTemplateId || 'YOUR_SUBSCRIBE_TEMPLATE_ID');
+          const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
           this.pushAlways = sub.mainSwitch !== false && items[tmpl] === 'accept';
         },
         fail: () => {}
@@ -351,7 +526,7 @@ Page({
       if (!auto) wx.showToast({ title: '提醒次数已满（上限 200）', icon: 'none' });
       return;
     }
-    const tmpl = String(config.subscribeTemplateId || 'YOUR_SUBSCRIBE_TEMPLATE_ID');
+    const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
     this._pushBusy = true;
     wx.requestSubscribeMessage({
       tmplIds: [tmpl],

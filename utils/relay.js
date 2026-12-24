@@ -331,10 +331,10 @@ function refreshSites() {
   return loginFor(base).then((result) => ({ token: sessionToken(base), sites: cachedSites() }));
 }
 
-function bootstrap() {
-  const bases = gatewayBases();
+function bootstrap(onlyBases) {
+  const bases = Array.isArray(onlyBases) ? onlyBases.filter(Boolean) : gatewayBases();
   if (!bases.length) {
-    return Promise.resolve({ token: '', sites: cachedSites() });
+    return Promise.resolve({ token: '', sites: cachedSites(), errors: [] });
   }
   const errors = [];
   let chain = Promise.resolve();
@@ -628,8 +628,70 @@ function stream(options, handlers, siteId) {
   }).catch(fail);
 }
 
+
+function probeGateway(base) {
+  const b = safeBase(base);
+  if (!b) {
+    return Promise.resolve({ base: '', online: false, error: '网关地址无效' });
+  }
+  return new Promise((resolve) => {
+    wx.request({
+      url: b + '/api/relay/healthz',
+      method: 'GET',
+      timeout: 4500,
+      success: (res) => {
+        const body = res && res.data;
+        const ok = !!(res && res.statusCode === 200 && body && body.ok === true);
+        resolve({
+          base: b,
+          online: ok,
+          statusCode: res && res.statusCode,
+          sites_online: Number(body && body.sites_online) || 0
+        });
+      },
+      fail: (err) => resolve({
+        base: b,
+        online: false,
+        error: (err && err.errMsg) || '网关不可达'
+      })
+    });
+  });
+}
+
+function checkDevice(siteId, options) {
+  const opts = options || {};
+  const site = cachedSites().filter((s) => s.site_id === siteId)[0];
+  if (!site) {
+    return Promise.resolve({ online: false, gateway: false, reason: '本地没有该 NAS 的配对信息' });
+  }
+  if (!deviceKeyRecord(siteId)) {
+    return Promise.resolve({ online: false, gateway: false, reason: '本机没有该 NAS 的设备密钥' });
+  }
+  const base = safeBase(site.gateway_base || config.relayBaseUrl || '');
+  if (!base) {
+    return Promise.resolve({ online: false, gateway: false, reason: '缺少网关地址' });
+  }
+  const gatewayPromise = opts.gatewayOnline === true
+    ? Promise.resolve({ base, online: true })
+    : probeGateway(base);
+  return gatewayPromise.then((gw) => {
+    if (!gw || !gw.online) {
+      return { online: false, gateway: false, reason: '网关离线' };
+    }
+    return ensureGatewaySession(base)
+      .then(() => request({ url: '/api/v1/system/ping', method: 'GET', timeout: opts.timeout || 8000 }, siteId))
+      .then((res) => ({ online: true, gateway: true, statusCode: res && res.statusCode }))
+      .catch((err) => ({
+        online: false,
+        gateway: true,
+        reason: (err && err.message) || '设备不可达'
+      }));
+  });
+}
+
 module.exports = {
   isRelayMode,
+  safeBase,
   relayBase,
   gatewayBaseForSite,
   gatewayAdminUrl,
@@ -646,6 +708,8 @@ module.exports = {
   clearActiveMpAuth,
   request,
   stream,
+  probeGateway,
+  checkDevice,
   parseScanPayload,
   b64encode,
   b64decode,

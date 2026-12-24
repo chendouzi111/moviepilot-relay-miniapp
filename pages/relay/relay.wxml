@@ -11,7 +11,7 @@
   </view>
 
   <view wx:if="{{gatewayBase}}" class="gateway-bar">
-    <view class="gateway-url">当前网关：{{gatewayHost || gatewayBase}}</view>
+    <view class="gateway-url">当前网关：{{gatewayHost || gatewayBase}}<text class="gateway-status {{gatewayOnline ? 'online' : (gatewayChecking ? 'checking' : 'offline')}}">{{gatewayStatusText || (gatewayOnline ? '在线' : '离线')}}</text></view>
     <view class="gateway-btn" bindtap="onGoManage">网关管理</view>
   </view>
 
@@ -31,7 +31,7 @@
     <view wx:for="{{sites}}" wx:key="site_id" class="site-item {{item.site_id === activeSiteId ? 'active' : ''}}" data-id="{{item.site_id}}" bindtap="onSelectSite">
       <view class="site-main">
         <view class="site-name">{{item.name || item.site_id}}<text wx:if="{{item.site_id === activeSiteId}}" class="site-current">当前</text></view>
-        <view class="site-meta">绑定安全码 {{item.bind_code || '-'}} · {{item.online ? '在线' : '离线'}} · {{item.role === 'owner' ? '拥有者' : '成员'}}</view>
+        <view class="site-meta">绑定安全码 {{item.bind_code || '-'}} · <text class="site-status {{item.checking ? 'checking' : (item.online ? 'online' : 'offline')}}">{{item.onlineText || (item.checking ? '检测中…' : (item.online ? '在线' : '离线'))}}</text> · {{item.role === 'owner' ? '拥有者' : '成员'}}</view>
       </view>
       <view class="site-ops">
         <view class="site-unbind" data-id="{{item.site_id}}" data-name="{{item.name || item.site_id}}" catchtap="onUnbindSite">解绑</view>
