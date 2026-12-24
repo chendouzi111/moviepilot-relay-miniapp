@@ -366,8 +366,18 @@ function parseScanPayload(raw) {
   return { token, gateway_base: base };
 }
 
+function ensureGatewaySession(base) {
+  const b = normalizeBase(base || defaultBase());
+  if (!b) return Promise.reject(new Error('二维码缺少网关地址'));
+  if (sessionToken(b)) return Promise.resolve(b);
+  return loginFor(b).then(() => b);
+}
+
 function pairPreview(token, base) {
-  return relayHttp('POST', '/api/relay/pair/info', { token }, { base: normalizeBase(base || defaultBase()) }).then((res) => {
+  const b = normalizeBase(base || defaultBase());
+  return ensureGatewaySession(b).then(() =>
+    relayHttp('POST', '/api/relay/pair/info', { token }, { base: b })
+  ).then((res) => {
     if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
     return Object.assign({ token }, res.body.data || {});
   });
