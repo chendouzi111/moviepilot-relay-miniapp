@@ -2,15 +2,15 @@
   <view class="header-wrap">
   <view class="topbar">
     <view class="switch-site" wx:if="{{relayMode}}" bindtap="onSwitchSite">切换 NAS</view>
-    <view class="who">
+    <view class="who" bindtap="onOpenAccountMenu">
       <text class="name">{{user.user_name || '未登录'}}</text>
       <text class="tag {{roleClass}}">{{roleText}}</text>
+      <text class="who-arrow">▾</text>
     </view>
     <view class="actions">
       <view class="theme-btn" bindtap="onEnablePush">🔔{{pushQuota > 0 ? pushQuota : ''}}</view>
       <view class="theme-btn" bindtap="onOpenCustomizer">🎨 主题</view>
       <view class="theme-btn clear-btn" bindtap="onClearChat">清空</view>
-      <view class="logout" bindtap="onLogout">退出</view>
     </view>
   </view>
 
@@ -201,6 +201,35 @@
         <view wx:for="{{palette}}" wx:key="value" class="swatch {{cfgPrimary === item.value ? 'active' : ''}}" style="background: {{item.value}};" data-color="{{item.value}}" bindtap="onPickColor"></view>
       </view>
       <view class="sheet-done" bindtap="onCloseCustomizer">完成</view>
+    </view>
+  </view>
+
+  <view wx:if="{{accountMenuOpen}}" class="sheet-mask" bindtap="onCloseAccountMenu">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">账号</view>
+      <view class="account-head">
+        <text class="account-name">{{user.user_name || '未登录'}}</text>
+        <text class="tag {{roleClass}}">{{roleText}}</text>
+      </view>
+      <block wx:if="{{!passwordOpen}}">
+        <view class="account-menu-item" bindtap="onOpenPassword">修改密码 <text class="account-menu-arrow">›</text></view>
+        <view class="account-menu-item" bindtap="onSwitchAccount">切换账号 <text class="account-menu-arrow">›</text></view>
+        <view class="account-menu-item danger" bindtap="onLogoutAccount">退出账号 <text class="account-menu-arrow">›</text></view>
+      </block>
+      <block wx:else>
+        <view class="sheet-label">当前密码</view>
+        <input class="acct-input" password value="{{pwCurrent}}" bindinput="onPwCurrentInput" placeholder="请输入当前密码" />
+        <view class="sheet-label">新密码</view>
+        <input class="acct-input" password value="{{pwNew}}" bindinput="onPwNewInput" placeholder="新密码（6-50 位，至少两类字符）" />
+        <view class="sheet-label">确认新密码</view>
+        <input class="acct-input" password value="{{pwConfirm}}" bindinput="onPwConfirmInput" placeholder="再次输入新密码" />
+        <view class="acct-actions">
+          <view class="acct-btn" bindtap="onClosePassword">取消</view>
+          <view class="acct-btn primary" bindtap="onSubmitPassword">{{pwSaving ? '保存中…' : '保存密码'}}</view>
+        </view>
+        <view class="acct-msg">{{pwMsg}}</view>
+      </block>
+      <view class="sheet-done" bindtap="onCloseAccountMenu">关闭</view>
     </view>
   </view>
 </view>

@@ -5,6 +5,8 @@ const api = require('../../utils/api');
 const config = require('../../utils/config');
 const themeUtil = require('../../utils/theme');
 
+const PUSH_QUOTA_MAX = 200;
+
 function hostOf(url) {
   const text = String(url || '').trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
   if (!text) return '';
@@ -40,6 +42,39 @@ Page({
     this.setData({ relayEnabled: true });
     this.initTheme();
     this.loadSites();
+    this.startPushTimer();
+  },
+
+  onHide() {
+    this.stopPushTimer();
+  },
+
+  onUnload() {
+    this.stopPushTimer();
+  },
+
+  startPushTimer() {
+    if (this.pushStatusTimer) return;
+    this.pushStatusTimer = setInterval(() => {
+      if (auth.getToken()) this.refreshPushStatus();
+    }, 20000);
+  },
+
+  stopPushTimer() {
+    if (this.pushStatusTimer) {
+      clearInterval(this.pushStatusTimer);
+      this.pushStatusTimer = null;
+    }
+  },
+
+  onRelayPageTap() {
+    const site = relay.currentSite();
+    if (!site || !auth.getToken() || !this.data.pushReady) return;
+    if (Number(this.data.pushQuota || 0) >= PUSH_QUOTA_MAX) return;
+    if (this._pushBusy) return;
+    if (!this.pushAlways && this._autoTapAttempted) return;
+    if (!this.pushAlways) this._autoTapAttempted = true;
+    this.requestPushSubscription(true);
   },
 
   loadSites() {
@@ -154,10 +189,9 @@ Page({
             wx.showModal({
               title: '绑定 NAS',
               content: '站点：' + (info.name || info.site_id) +
-                '\n站点指纹：' + (info.fingerprint || '-') +
                 '\n网关：' + hostOf(base) +
                 '\n本次安全码：' + (info.confirm_code || '-') +
-                '\n\n请确认站点指纹和本次安全码都与 MoviePilot 插件页面显示一致，然后点「确认绑定」。',
+                '\n\n请确认本次安全码与 MoviePilot 插件页面显示的安全码一致，然后点「确认绑定」。',
               confirmText: '确认绑定',
               cancelText: '取消',
               success: (choice) => {
@@ -255,6 +289,7 @@ Page({
       .then((data) => {
         if (!data) return;
         this.setData({ pushQuota: Number(data.quota) || 0, pushReady: !!data.push_ready });
+        this.checkPushAlways();
         if (!data.bound) this.bindWechat();
       })
       .catch(() => {});
@@ -304,49 +339,46 @@ Page({
       wx.showToast({ title: '正在刷新通知状态，请稍后再点', icon: 'none' });
       return;
     }
-    if (this._pushBusy) return;
     this.checkPushAlways();
-    const tmpl = String(config.subscribeTemplateId || 'YOUR_SUBSCRIBE_TEMPLATE_ID');
-    const burst = !!this.pushAlways;
+    this.requestPushSubscription(false);
+  },
+
+  requestPushSubscription(auto) {
+    if (!this.data.pushReady || typeof wx.requestSubscribeMessage !== 'function') return;
+    if (this._pushBusy) return;
     const quota = Number(this.data.pushQuota || 0);
-    const need = burst ? Math.max(0, 10 - quota) : 1;
-    if (need <= 0) {
-      wx.showToast({ title: '提醒次数已满', icon: 'none' });
+    if (quota >= PUSH_QUOTA_MAX) {
+      if (!auto) wx.showToast({ title: '提醒次数已满（上限 200）', icon: 'none' });
       return;
     }
-    const attempts = Math.min(need, 10);
+    const tmpl = String(config.subscribeTemplateId || 'YOUR_SUBSCRIBE_TEMPLATE_ID');
     this._pushBusy = true;
-    let finished = 0;
-    let accepted = 0;
-    const doneOne = () => {
-      finished += 1;
-      if (finished < attempts) return;
-      this._pushBusy = false;
-      if (accepted > 0) {
-        wx.showToast({ title: '微信提醒 +' + accepted + '，共 ' + this.data.pushQuota + ' 条', icon: 'none' });
-      } else {
-        wx.showToast({ title: '未授权', icon: 'none' });
-      }
-    };
-    for (let i = 0; i < attempts; i += 1) {
-      wx.requestSubscribeMessage({
-        tmplIds: [tmpl],
-        success: (res) => {
-          const status = res && res[tmpl];
-          if (status === 'accept' || status === 'acceptWithAlert' || status === 'acceptWithAudio') {
-            accepted += 1;
-            this.setData({ pushQuota: Math.min(50, Number(this.data.pushQuota || 0) + 1) });
-            api.request({ url: '/api/v1/plugin/AgentTrustRelay/wx/quota', method: 'POST', data: { count: 1 } })
-              .then((data) => {
-                const latest = Number((data && data.quota) || 0);
-                if (latest > Number(this.data.pushQuota || 0)) this.setData({ pushQuota: latest });
-              })
-              .catch(() => {});
+    wx.requestSubscribeMessage({
+      tmplIds: [tmpl],
+      success: (res) => {
+        this._pushBusy = false;
+        const status = res && res[tmpl];
+        if (status === 'accept' || status === 'acceptWithAlert' || status === 'acceptWithAudio') {
+          this.setData({ pushQuota: Math.min(PUSH_QUOTA_MAX, Number(this.data.pushQuota || 0) + 1) });
+          api.request({ url: '/api/v1/plugin/AgentTrustRelay/wx/quota', method: 'POST', data: { count: 1 } })
+            .then((data) => {
+              const latest = Number((data && data.quota) || 0);
+              if (latest > Number(this.data.pushQuota || 0)) this.setData({ pushQuota: Math.min(PUSH_QUOTA_MAX, latest) });
+            })
+            .catch(() => {});
+          if (!auto) wx.showToast({ title: '微信提醒 +1，共 ' + this.data.pushQuota + ' 条', icon: 'none' });
+          if (auto && !this.pushAlways) {
+            setTimeout(() => this.checkPushAlways(), 300);
+            wx.showToast({ title: '已开启 1 次提醒；勾选「总是保持以上选择」后每次点击自动 +1', icon: 'none', duration: 3000 });
           }
-          doneOne();
-        },
-        fail: () => doneOne()
-      });
-    }
+        } else if (!auto) {
+          wx.showToast({ title: '未授权', icon: 'none' });
+        }
+      },
+      fail: () => {
+        this._pushBusy = false;
+        if (!auto) wx.showToast({ title: '未授权', icon: 'none' });
+      }
+    });
   }
 });

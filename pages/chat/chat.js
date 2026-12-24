@@ -12,8 +12,8 @@ const LOCAL_PAGE_PREFIX = 'local-page:';
 const SEARCH_PAGE_SIZE = 6;
 // 微信订阅消息模板（新电视剧订阅通知）
 const WX_SUBSCRIBE_TEMPLATE = 'YOUR_SUBSCRIBE_TEMPLATE_ID';
-// 每次打开小程序操作时，尽量把提醒次数补到 10 次（不常打开，攒着慢慢用）
-const AUTO_PUSH_TARGET = 10;
+// 提醒次数上限；每次点击小程序操作自动 +1，直到上限
+const AUTO_PUSH_TARGET = 200;
 
 // MoviePilot 前端的主题色板（与 MP 主题自定义里的预设颜色一致）
 const THEME_PALETTE = [
@@ -678,6 +678,13 @@ Page({
     theme: 'light',
     themeStyle: '',
     customizerOpen: false,
+    accountMenuOpen: false,
+    passwordOpen: false,
+    pwCurrent: '',
+    pwNew: '',
+    pwConfirm: '',
+    pwMsg: '',
+    pwSaving: false,
     mode: 'basic',
     menuOpen: false,
     menuGroups: [],
@@ -1025,6 +1032,7 @@ Page({
     if (this.noticeTimer) return;
     this.noticeTimer = setInterval(() => {
       this.fetchNotices();
+      if (auth.getToken()) this.refreshPushStatus();
     }, 20000);
   },
 
@@ -1754,17 +1762,16 @@ Page({
     if (this._pushBusy || this._pushDeniedSession) return;
     if (!this.pushAlways && this._pushAttempted) return;
     if (!this.pushAlways) this._pushAttempted = true;
-    this.requestPushSubscription(true, !!this.pushAlways);
+    this.requestPushSubscription(true, false);
   },
 
-  // 请求订阅消息授权。burst=true 时同步并发请求多不弹窗（需已勾选“总是允许”），一次补到 10 次
+  // 每次点击/操作请求 1 次订阅授权；已勾选“总是允许”时后续点击自动 +1，上限 200
   requestPushSubscription(auto, burst) {
     if (!this.data.pushReady || typeof wx.requestSubscribeMessage !== 'function') return;
     if (this._pushBusy) return;
     const quota = Number(this.data.pushQuota || 0);
-    const need = burst ? Math.max(0, AUTO_PUSH_TARGET - quota) : 1;
-    if (need <= 0) return;
-    const attempts = Math.min(need, AUTO_PUSH_TARGET);
+    if (quota >= AUTO_PUSH_TARGET) return;
+    const attempts = 1;
     this._pushBusy = true;
     let finished = 0;
     let accepted = 0;
@@ -1790,7 +1797,7 @@ Page({
           const status = res && res[WX_SUBSCRIBE_TEMPLATE];
           if (status === 'accept' || status === 'acceptWithAlert' || status === 'acceptWithAudio') {
             accepted += 1;
-            const optimistic = Math.min(50, Number(this.data.pushQuota || 0) + 1);
+            const optimistic = Math.min(AUTO_PUSH_TARGET, Number(this.data.pushQuota || 0) + 1);
             this.setData({ pushQuota: optimistic });
             api.request({ url: '/api/v1/plugin/AgentTrustRelay/wx/quota', method: 'POST', data: { count: 1 } })
               .then((data) => {
@@ -1802,9 +1809,9 @@ Page({
               });
             if (auto && !this.pushAlways) {
               this._pushAttempted = true;
-              // 这次如果勾了「总是保持」，后续点击就能自动补满
+              // 这次如果勾了「总是保持」，后续点击就能自动 +1
               setTimeout(() => this.checkPushAlways(), 300);
-              if (burst === false) wx.showToast({ title: '已开启 1 次提醒；勾选「总是保持以上选择」可自动补满 10 次', icon: 'none', duration: 3000 });
+              wx.showToast({ title: '已开启 1 次提醒；勾选「总是保持以上选择」后每次点击自动 +1', icon: 'none', duration: 3000 });
             }
           } else if (status === 'reject') {
             if (auto) this._pushDeniedSession = true;
@@ -1823,7 +1830,7 @@ Page({
     }
   },
 
-  // 点击 🔔：手动补充提醒次数（已勾选“总是允许”时直接补满 10 次）
+  // 点击 🔔：手动补充 1 次提醒次数
   onEnablePush() {
     if (!this.data.pushReady) {
       wx.showToast({ title: '微信推送还没配置好', icon: 'none' });
@@ -1834,7 +1841,7 @@ Page({
       return;
     }
     this.checkPushAlways();
-    this.requestPushSubscription(false, !!this.pushAlways);
+    this.requestPushSubscription(false, false);
   },
 
   // ===== 功能面板 / 智能体切换 / 功能卡片 =====
@@ -2624,6 +2631,95 @@ Page({
         wx.showToast({ title: '已清空', icon: 'success' });
       }
     });
+  },
+
+  onOpenAccountMenu() {
+    this.setData({ accountMenuOpen: true, passwordOpen: false, pwMsg: '' });
+  },
+
+  onCloseAccountMenu() {
+    this.setData({
+      accountMenuOpen: false, passwordOpen: false,
+      pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: '', pwSaving: false
+    });
+  },
+
+  onOpenPassword() {
+    this.setData({ passwordOpen: true, pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: '' });
+  },
+
+  onClosePassword() {
+    this.setData({ passwordOpen: false, pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: '' });
+  },
+
+  onPwCurrentInput(e) { this.setData({ pwCurrent: e.detail.value, pwMsg: '' }); },
+  onPwNewInput(e) { this.setData({ pwNew: e.detail.value, pwMsg: '' }); },
+  onPwConfirmInput(e) { this.setData({ pwConfirm: e.detail.value, pwMsg: '' }); },
+
+  onSubmitPassword() {
+    if (this.data.pwSaving) return;
+    const current = String(this.data.pwCurrent || '');
+    const next = String(this.data.pwNew || '');
+    const confirm = String(this.data.pwConfirm || '');
+    if (!current) { this.setData({ pwMsg: '请输入当前密码' }); return; }
+    if (!next) { this.setData({ pwMsg: '请输入新密码' }); return; }
+    if (next !== confirm) { this.setData({ pwMsg: '两次输入的新密码不一致' }); return; }
+    const username = String((this.data.user || {}).user_name || '');
+    const body = 'username=' + encodeURIComponent(username) + '&password=' + encodeURIComponent(current);
+    this.setData({ pwSaving: true, pwMsg: '' });
+    const verify = () => new Promise((resolve, reject) => {
+      if (relay.isRelayMode()) {
+        relay.request({
+          url: '/api/v1/login/access-token', method: 'POST',
+          header: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          data: body, timeout: 30000
+        }).then((res) => {
+          const rb = (res && res.body) || {};
+          if (res && res.statusCode === 200 && rb.access_token) resolve();
+          else reject(new Error(rb.detail || rb.message || '当前密码不正确'));
+        }).catch((err) => reject(new Error((err && err.message) || '网络错误')));
+        return;
+      }
+      wx.request({
+        url: config.baseUrl + '/api/v1/login/access-token', method: 'POST',
+        header: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        data: body, timeout: 30000,
+        success: (res) => {
+          if (res.statusCode === 200 && res.data && res.data.access_token) resolve();
+          else reject(new Error('当前密码不正确'));
+        },
+        fail: (err) => reject(new Error((err && err.errMsg) || '网络错误'))
+      });
+    });
+    verify()
+      .then(() => api.request({ url: '/api/v1/user/current', method: 'PUT', data: { password: next }, timeout: 30000 }))
+      .then(() => {
+        this.setData({
+          pwSaving: false, passwordOpen: false, accountMenuOpen: false,
+          pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: ''
+        });
+        wx.showToast({ title: '密码已修改', icon: 'success' });
+      })
+      .catch((err) => {
+        this.setData({ pwSaving: false, pwMsg: (err && err.message) || '修改密码失败' });
+      });
+  },
+
+  onSwitchAccount() {
+    this.setData({ accountMenuOpen: false, passwordOpen: false });
+    this.stopAgentPolling();
+    if (relay.isRelayMode()) relay.clearActiveMpAuth();
+    else auth.clearAuth();
+    wx.reLaunch({ url: '/pages/login/login' });
+  },
+
+  onLogoutAccount() {
+    this.setData({ accountMenuOpen: false, passwordOpen: false });
+    this.stopAgentPolling();
+    if (relay.isRelayMode()) relay.clearActiveMpAuth();
+    else auth.clearAuth();
+    try { wx.removeStorageSync('mp_login_remember'); } catch (e) { /* ignore */ }
+    wx.reLaunch({ url: '/pages/relay/relay' });
   },
 
   onSwitchSite() {

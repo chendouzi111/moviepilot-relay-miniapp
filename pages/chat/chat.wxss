@@ -74,6 +74,14 @@ page {
 .who {
   display: flex;
   align-items: center;
+  padding: 6rpx 10rpx;
+  border-radius: 999rpx;
+}
+
+.who-arrow {
+  font-size: 18rpx;
+  color: var(--muted);
+  margin-left: 4rpx;
 }
 
 .name {
@@ -911,3 +919,87 @@ page {
   color: #C4B5FD;
   background: rgba(141, 81, 249, 0.25);
 }
+
+.account-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 4rpx 18rpx;
+  border-bottom: 1rpx solid var(--border);
+  margin-bottom: 4rpx;
+}
+
+.account-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 4rpx;
+  font-size: 27rpx;
+  color: var(--text);
+  border-bottom: 1rpx solid var(--border);
+}
+
+.account-menu-item.danger {
+  color: #FF4C51;
+}
+
+.account-menu-arrow {
+  color: var(--muted);
+  font-size: 30rpx;
+}
+
+.acct-input {
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 22rpx;
+  border-radius: 18rpx;
+  background: var(--input-bg);
+  border: 1rpx solid var(--border);
+  font-size: 26rpx;
+  color: var(--text);
+  margin-bottom: 2rpx;
+  box-sizing: border-box;
+}
+
+.acct-actions {
+  display: flex;
+  margin-top: 26rpx;
+}
+
+.acct-btn {
+  flex: 1;
+  height: 78rpx;
+  line-height: 78rpx;
+  text-align: center;
+  border-radius: 39rpx;
+  background: var(--card-bg);
+  border: 1rpx solid var(--border);
+  color: var(--text);
+  font-size: 26rpx;
+  margin-right: 16rpx;
+}
+
+.acct-btn:last-child {
+  margin-right: 0;
+}
+
+.acct-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.acct-msg {
+  min-height: 34rpx;
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #FF6B81;
+}
+
