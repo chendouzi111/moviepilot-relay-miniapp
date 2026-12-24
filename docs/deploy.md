@@ -11,7 +11,7 @@
 
 ## 2. 部署 Gateway
 
-见配套仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/MoviePilot-Plugins) 的 `gateway/README.md`。核心步骤：
+见配套仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay) 的 `gateway/README.md`。核心步骤：
 
 1. 服务器安装 Docker，准备 `/opt/relay-gateway`，写入 `.env`（`RELAY_WX_APPID`、`RELAY_WX_SECRET`）。
 2. `docker compose up -d --build`，容器监听 `127.0.0.1:18787`。
@@ -53,7 +53,7 @@ module.exports = {
 
 ## 5. 绑定 NAS
 
-1. 在 MoviePilot 插件页「微信互联中转」打开绑定二维码（页面显示本次安全码）。
+1. 在 MoviePilot 插件页「微信互联基础版」打开绑定二维码（页面显示本次安全码）。
 2. 小程序首页点「绑定 NAS（扫码）」扫描二维码。
 3. 核对弹窗里的安全码与插件页一致 → 确认绑定。
 4. 选择该 NAS → 用 MoviePilot 账号登录。

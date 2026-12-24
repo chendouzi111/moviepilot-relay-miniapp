@@ -67,7 +67,7 @@
 
 ## 快速开始
 
-1. **部署中转服务器**：按配套插件仓库 [MoviePilot-Plugins](https://github.com/chendouzi111/MoviePilot-Plugins) 的 `gateway/` 说明部署 Gateway（需要一台有公网 IP 的服务器 + 域名 + HTTPS 证书）。
+1. **部署中转服务器**：按配套插件仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay) 的 `gateway/` 说明部署 Gateway（需要一台有公网 IP 的服务器 + 域名 + HTTPS 证书）。
 2. **在 NAS 安装插件**：安装并启用 `AgentTrustRelayStd`（微信互联基础版）或 `AgentTrustRelay`（微信互联网关版），填写站点名称与网关域名，其余微信配置在网关管理页完成。
 3. **配置小程序**：修改 `utils/config.js`：`relayBaseUrl` 填你的 Gateway 地址（如 `https://relay.example.com`）；如需微信订阅消息推送，填写你自己的 `subscribeTemplateId`（在微信公众平台「订阅消息」申请）。
 4. **配置合法域名**：在微信公众平台「开发管理 → 开发设置 → 服务器域名 → request 合法域名」加入 Gateway 域名。
@@ -106,7 +106,9 @@
 
 ## 相关仓库
 
-- 配套插件 + Gateway：[chendouzi111/MoviePilot-Plugins](https://github.com/chendouzi111/MoviePilot-Plugins)
+- 基础版插件 + Gateway 项目：[chendouzi111/moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay)
+- 网关版插件项目：[chendouzi111/moviepilot-agenttrust-relay-allinone](https://github.com/chendouzi111/moviepilot-agenttrust-relay-allinone)
+- 插件市场索引：[chendouzi111/MoviePilot-Plugins](https://github.com/chendouzi111/MoviePilot-Plugins)
 - 已停更的直连版小程序：[chendouzi111/moviepilot-agent-miniapp](https://github.com/chendouzi111/moviepilot-agent-miniapp)
 - 已停更的直连版插件：[chendouzi111/moviepilot-agenttrust](https://github.com/chendouzi111/moviepilot-agenttrust)
 
