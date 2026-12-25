@@ -28,5 +28,5 @@
     <switch checked="{{remember}}" bindchange="onRememberChange" color="#8D51F9" />
     <text class="remember-text">在这台手机上记住账号密码</text>
   </view>
-  <view class="tips">账号即 MoviePilot 中已有的账号；普通用户需经管理员在「智能体授信」插件中授权后才能使用智能体。</view>
+  <view class="tips">账号即 MoviePilot 中已有的账号；普通用户需在 MoviePilot 用户管理 → 用户权限 中开启「智能助手」权限后才能使用智能体。</view>
 </view>

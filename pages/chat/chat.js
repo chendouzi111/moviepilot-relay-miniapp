@@ -1,4 +1,4 @@
-// 聊天页：管理员/授信用户走智能体（自动续接最近会话）；普通用户走传统模式（片名搜索 -> 订阅）
+// 聊天页：管理员/已授权用户走智能体（自动续接最近会话）；普通用户走传统模式（片名搜索 -> 订阅）
 const config = require('../../utils/config');
 const auth = require('../../utils/auth');
 const api = require('../../utils/api');
@@ -759,37 +759,37 @@ Page({
     this.stopAgentPolling();
   },
 
-  // 调 MP 插件接口确认当前账号是否具备智能体权限；返回权限是否发生变化
+  // 读取 MoviePilot 官方用户权限（用户管理 → 智能助手）；返回权限是否发生变化
   refreshPermission() {
     const user = this.data.user || {};
     const prev = this.data.allowed;
-    return api.request({ url: '/api/v1/plugin/AgentTrustRelay/check' })
-      .then((data) => {
-        const allowed = !!(data && data.allowed);
-        let roleText = '普通用户';
-        let roleClass = 'normal';
-        if (data && data.super_user) {
-          roleText = '管理员';
-          roleClass = 'admin';
-        } else if (data && data.trusted) {
-          roleText = '授信用户';
-          roleClass = 'trusted';
-        }
-        this.setData({ allowed, roleText, roleClass, menuGroups: buildMenuGroups(allowed, !!(data && data.super_user)) });
-        if (!allowed && this.data.mode === 'agent') this.exitAgent();
-        return prev !== null && prev !== allowed;
-      })
-      .catch(() => {
-        // 插件接口不可用时，只有管理员可用（普通用户按传统模式处理）
-        const isAdmin = !!user.super_user;
-        this.setData({
-          allowed: isAdmin,
-          roleText: isAdmin ? '管理员' : '普通用户',
-          roleClass: isAdmin ? 'admin' : 'normal',
-          menuGroups: buildMenuGroups(isAdmin, isAdmin)
-        });
-        return prev !== null && prev !== isAdmin;
-      });
+    const applyPermission = (u) => {
+      const superUser = !!(u && (u.is_superuser || u.super_user));
+      const permissions = (u && u.permissions) || {};
+      const allowed = superUser || permissions.agent === true;
+      const roleText = superUser ? '管理员' : (allowed ? '已授权' : '普通用户');
+      const roleClass = superUser ? 'admin' : (allowed ? 'trusted' : 'normal');
+      this.setData({ allowed, roleText, roleClass, menuGroups: buildMenuGroups(allowed, superUser) });
+      if (!allowed && this.data.mode === 'agent') this.exitAgent();
+      return prev !== null && prev !== allowed;
+    };
+    return api.request({ url: '/api/v1/user/current' })
+      .then(applyPermission)
+      .catch(() => api.request({ url: '/api/v1/plugin/AgentTrustRelay/check' })
+        .then((data) => applyPermission({
+          is_superuser: !!(data && data.super_user),
+          permissions: { agent: !!(data && (data.agent_permission || data.allowed)) }
+        }))
+        .catch(() => {
+          const isAdmin = !!user.super_user;
+          this.setData({
+            allowed: isAdmin,
+            roleText: isAdmin ? '管理员' : '普通用户',
+            roleClass: isAdmin ? 'admin' : 'normal',
+            menuGroups: buildMenuGroups(isAdmin, isAdmin)
+          });
+          return prev !== null && prev !== isAdmin;
+        }));
   },
 
   storageScope() {
