@@ -411,8 +411,12 @@ function completePair(token, base) {
           pub
         });
         const site = normalizeSite(Object.assign({}, siteInfo, data), b);
+        saveSites(cachedSites().filter((x) => x.site_id !== site.site_id).concat([site]));
         setStorage(KEY_ACTIVE, site.site_id);
-        return loginFor(b).then(() => site);
+        return loginFor(b).then(() => site).catch((err) => {
+          if (data.pending_auth) return site;
+          throw err;
+        });
       });
     });
 }

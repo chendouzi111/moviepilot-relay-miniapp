@@ -386,7 +386,15 @@ Page({
     this.setData({ busy: true });
     relay.completePair(token, base)
       .then((site) => {
-        wx.showToast({ title: '绑定成功', icon: 'success' });
+        if (site && site.pending_auth) {
+          wx.showModal({
+            title: '等待网关管理员授权',
+            content: '绑定已提交。该站点设置为手动授权，请联系网关管理员在网关管理页允许你的账号后再进入。',
+            showCancel: false
+          });
+        } else {
+          wx.showToast({ title: '绑定成功', icon: 'success' });
+        }
         return relay.bootstrap().then((res) => {
           const sites = ((res && res.sites) || []).map((s) => decorateSite(s, true, false));
           const active = relay.currentSite();
