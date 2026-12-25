@@ -43,7 +43,7 @@
 module.exports = {
   relayBaseUrl: 'https://relay.example.com', // 你的 Gateway 地址
   baseUrl: '', // 公共版留空
-  subscribeTemplateId: '' // 你的微信订阅消息模板 ID（可选，不填则不弹订阅授权）
+  subscribeTemplateId: '' // 与 Hub 管理页一致的订阅消息模板 ID（可选，不填则不弹订阅授权）
 };
 ```
 
