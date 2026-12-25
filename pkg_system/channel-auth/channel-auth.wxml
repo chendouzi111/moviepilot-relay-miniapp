@@ -1,0 +1,22 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">渠道授权</view></view>
+    <view class="mp-nav-sub">{{items.length}} 个成员</view>
+  </view>
+  <view class="ca-tools"><view class="ca-tip">外部渠道（企业微信 / Telegram 等）发消息操作 MoviePilot 前需要先在此授权。</view><view class="mp-btn small" bindtap="bindingCode">{{busy === 'binding' ? '生成中…' : '生成绑定码'}}</view></view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">还没有渠道成员，点击“生成绑定码”后在通知渠道发送“绑定账号 验证码”</view>
+  <view wx:else class="ca-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass ca-card" bindtap="detail" data-item="{{item}}">
+      <view class="ca-head"><view class="ca-name">{{item.name}}</view><view class="ca-status {{item.status}}">{{item.statusText}}</view></view>
+      <view class="ca-meta">{{item.channel}} · {{item.sender}}{{item.linked ? ' → ' + item.linked : ''}}</view>
+      <view class="ca-scopes">权限：{{item.scopesText}}</view>
+      <view class="ca-actions">
+        <view wx:if="{{item.pending}}" class="mp-btn small" catchtap="setStatus" data-id="{{item.id}}" data-status="approved">允许</view>
+        <view wx:if="{{item.approved}}" class="mp-btn small ghost" catchtap="setStatus" data-id="{{item.id}}" data-status="disabled">停用</view>
+        <view wx:if="{{!item.approved && !item.pending}}" class="mp-btn small ghost" catchtap="setStatus" data-id="{{item.id}}" data-status="approved">恢复授权</view>
+      </view>
+    </view>
+  </view>
+</view>

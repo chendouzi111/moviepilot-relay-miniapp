@@ -37,6 +37,9 @@ Page({
           { title: '返回配对', desc: '返回 NAS 扫码绑定页', img: '/assets/icons/return-pair.png', color: '#6C8DFF', url: '/pages/relay/relay' },
           { title: '智能助手', desc: '纯文本对话与历史会话', icon: '✧', color: '#9E7AF5', url: '/pages/agent/agent' },
           { title: '系统设置', desc: '外观、主题与服务设置', icon: '⚙', color: '#FFB44C', url: '/pkg_system/settings/settings' },
+          { title: '高级系统设置', desc: '常规、网络、备份与实验功能', icon: '⚙', color: '#FFB44C', url: '/pkg_system/system-settings/system-settings' },
+          { title: '通知渠道', desc: '企业微信、WebPush 等通知', icon: '✉', color: '#EB6B9E', url: '/pkg_system/notifications/notifications' },
+          { title: '渠道授权', desc: '外部渠道成员审批', icon: '♙', color: '#9E7AF5', url: '/pkg_system/channel-auth/channel-auth' },
           { title: '系统诊断', desc: '模块、日志与诊断工具', icon: '◇', color: '#3DC78F', url: '/pkg_system/diagnostics/diagnostics' }
         ]
       }

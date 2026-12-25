@@ -1,0 +1,31 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">{{editing ? '编辑用户' : '新增用户'}}</view></view>
+    <view class="mp-nav-sub">{{form.name || '账号与权限'}}</view>
+  </view>
+  <view class="ue">
+    <view class="ue-section">
+      <view class="ue-title">账号</view>
+      <view class="ue-field"><text class="ue-label">用户名</text><input class="ue-input" value="{{form.name}}" data-key="name" bindinput="onInput" placeholder="用户名" /></view>
+      <view class="ue-field"><text class="ue-label">邮箱</text><input class="ue-input" value="{{form.email}}" data-key="email" bindinput="onInput" placeholder="可选" /></view>
+      <view class="ue-field"><text class="ue-label">{{editing ? '新密码' : '初始密码'}}</text><input class="ue-input" password="{{true}}" value="{{form.password}}" data-key="password" bindinput="onInput" placeholder="{{editing ? '留空则不修改' : '至少 8 位'}}" /></view>
+      <view class="ue-switch"><text class="ue-label">启用账号</text><switch checked="{{form.is_active}}" color="#9E7AF5" data-key="is_active" bindchange="onSwitch" /></view>
+      <view class="ue-switch"><text class="ue-label">超级管理员</text><switch checked="{{form.is_superuser}}" color="#9E7AF5" data-key="is_superuser" bindchange="onSwitch" /></view>
+    </view>
+    <view class="ue-section">
+      <view class="ue-title">通知渠道标识</view>
+      <view class="ue-field" wx:for="{{channels}}" wx:key="key"><text class="ue-label">{{item.label}}</text><input class="ue-input" value="{{item.value}}" data-idx="{{index}}" bindinput="onChannel" /></view>
+    </view>
+    <view class="ue-section" wx:if="{{!form.is_superuser}}">
+      <view class="ue-title">功能权限</view>
+      <view class="ue-switch"><text class="ue-label">智能助手</text><switch checked="{{perms.agent}}" color="#9E7AF5" data-key="agent" bindchange="onPerm" /></view>
+      <view class="ue-switch"><text class="ue-label">发现</text><switch checked="{{perms.discovery}}" color="#9E7AF5" data-key="discovery" bindchange="onPerm" /></view>
+      <view class="ue-switch"><text class="ue-label">搜索</text><switch checked="{{perms.search}}" color="#9E7AF5" data-key="search" bindchange="onPerm" /></view>
+      <view class="ue-switch"><text class="ue-label">订阅</text><switch checked="{{perms.subscribe}}" color="#9E7AF5" data-key="subscribe" bindchange="onPerm" /></view>
+      <view class="ue-switch"><text class="ue-label">管理</text><switch checked="{{perms.manage}}" color="#9E7AF5" data-key="manage" bindchange="onPerm" /></view>
+      <view class="ue-subtitle">细项权限</view>
+      <view class="ue-switch" wx:for="{{features}}" wx:key="key"><text class="ue-label">{{item.label}}</text><switch checked="{{item.value}}" color="#9E7AF5" data-idx="{{index}}" bindchange="onFeature" /></view>
+    </view>
+    <view class="ue-save"><view class="mp-btn {{saving ? 'disabled' : ''}}" bindtap="save">{{saving ? '保存中…' : '保存用户'}}</view></view>
+  </view>
+</view>

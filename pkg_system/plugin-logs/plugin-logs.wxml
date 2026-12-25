@@ -1,0 +1,14 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">插件日志</view></view>
+    <view class="mp-nav-sub">{{name}}</view>
+  </view>
+  <view class="log-tools">
+    <view class="mp-search-box"><text class="log-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="过滤日志" placeholder-class="mp-search-ph" bindinput="onInput" /></view>
+    <view class="mp-btn small ghost" bindtap="refresh">刷新</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在读取日志…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!lines.length}}" class="mp-empty">暂无日志</view>
+  <view wx:else class="log-list"><view wx:for="{{lines}}" wx:key="index" class="log-line">{{item}}</view></view>
+</view>

@@ -13,6 +13,8 @@ Page({
   data: {
     username: '',
     password: '',
+    otp: '',
+    needOtp: false,
     remember: false,
     loading: false,
     error: '',
@@ -79,6 +81,10 @@ Page({
     this.setData({ password: e.detail.value, error: '' });
   },
 
+  onOtpInput(e) {
+    this.setData({ otp: String(e.detail.value || '').replace(/\s+/g, ''), error: '' });
+  },
+
   onRememberChange(e) {
     const checked = !!(e && e.detail && e.detail.value);
     this.setData({ remember: checked });
@@ -119,12 +125,18 @@ Page({
       wx.reLaunch({ url: '/pages/discover/discover' });
       return;
     }
+    const mfa = body.data && Array.isArray(body.data.mfa_methods) ? body.data.mfa_methods : null;
+    if (statusCode === 401 && mfa && mfa.length) {
+      this.setData({ loading: false, needOtp: true, error: '该账号已启用动态口令（OTP），请输入 6 位验证码' });
+      return;
+    }
     let message = '登录失败，请检查账号和密码';
     if (body.detail) {
       message = typeof body.detail === 'string' ? body.detail : (body.detail.message || message);
     } else if (body.message) {
       message = body.message;
     }
+    if (this.data.otp && message === '用户名或密码错误') message = '用户名、密码或动态验证码错误，请使用最新验证码重试';
     this.setData({ loading: false, error: message });
   },
 
@@ -138,8 +150,10 @@ Page({
       return;
     }
     if (this.data.loading) return;
+    const otp = String(this.data.otp || '').replace(/\s+/g, '');
+    if (otp && !/^\d{6}$/.test(otp)) { this.setData({ error: '请输入 6 位数字动态验证码' }); return; }
     this.setData({ loading: true, error: '', username, password });
-    const body = 'username=' + encodeURIComponent(username) + '&password=' + encodeURIComponent(password);
+    const body = 'username=' + encodeURIComponent(username) + '&password=' + encodeURIComponent(password) + '&otp_password=' + encodeURIComponent(otp);
     if (relay.isRelayMode()) {
       relay.request({
         url: '/api/v1/login/access-token',

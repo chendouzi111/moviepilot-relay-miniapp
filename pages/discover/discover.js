@@ -35,7 +35,8 @@ Page({
   data: {
     night: true, theme: 'night', mpStyle: '',
     loading: true, hero: [], heroIndex: 0,
-    sections: [], error: ''
+    sections: [], allSections: [], error: '',
+    moduleSheet: { show: false, items: [] }
   },
 
   onLoad() {
@@ -51,6 +52,47 @@ Page({
   },
   onHeroChange(e) { const idx = Number(e.detail.current) || 0; this.setData({ heroIndex: idx, currentHero: this.data.hero[idx] || {} }); },
   openSearch() { wx.navigateTo({ url: '/pages/search/search' }); },
+  loadModulePrefs() {
+    try {
+      const p = JSON.parse(wx.getStorageSync('mp_discover_modules') || '{}');
+      return { order: Array.isArray(p.order) ? p.order : [], hidden: p.hidden || {} };
+    } catch (e) { return { order: [], hidden: {} }; }
+  },
+  applyModules(all) {
+    const prefs = this.loadModulePrefs();
+    const map = {}; all.forEach((s) => { map[s.id] = s; });
+    const ordered = [];
+    prefs.order.forEach((id) => { if (map[id] && ordered.indexOf(map[id]) < 0) ordered.push(map[id]); });
+    all.forEach((s) => { if (ordered.indexOf(s) < 0) ordered.push(s); });
+    const visible = ordered.filter((s) => !prefs.hidden[s.id]);
+    this.setData({ allSections: all, sections: visible, 'moduleSheet.items': ordered.map((s) => ({ id: s.id, title: s.title, visible: !prefs.hidden[s.id] })) });
+  },
+  openModules() {
+    if (this.data.moduleSheet.show) { this.setData({ 'moduleSheet.show': false }); return; }
+    this.setData({ 'moduleSheet.show': true, 'moduleSheet.items': this.data.allSections.map((s) => ({ id: s.id, title: s.title, visible: this.data.sections.some((x) => x.id === s.id) })) });
+  },
+  closeModules() { this.setData({ 'moduleSheet.show': false }); },
+  noop() {},
+  toggleModule(e) {
+    const id = e.currentTarget.dataset.id;
+    const items = this.data.moduleSheet.items.map((x) => x.id === id ? Object.assign({}, x, { visible: !x.visible }) : x);
+    const prefs = this.loadModulePrefs();
+    items.forEach((x) => { if (x.visible) delete prefs.hidden[x.id]; else prefs.hidden[x.id] = true; });
+    prefs.order = items.map((x) => x.id);
+    wx.setStorageSync('mp_discover_modules', prefs);
+    this.setData({ 'moduleSheet.items': items });
+    this.applyModules(this.data.allSections);
+  },
+  moveModule(e) {
+    const id = e.currentTarget.dataset.id; const dir = Number(e.currentTarget.dataset.dir);
+    const items = this.data.moduleSheet.items.slice(); const at = items.findIndex((x) => x.id === id);
+    const to = at + dir; if (at < 0 || to < 0 || to >= items.length) return;
+    const tmp = items[at]; items[at] = items[to]; items[to] = tmp;
+    const prefs = this.loadModulePrefs(); prefs.order = items.map((x) => x.id);
+    wx.setStorageSync('mp_discover_modules', prefs);
+    this.setData({ 'moduleSheet.items': items });
+    this.applyModules(this.data.allSections);
+  },
   openDetail(e) {
     const item = (e.currentTarget.dataset.item) || (this.data.hero || [])[this.data.heroIndex];
     mp.openDetail(item);
@@ -85,7 +127,8 @@ Page({
           const list = arrOf(data);
           if (list.length) sections.push({ id: 'src' + idx, title: pluginSources[idx].name || '推荐', items: list.slice(0, 12).map(mediaCard) });
         });
-        this.setData({ hero, heroIndex: 0, currentHero: hero[0] || {}, sections, loading: false });
+        this.applyModules(sections);
+        this.setData({ hero, heroIndex: 0, currentHero: hero[0] || {}, loading: false });
       });
     }).catch((err) => {
       this.setData({ loading: false, error: (err && err.message) || '加载失败' });

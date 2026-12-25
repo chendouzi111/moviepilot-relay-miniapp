@@ -1,0 +1,30 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">{{title}}</view></view>
+    <view class="mp-nav-sub">{{items.length}} 项</view>
+  </view>
+  <view class="sc-head"><view class="sc-desc">{{desc}} · 点击编辑可修改完整 JSON 配置</view><view class="mp-btn small" bindtap="addItem">{{addText}}</view></view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载配置…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">暂无配置</view>
+  <view wx:else class="sc-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass sc-card">
+      <view class="sc-head-row"><view class="sc-name">{{item.name}}</view><view class="sc-state {{item.enabled ? 'on' : 'off'}}">{{item.enabled ? '已启用' : '已停用'}}</view></view>
+      <view class="sc-meta">{{item.meta}}</view>
+      <view wx:if="{{item.sub}}" class="sc-sub">{{item.sub}}</view>
+      <view class="sc-actions">
+        <view wx:if="{{kind !== 'Directories'}}" class="mp-btn small ghost" catchtap="toggleItem" data-idx="{{item.idx}}">{{item.enabled ? '停用' : '启用'}}</view>
+        <view class="mp-btn small ghost" catchtap="editItem" data-idx="{{item.idx}}">编辑</view>
+        <view class="mp-btn small danger" catchtap="deleteItem" data-idx="{{item.idx}}">删除</view>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{sheet.show}}" class="sheet-mask" bindtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">{{sheet.title}}</view><view class="sheet-close" bindtap="closeSheet">×</view></view>
+      <view wx:if="{{sheet.isNew && templates.length > 1}}" class="sheet-row"><text class="sheet-label">模板</text><picker range="{{templates}}" range-key="label" bindchange="onTemplate"><view class="sheet-picker">{{templates[typeIdx].label}} ▾</view></picker></view>
+      <textarea class="sheet-textarea" value="{{sheet.text}}" maxlength="{{-1}}" auto-height="{{false}}" data-key="text" bindinput="onSheetInput" />
+      <view class="mp-btn sheet-confirm {{saving ? 'disabled' : ''}}" bindtap="saveSheet">{{saving ? '保存中…' : '保存配置'}}</view>
+    </view>
+  </view>
+</view>

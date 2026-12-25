@@ -1,23 +1,32 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">下载管理</view></view>
-    <view class="mp-nav-sub">{{items.length}} 个任务</view>
+    <view class="mp-nav-sub">{{items.length}} / {{all.length}} 个任务</view>
   </view>
   <view class="dl-stats">
     <view class="dl-stat"><view class="dl-stat-num">{{stats.downloading}}</view><view class="dl-stat-label">下载中</view></view>
     <view class="dl-stat"><view class="dl-stat-num">{{stats.seeding}}</view><view class="dl-stat-label">做种中</view></view>
     <view class="dl-stat"><view class="dl-stat-num">{{stats.paused}}</view><view class="dl-stat-label">已暂停</view></view>
   </view>
+  <view class="dl-speed-row"><text>↓ {{stats.dlSpeed}}</text><text>↑ {{stats.upSpeed}}</text><picker range="{{downloaders}}" range-key="name" bindchange="onDownloader"><text class="dl-dl-pick">{{downloaders[dlIdx].name}} ▾</text></picker></view>
+  <view class="dl-tabs">
+    <view class="dl-tab {{filter === 'all' ? 'active' : ''}}" data-v="all" bindtap="onFilter">全部</view>
+    <view class="dl-tab {{filter === 'downloading' ? 'active' : ''}}" data-v="downloading" bindtap="onFilter">下载中</view>
+    <view class="dl-tab {{filter === 'seeding' ? 'active' : ''}}" data-v="seeding" bindtap="onFilter">做种中</view>
+    <view class="dl-tab {{filter === 'paused' ? 'active' : ''}}" data-v="paused" bindtap="onFilter">已暂停</view>
+    <view class="dl-tab {{filter === 'error' ? 'active' : ''}}" data-v="error" bindtap="onFilter">异常</view>
+  </view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载任务…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:elif="{{!items.length}}" class="mp-empty">当前没有下载任务</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">当前筛选下没有下载任务</view>
   <view wx:else class="dl-list">
-    <view wx:for="{{items}}" wx:key="key" class="mp-glass dl-card">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass dl-card" bindtap="openTask" data-item="{{item}}">
       <view class="dl-head"><view class="dl-title">{{item.title}}</view><view class="dl-state {{item.state}}">{{item.stateText}}</view></view>
-      <view class="dl-meta">{{item.meta}}{{item.site ? ' · ' + item.site : ''}}</view>
+      <view class="dl-meta">{{item.meta}}{{item.site ? ' · ' + item.site : ''}}{{item.downloader ? ' · ' + item.downloader : ''}}</view>
       <view class="dl-progress"><view class="dl-bar"><view class="dl-bar-in" style="width: {{item.progress}}%;"></view></view><text class="dl-percent">{{item.progressText}}</text></view>
+      <view class="dl-speed-line"><text>↓ {{item.dlSpeed}}</text><text>↑ {{item.upSpeed}}</text><text wx:if="{{item.leftTime}}">剩余 {{item.leftTime}}</text></view>
       <view class="dl-foot"><text>{{item.doneText}} / {{item.sizeText}}</text><view class="dl-actions">
-        <view wx:if="{{item.state === 'downloading'}}" class="mp-btn small ghost" catchtap="action" data-item="{{item}}" data-act="stop">暂停</view>
+        <view wx:if="{{item.state === 'downloading' || item.state === 'uploading'}}" class="mp-btn small ghost" catchtap="action" data-item="{{item}}" data-act="stop">暂停</view>
         <view wx:else class="mp-btn small ghost" catchtap="action" data-item="{{item}}" data-act="start">开始</view>
         <view class="mp-btn small danger" catchtap="action" data-item="{{item}}" data-act="delete">删除</view>
       </view></view>

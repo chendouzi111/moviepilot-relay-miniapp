@@ -1,26 +1,42 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">订阅社区</view></view>
-    <view class="mp-nav-sub">热门趋势与分享</view>
+    <view class="mp-nav-sub">{{tab === 'shares' ? shares.length + ' 个分享' : (tab === 'history' ? history.length + ' 条历史' : (tab === 'medals' ? medals.length + ' 枚勋章' : items.length + ' 部热门'))}}</view>
   </view>
-  <view class="community-tabs">
-    <view wx:for="{{tabs}}" wx:key="id" class="community-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view>
-    <view class="community-search" bindtap="toSearch">搜索</view>
-  </view>
-  <view wx:if="{{loading}}" class="mp-loading">正在加载社区热门…</view>
+  <scroll-view class="cp-tabs" scroll-x="{{true}}" enable-flex="{{true}}"><view wx:for="{{tabs}}" wx:key="id" class="cp-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view></scroll-view>
+  <view wx:if="{{tab === 'shares' || tab === 'history'}}" class="cp-search"><view class="mp-search-box"><text class="cp-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索{{tab === 'shares' ? '分享标题' : '订阅历史'}}" placeholder-class="mp-search-ph" confirm-type="search" bindinput="onSearch" bindconfirm="doSearch" /></view></view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:elif="{{!items.length}}" class="mp-empty">暂无热门数据</view>
-  <view wx:else class="community-grid">
-    <view wx:for="{{items}}" wx:key="key" class="community-cell" bindtap="openDetail" data-item="{{item}}">
-      <view class="community-card">
-        <view class="mp-poster-wrap">
-          <image wx:if="{{item.poster}}" class="community-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
-          <view wx:else class="community-poster poster-empty">{{item.initial}}</view>
-          <view wx:if="{{item.subCount}}" class="mp-badge">{{item.subCount}} 人订阅</view>
-        </view>
-        <view class="community-title">{{item.title}}</view>
-        <view class="community-meta">{{item.meta}}</view>
+  <block wx:elif="{{tab === 'medals'}}">
+    <view wx:if="{{medalState === 'disabled'}}" class="mp-empty">社区勋章未启用（需在高级系统设置开启 COMMUNITY_MEDALS_ENABLE 并绑定 GitHub）</view>
+    <view wx:elif="{{!medals.length}}" class="mp-empty">暂无可展示的社区勋章</view>
+    <view wx:else class="medal-grid">
+      <view wx:for="{{medals}}" wx:key="key" class="medal-card">
+        <view class="medal-3d"><view class="medal-inner"><image wx:if="{{item.icon}}" class="medal-icon" src="{{item.icon}}" mode="aspectFit" /><view wx:else class="medal-icon medal-fallback">🏅</view><view class="medal-shine"></view></view></view>
+        <view class="medal-name">{{item.name}}</view><view class="medal-tier">{{item.tier}}</view><view class="medal-desc">{{item.desc}}</view>
       </view>
     </view>
-  </view>
+  </block>
+  <block wx:elif="{{tab === 'shares'}}">
+    <view wx:if="{{!shares.length}}" class="mp-empty">暂无社区订阅分享</view>
+    <view wx:else class="cp-list">
+      <view wx:for="{{shares}}" wx:key="key" class="mp-glass cp-share-card">
+        <view class="mp-poster-wrap"><image wx:if="{{item.poster}}" class="cp-poster" src="{{item.poster}}" mode="aspectFill" /><view wx:else class="cp-poster poster-empty">{{item.initial}}</view></view>
+        <view class="cp-share-body"><view class="cp-share-title">{{item.title}}</view><view class="cp-share-meta">{{item.year}} · {{item.type}} · {{item.user || '匿名'}}</view><view class="cp-share-desc">{{item.desc || '社区分享订阅'}}</view><view class="cp-share-actions"><view class="mp-btn small" catchtap="forkShare" data-item="{{item}}">复用订阅</view></view></view>
+      </view>
+    </view>
+  </block>
+  <block wx:elif="{{tab === 'history'}}">
+    <view wx:if="{{!history.length}}" class="mp-empty">暂无订阅历史</view>
+    <view wx:else class="cp-list">
+      <view wx:for="{{history}}" wx:key="key" class="mp-glass cp-share-card">
+        <view class="mp-poster-wrap"><image wx:if="{{item.poster}}" class="cp-poster" src="{{item.poster}}" mode="aspectFill" /><view wx:else class="cp-poster poster-empty">{{item.initial}}</view></view>
+        <view class="cp-share-body"><view class="cp-share-title">{{item.name}}</view><view class="cp-share-meta">{{item.type}} · {{item.year}} {{item.season}}</view><view class="cp-share-actions"><view class="mp-btn small" catchtap="resubscribe" data-item="{{item}}">重新订阅</view><view class="mp-btn small ghost" catchtap="deleteHistory" data-item="{{item}}">删除历史</view></view></view>
+      </view>
+    </view>
+  </block>
+  <block wx:else>
+    <view wx:if="{{!items.length}}" class="mp-empty">暂无热门订阅</view>
+    <view wx:else class="cp-grid"><view wx:for="{{items}}" wx:key="key" class="cp-card" data-item="{{item}}" bindtap="openDetail"><view class="mp-poster-wrap"><image wx:if="{{item.poster}}" class="cp-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" /><view wx:else class="cp-poster poster-empty">{{item.initial}}</view><view wx:if="{{item.subCount}}" class="mp-badge">{{item.subCount}} 人订阅</view></view><view class="mp-hcard-title">{{item.title}}</view><view class="mp-hcard-meta">{{item.meta}}</view></view></view>
+  </block>
 </view>

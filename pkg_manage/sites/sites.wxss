@@ -13,3 +13,6 @@
 .site-domain { margin-top: 6rpx; font-size: 21rpx; color: var(--mp-text-3); }
 .site-stats { margin-top: 10rpx; display: flex; gap: 14rpx; font-size: 20rpx; color: var(--mp-text-2); flex-wrap: wrap; }
 .site-test { flex-shrink: 0; padding: 12rpx 18rpx; border-radius: 999rpx; border: 1rpx solid var(--mp-line); background: var(--mp-card); color: var(--mp-accent); font-size: 22rpx; font-weight: 600; }
+.site-nav-right { display: flex; align-items: center; gap: 14rpx; }
+.site-actions { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }
+.site-card { align-items: flex-start; }

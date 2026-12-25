@@ -26,11 +26,13 @@
           <view class="mp-detail-tags">
             <view wx:for="{{tags}}" wx:key="*this" class="mp-tag">{{item}}</view>
           </view>
+          <view wx:if="{{libraryStatus}}" class="detail-lib-status">{{libraryStatus}}</view>
         </view>
       </view>
 
       <view class="mp-action-row">
-        <view class="mp-btn detail-sub-btn {{subscribed ? 'subscribed' : ''}}" bindtap="toggleSubscribe">{{subLoading ? '请稍候…' : (subscribed ? '已订阅' : '＋ 订阅')}}</view>
+        <view class="mp-btn detail-sub-btn {{subscribed ? 'subscribed' : ''}}" bindtap="toggleSubscribe">{{subLoading ? '请稍候…' : (subscribed ? '取消订阅' : '＋ 订阅')}}</view>
+        <view class="mp-btn ghost" bindtap="openAdvancedSubscribe">订阅设置</view>
         <view class="mp-btn ghost" bindtap="back">返回</view>
       </view>
 
@@ -41,24 +43,59 @@
 
       <view wx:if="{{seasons.length}}" class="detail-section">
         <view class="mp-section-title">季与集</view>
-        <view class="mp-glass detail-list">
-          <view wx:for="{{seasons}}" wx:key="key" class="mp-row">
-            <view class="mp-row-main">
-              <view class="mp-row-title">{{item.name}}</view>
-              <view class="mp-row-sub">{{item.episodes ? item.episodes + ' 集' : ''}}{{item.air ? ' · ' + item.air : ''}}</view>
+        <scroll-view class="season-scroll" scroll-x="{{true}}" enable-flex="{{true}}">
+          <view wx:for="{{seasons}}" wx:key="key" class="season-chip {{item.selected ? 'active' : ''}}" data-number="{{item.number}}" bindtap="onSeason">
+            {{item.name}}<text wx:if="{{item.episodes}}" class="season-count"> · {{item.episodes}}</text>
+          </view>
+        </scroll-view>
+        <view wx:if="{{epLoading}}" class="detail-ep-tip">正在加载分集…</view>
+        <view wx:elif="{{!episodes.length}}" class="detail-ep-tip">暂无分集信息</view>
+        <view wx:else class="mp-glass detail-list">
+          <view wx:for="{{episodes}}" wx:key="key" class="ep-row">
+            <view class="ep-no">{{item.number}}</view>
+            <view class="ep-main">
+              <view class="mp-row-title">{{item.title}}</view>
+              <view class="mp-row-sub">{{item.air}}{{item.overview ? ' · ' + item.overview : ''}}</view>
             </view>
           </view>
         </view>
       </view>
 
-      <view wx:if="{{cast.length}}" class="detail-section">
-        <view class="mp-section-title">演职员</view>
+      <view wx:if="{{directors.length}}" class="detail-section">
+        <view class="mp-section-title">导演 / 主创</view>
         <scroll-view class="mp-hscroll cast-scroll" scroll-x="{{true}}">
-          <view class="cast-card" wx:for="{{cast}}" wx:key="key">
+          <view class="cast-card" wx:for="{{directors}}" wx:key="key" data-item="{{item}}" bindtap="openPerson">
             <image wx:if="{{item.avatar}}" class="cast-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}" />
             <view wx:else class="cast-avatar cast-fallback">{{item.initial}}</view>
             <view class="cast-name">{{item.name}}</view>
             <view class="cast-role">{{item.role}}</view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view wx:if="{{cast.length}}" class="detail-section">
+        <view class="mp-section-title">演职员</view>
+        <scroll-view class="mp-hscroll cast-scroll" scroll-x="{{true}}">
+          <view class="cast-card" wx:for="{{cast}}" wx:key="key" data-item="{{item}}" bindtap="openPerson">
+            <image wx:if="{{item.avatar}}" class="cast-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}" />
+            <view wx:else class="cast-avatar cast-fallback">{{item.initial}}</view>
+            <view class="cast-name">{{item.name}}</view>
+            <view class="cast-role">{{item.role}}</view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view wx:if="{{related.length}}" class="detail-section">
+        <view class="mp-section-title">相关推荐</view>
+        <scroll-view class="mp-hscroll" scroll-x="{{true}}" enable-flex="{{true}}">
+          <view class="mp-hcard" wx:for="{{related}}" wx:key="key" bindtap="openRelated" data-item="{{item}}">
+            <view class="mp-poster-wrap">
+              <image wx:if="{{item.poster}}" class="mp-hcard-img" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+              <view wx:else class="mp-hcard-img poster-empty">{{item.initial}}</view>
+              <view wx:if="{{item.vote}}" class="mp-badge">★ {{item.vote}}</view>
+            </view>
+            <view class="mp-hcard-title">{{item.title}}</view>
+            <view class="mp-hcard-meta">{{item.meta}}</view>
           </view>
         </scroll-view>
       </view>

@@ -1,0 +1,38 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">{{editing ? '编辑站点' : '新增站点'}}</view></view>
+    <view class="mp-nav-sub">{{form.name || form.url || '站点配置'}}</view>
+  </view>
+  <view class="site-edit">
+    <view class="se-section">
+      <view class="se-title">基础</view>
+      <view class="se-field"><text class="se-label">名称</text><input class="se-input" value="{{form.name}}" data-key="name" bindinput="onInput" placeholder="{{editing ? '站点名称' : '留空自动识别'}}" /></view>
+      <view class="se-field"><text class="se-label">地址</text><input class="se-input" value="{{form.url}}" data-key="url" bindinput="onInput" placeholder="https://example.com/" /></view>
+      <view class="se-field"><text class="se-label">优先级</text><input class="se-input" type="number" value="{{form.pri}}" data-key="pri" bindinput="onInput" /></view>
+      <view class="se-field"><text class="se-label">超时(秒)</text><input class="se-input" type="number" value="{{form.timeout}}" data-key="timeout" bindinput="onInput" /></view>
+      <view class="se-switch"><text class="se-label">启用站点</text><switch checked="{{form.is_active}}" color="#9E7AF5" data-key="is_active" bindchange="onSwitch" /></view>
+      <view class="se-switch"><text class="se-label">使用代理</text><switch checked="{{form.proxy}}" color="#9E7AF5" data-key="proxy" bindchange="onSwitch" /></view>
+      <view class="se-switch"><text class="se-label">需要浏览器渲染</text><switch checked="{{form.render}}" color="#9E7AF5" data-key="render" bindchange="onSwitch" /></view>
+    </view>
+    <view class="se-section">
+      <view class="se-title">认证与抓取</view>
+      <view class="se-field"><text class="se-label">Cookie</text><input class="se-input" password="{{true}}" value="{{form.cookie}}" data-key="cookie" bindinput="onInput" placeholder="站点 Cookie" /></view>
+      <view class="se-field"><text class="se-label">User-Agent</text><input class="se-input" value="{{form.ua}}" data-key="ua" bindinput="onInput" /></view>
+      <view class="se-field"><text class="se-label">API Key</text><input class="se-input" password="{{true}}" value="{{form.apikey}}" data-key="apikey" bindinput="onInput" /></view>
+      <view class="se-field"><text class="se-label">Token</text><input class="se-input" password="{{true}}" value="{{form.token}}" data-key="token" bindinput="onInput" /></view>
+      <view class="se-field"><text class="se-label">RSS</text><input class="se-input" value="{{form.rss}}" data-key="rss" bindinput="onInput" placeholder="RSS 地址" /></view>
+      <view class="se-field"><text class="se-label">下载器</text><picker range="{{downloaders}}" range-key="name" bindchange="onDownloader"><view class="se-picker">{{dlText}} ▾</view></picker></view>
+      <view class="se-field"><text class="se-label">过滤</text><input class="se-input" value="{{form.filter}}" data-key="filter" bindinput="onInput" placeholder="站点过滤规则" /></view>
+    </view>
+    <view class="se-section">
+      <view class="se-title">访问限制</view>
+      <view class="se-switch"><text class="se-label">启用限流</text><switch checked="{{form.limited}}" color="#9E7AF5" data-key="limited" bindchange="onSwitch" /></view>
+      <block wx:if="{{form.limited}}">
+        <view class="se-field"><text class="se-label">周期(秒)</text><input class="se-input" type="number" value="{{form.limit_interval}}" data-key="limit_interval" bindinput="onInput" /></view>
+        <view class="se-field"><text class="se-label">周期内次数</text><input class="se-input" type="number" value="{{form.limit_count}}" data-key="limit_count" bindinput="onInput" /></view>
+        <view class="se-field"><text class="se-label">相邻请求间隔(秒)</text><input class="se-input" type="number" value="{{form.limit_seconds}}" data-key="limit_seconds" bindinput="onInput" /></view>
+      </block>
+    </view>
+    <view class="se-save"><view class="mp-btn {{saving ? 'disabled' : ''}}" bindtap="save">{{saving ? '保存中…' : '保存站点'}}</view></view>
+  </view>
+</view>

@@ -1,25 +1,69 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">系统诊断</view></view>
-    <view class="mp-nav-sub">后台服务与进程（管理员）</view>
+    <view class="mp-nav-sub">管理员工具</view>
   </view>
-  <view wx:if="{{loading}}" class="mp-loading">正在加载诊断信息…</view>
-  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:else class="diag-body">
-    <view class="diag-section-title">后台服务 ({{schedules.length}})</view>
-    <view wx:if="{{!schedules.length}}" class="mp-empty">暂无后台服务数据</view>
-    <view wx:else class="mp-glass diag-list">
-      <view wx:for="{{schedules}}" wx:key="key" class="mp-row">
-        <view class="mp-row-main"><view class="mp-row-title">{{item.name}}</view><view class="mp-row-sub">{{item.provider}} · {{item.next}}</view></view>
-        <view class="diag-status">{{item.status}}</view>
+  <scroll-view class="diag-tabs" scroll-x="{{true}}" enable-flex="{{true}}"><view wx:for="{{tabs}}" wx:key="id" class="diag-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view></scroll-view>
+
+  <block wx:if="{{tab === 'health'}}">
+    <view class="diag-tools"><view class="mp-search-box"><text class="diag-search-icon">⌕</text><input class="mp-search-input" value="{{moduleFilter}}" placeholder="筛选模块" placeholder-class="mp-search-ph" bindinput="onModuleFilter" /></view><view class="mp-btn small" bindtap="testAllModules">全部检测</view></view>
+    <view wx:if="{{loadingTab}}" class="mp-loading">正在加载模块…</view>
+    <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+    <view wx:else class="diag-list">
+      <view wx:for="{{filteredModules}}" wx:key="key" class="mp-glass diag-module">
+        <view class="diag-module-main"><view class="diag-module-name">{{item.name}}</view><view class="diag-module-id">{{item.id}}{{item.type ? ' · ' + item.type : ''}}</view><view wx:if="{{item.result}}" class="diag-result {{item.ok ? 'ok' : 'fail'}}">{{item.result}}</view></view>
+        <view class="mp-btn small ghost" catchtap="testModule" data-id="{{item.id}}">{{testingId === item.id ? '检测中' : '检测'}}</view>
       </view>
     </view>
-    <view class="diag-section-title">进程 ({{processes.length}})</view>
-    <view wx:if="{{!processes.length}}" class="mp-empty">暂无进程数据</view>
-    <view wx:else class="mp-glass diag-list">
-      <view wx:for="{{processes}}" wx:key="key" class="mp-row">
-        <view class="mp-row-main"><view class="mp-row-title">{{item.name}}</view><view class="mp-row-sub">PID {{item.pid}} · CPU {{item.cpu}}% · 内存 {{item.memory}}</view></view>
+  </block>
+
+  <block wx:elif="{{tab === 'logs'}}">
+    <view class="diag-tools"><view class="mp-search-box"><text class="diag-search-icon">⌕</text><input class="mp-search-input" value="{{logKeyword}}" placeholder="过滤日志" placeholder-class="mp-search-ph" bindinput="onLogKeyword" /></view><view class="mp-btn small ghost" bindtap="loadLogs">刷新</view></view>
+    <view wx:if="{{logLoading}}" class="mp-loading">正在读取日志…</view>
+    <view wx:elif="{{!logs.length}}" class="mp-empty">暂无日志</view>
+    <view wx:else class="diag-logs"><view wx:for="{{logs}}" wx:key="index" class="diag-log-line">{{item}}</view></view>
+  </block>
+
+  <block wx:elif="{{tab === 'words'}}">
+    <view class="diag-word-tabs"><view wx:for="{{wordTabs}}" wx:key="id" class="diag-word-tab {{wordTab === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="onWordTab">{{item.label}}</view></view>
+    <view wx:if="{{wordLoading}}" class="mp-loading">正在读取词表…</view>
+    <view wx:else class="diag-word-wrap">
+      <view class="diag-word-tip">每行一条规则，保存后立即生效（导入功能按约定不做）。</view>
+      <textarea class="diag-word-input" value="{{wordText}}" maxlength="{{-1}}" bindinput="onWordInput" placeholder="每行一条" />
+      <view class="mp-btn {{wordSaving ? 'disabled' : ''}}" bindtap="saveWords">{{wordSaving ? '保存中…' : '保存词表'}}</view>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 'test'}}">
+    <view class="diag-test-modes"><view class="diag-mode {{testMode === 'recognize' ? 'active' : ''}}" data-v="recognize" bindtap="onTestMode">名称识别</view><view class="diag-mode {{testMode === 'ruletest' ? 'active' : ''}}" data-v="ruletest" bindtap="onTestMode">规则测试</view></view>
+    <view class="diag-form">
+      <input class="diag-input" value="{{testTitle}}" placeholder="片名 / 资源标题" bindinput="onTestTitle" />
+      <input class="diag-input" value="{{testSubtitle}}" placeholder="副标题（可选）" bindinput="onTestSubtitle" />
+      <view class="mp-btn {{testLoading ? 'disabled' : ''}}" bindtap="runTest">{{testLoading ? '测试中…' : '开始测试'}}</view>
+      <view wx:if="{{testResult}}" class="mp-glass diag-test-result">{{testResult}}</view>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 'net'}}">
+    <view class="diag-tools"><view class="diag-net-tip">测试 MoviePilot 服务器到各服务/站点的连通性</view><view class="mp-btn small" bindtap="testAllNet">{{netAllTesting ? '测试中…' : '全部测试'}}</view></view>
+    <view wx:if="{{loadingTab}}" class="mp-loading">正在加载测试目标…</view>
+    <view wx:else class="diag-list">
+      <view wx:for="{{netTargets}}" wx:key="key" class="mp-glass diag-module">
+        <view class="diag-module-main"><view class="diag-module-name">{{item.name}}</view><view class="diag-module-id">{{item.address}}</view><view wx:if="{{item.result}}" class="diag-result {{item.ok ? 'ok' : 'fail'}}">{{item.result}}</view></view>
+        <view class="mp-btn small ghost" catchtap="testNet" data-id="{{item.id}}">{{netTesting === item.id ? '测试中' : '测试'}}</view>
       </view>
     </view>
-  </view>
+  </block>
+
+  <block wx:else>
+    <view wx:if="{{scheduleLoading}}" class="mp-loading">正在加载任务…</view>
+    <block wx:else>
+      <view class="diag-sub-title">后台服务 ({{schedules.length}})</view>
+      <view wx:if="{{!schedules.length}}" class="mp-empty">暂无后台服务数据</view>
+      <view wx:else class="mp-glass diag-list"><view wx:for="{{schedules}}" wx:key="key" class="mp-row"><view class="mp-row-main"><view class="mp-row-title">{{item.name}}</view><view class="mp-row-sub">{{item.provider}} · {{item.next}}</view></view><view class="diag-status">{{item.status}}</view></view></view>
+      <view class="diag-sub-title">进程 ({{processes.length}})</view>
+      <view wx:if="{{!processes.length}}" class="mp-empty">暂无进程数据</view>
+      <view wx:else class="mp-glass diag-list"><view wx:for="{{processes}}" wx:key="key" class="mp-row"><view class="mp-row-main"><view class="mp-row-title">{{item.name}}</view><view class="mp-row-sub">PID {{item.pid}} · CPU {{item.cpu}}% · 内存 {{item.memory}}</view></view></view></view>
+    </block>
+  </block>
 </view>

@@ -17,3 +17,9 @@
 .dl-percent { font-size: 22rpx; font-weight: 650; color: var(--mp-text-2); }
 .dl-foot { margin-top: 16rpx; display: flex; align-items: center; justify-content: space-between; gap: 12rpx; font-size: 21rpx; color: var(--mp-text-3); }
 .dl-actions { display: flex; gap: 10rpx; }
+.dl-speed-row { display: flex; align-items: center; gap: 18rpx; padding: 0 28rpx 14rpx; font-size: 22rpx; color: var(--mp-text-2); }
+.dl-dl-pick { margin-left: auto; color: var(--mp-accent); }
+.dl-tabs { display: flex; gap: 8rpx; padding: 0 28rpx 16rpx; overflow-x: auto; white-space: nowrap; }
+.dl-tab { display: inline-flex; flex-shrink: 0; padding: 8rpx 20rpx; border-radius: 999rpx; font-size: 22rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.dl-tab.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.dl-speed-line { display: flex; gap: 18rpx; margin-top: 8rpx; font-size: 21rpx; color: var(--mp-text-2); }

@@ -9,14 +9,20 @@ Page({
     modes: [{ id: 'dark', label: '深色' }, { id: 'light', label: '浅色' }, { id: 'auto', label: '跟随系统' }],
     user: {}, sections: [
       { title: '管理中心', items: [
+        { title: '高级系统设置', desc: '常规、网络、备份、媒体、助手与实验功能', url: '/pkg_system/system-settings/system-settings' },
+        { title: '下载器管理', desc: 'qBittorrent / Transmission 连接与路径映射', url: '/pkg_system/service-config/service-config?kind=Downloaders' },
+        { title: '媒体服务器', desc: 'Emby / Jellyfin / 飞牛影视等配置', url: '/pkg_system/service-config/service-config?kind=MediaServers' },
+        { title: '目录与整理', desc: '下载目录、媒体库目录与整理策略', url: '/pkg_system/service-config/service-config?kind=Directories' },
+        { title: '通知渠道', desc: '通知类型、事件开关与连接配置', url: '/pkg_system/notifications/notifications' },
         { title: '用户管理', desc: '账号与智能助手权限', url: '/pkg_system/users/users' },
+        { title: '渠道授权', desc: '外部渠道成员绑定与审批', url: '/pkg_system/channel-auth/channel-auth' },
         { title: '插件中心', desc: '安装、配置与插件页面', url: '/pkg_system/plugins/plugins' },
-        { title: '工作流', desc: '自动化流程', url: '/pkg_system/workflows/workflows' },
-        { title: '系统诊断', desc: '后台服务、进程与工具', url: '/pkg_system/diagnostics/diagnostics' }
+        { title: '工作流', desc: '自动化流程与节点', url: '/pkg_system/workflows/workflows' },
+        { title: '系统诊断', desc: '模块、日志、词表与网络工具', url: '/pkg_system/diagnostics/diagnostics' }
       ] },
       { title: '关于', items: [
         { title: 'MoviePilot 小程序', desc: '公共版 · 无播放 · 无上传', url: '' },
-        { title: '当前版本', desc: '3.0.0 · Relay 端到端加密', url: '' }
+        { title: '当前版本', desc: '3.7.0 · Relay 端到端加密', url: '' }
       ] }
     ]
   },

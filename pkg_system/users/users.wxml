@@ -1,13 +1,13 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">用户管理</view></view>
-    <view class="mp-nav-sub">{{items.length}} 个账号 · 仅管理员</view>
+    <view class="users-right"><view class="mp-nav-sub">{{items.length}} 个账号 · 仅管理员</view><view class="mp-icon-btn" bindtap="openAdd">＋</view></view>
   </view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载用户…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
   <view wx:elif="{{!items.length}}" class="mp-empty">没有用户</view>
   <view wx:else class="user-list">
-    <view wx:for="{{items}}" wx:key="key" class="mp-glass user-card">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass user-card" bindtap="openEdit" data-item="{{item}}">
       <image wx:if="{{item.avatar}}" class="user-avatar" src="{{item.avatar}}" mode="aspectFill" />
       <view wx:else class="user-avatar user-fallback">{{item.initial}}</view>
       <view class="user-body">
@@ -15,6 +15,7 @@
         <view class="user-meta">{{item.meta}}</view>
         <view class="user-perms">{{item.perms}}</view>
         <view wx:if="{{item.features}}" class="user-feature-count">已开启 {{item.features}} 项功能权限</view>
+        <view class="user-actions"><view class="mp-btn small ghost" catchtap="openEdit" data-item="{{item}}">编辑</view><view class="mp-btn small danger" catchtap="deleteUser" data-item="{{item}}">删除</view></view>
       </view>
     </view>
   </view>

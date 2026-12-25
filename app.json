@@ -9,7 +9,9 @@
     "pages/search/search",
     "pages/detail/detail",
     "pages/agent/agent",
-    "pages/gateway/gateway"
+    "pages/gateway/gateway",
+    "pages/sub-edit/sub-edit",
+    "pages/person/person"
   ],
   "window": {
     "navigationBarTitleText": "MoviePilot",
@@ -31,7 +33,8 @@
       "pages": [
         "explore/explore",
         "calendar/calendar",
-        "media-library/media-library"
+        "media-library/media-library",
+        "library-detail/library-detail"
       ]
     },
     {
@@ -40,7 +43,8 @@
         "downloads/downloads",
         "history/history",
         "sites/sites",
-        "files/files"
+        "files/files",
+        "site-edit/site-edit"
       ]
     },
     {
@@ -54,7 +58,14 @@
         "users/users",
         "workflows/workflows",
         "diagnostics/diagnostics",
-        "community/community"
+        "community/community",
+        "plugin-logs/plugin-logs",
+        "user-edit/user-edit",
+        "system-settings/system-settings",
+        "service-config/service-config",
+        "notifications/notifications",
+        "channel-auth/channel-auth",
+        "workflow-edit/workflow-edit"
       ]
     }
   ],

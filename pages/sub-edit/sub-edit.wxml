@@ -1,0 +1,60 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">{{mode === 'default' ? '默认订阅规则' : (mode === 'edit' ? '编辑订阅' : '新建订阅')}}</view></view>
+    <view class="mp-nav-sub">{{mode === 'default' ? '新订阅套用默认规则' : (form.type || '')}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:else class="subedit">
+    <view class="se-tabs">
+      <view class="se-tab {{form.type === '电影' ? 'active' : ''}}" data-type="电影" bindtap="onType">电影</view>
+      <view class="se-tab {{form.type === '电视剧' ? 'active' : ''}}" data-type="电视剧" bindtap="onType">电视剧</view>
+    </view>
+    <view class="se-section">
+      <view class="se-title">基本信息</view>
+      <block wx:if="{{mode !== 'default'}}">
+        <view class="se-field"><text class="se-label">名称</text><input class="se-input" value="{{form.name}}" data-key="name" bindinput="onInput" placeholder="片名" /></view>
+        <view class="se-field"><text class="se-label">年份</text><input class="se-input" value="{{form.year}}" data-key="year" bindinput="onInput" placeholder="如 2026" /></view>
+        <block wx:if="{{form.type === '电视剧'}}">
+          <view class="se-field"><text class="se-label">季</text><input class="se-input" type="number" value="{{form.season}}" data-key="season" bindinput="onInput" /></view>
+          <view class="se-field"><text class="se-label">总集数</text><input class="se-input" type="number" value="{{form.total_episode}}" data-key="total_episode" bindinput="onInput" placeholder="0 表示未知" /></view>
+          <view class="se-field"><text class="se-label">开始集</text><input class="se-input" type="number" value="{{form.start_episode}}" data-key="start_episode" bindinput="onInput" /></view>
+        </block>
+      </block>
+      <view wx:else class="se-hint">默认规则会套用到新建的{{form.type}}订阅；此处只保存筛选与下载偏好。</view>
+    </view>
+    <view class="se-section">
+      <view class="se-title">洗版与搜索</view>
+      <view class="se-field"><text class="se-label">质量</text><picker range="{{qualityOpts}}" range-key="title" bindchange="onPicker" data-key="quality"><view class="se-picker">{{qText}} ▾</view></picker></view>
+      <view class="se-field"><text class="se-label">分辨率</text><picker range="{{resOpts}}" range-key="title" bindchange="onPicker" data-key="resolution"><view class="se-picker">{{rText}} ▾</view></picker></view>
+      <view class="se-field"><text class="se-label">特效</text><picker range="{{effectOpts}}" range-key="title" bindchange="onPicker" data-key="effect"><view class="se-picker">{{eText}} ▾</view></picker></view>
+      <view class="se-switch"><text class="se-label">洗版（最佳版本）</text><switch checked="{{form.best_version}}" color="#9E7AF5" data-key="best_version" bindchange="onSwitch" /></view>
+      <view class="se-switch"><text class="se-label">全季洗版</text><switch checked="{{form.best_version_full}}" color="#9E7AF5" data-key="best_version_full" bindchange="onSwitch" /></view>
+      <view class="se-switch"><text class="se-label">使用 IMDb ID 搜索</text><switch checked="{{form.search_imdbid}}" color="#9E7AF5" data-key="search_imdbid" bindchange="onSwitch" /></view>
+      <view class="se-field"><text class="se-label">搜索间隔(小时)</text><input class="se-input" type="number" value="{{form.search_interval}}" data-key="search_interval" bindinput="onInput" placeholder="留空使用默认" /></view>
+      <view class="se-field"><text class="se-label">关键词</text><input class="se-input" value="{{form.keyword}}" data-key="keyword" bindinput="onInput" placeholder="附加关键词" /></view>
+      <block wx:if="{{mode !== 'default'}}">
+        <view class="se-field"><text class="se-label">包含词</text><input class="se-input" value="{{form.include}}" data-key="include" bindinput="onInput" /></view>
+        <view class="se-field"><text class="se-label">排除词</text><input class="se-input" value="{{form.exclude}}" data-key="exclude" bindinput="onInput" /></view>
+        <view class="se-field"><text class="se-label">自定义识别词</text><input class="se-input" value="{{form.custom_words}}" data-key="custom_words" bindinput="onInput" /></view>
+        <view class="se-field"><text class="se-label">分类</text><input class="se-input" value="{{form.media_category}}" data-key="media_category" bindinput="onInput" placeholder="媒体分类" /></view>
+        <view class="se-field"><text class="se-label">剧集组</text><input class="se-input" value="{{form.episode_group}}" data-key="episode_group" bindinput="onInput" /></view>
+      </block>
+    </view>
+    <view class="se-section">
+      <view class="se-title">站点范围（不选=全部站点）</view>
+      <view class="se-chips"><view wx:for="{{sites}}" wx:key="id" class="se-chip {{item.selected ? 'active' : ''}}" data-id="{{item.id}}" bindtap="toggleSite">{{item.name}}</view></view>
+    </view>
+    <view class="se-section" wx:if="{{filterGroups.length}}">
+      <view class="se-title">过滤规则组</view>
+      <view class="se-chips"><view wx:for="{{filterGroups}}" wx:key="name" class="se-chip {{item.selected ? 'active' : ''}}" data-name="{{item.name}}" bindtap="toggleGroup">{{item.name}}</view></view>
+    </view>
+    <view class="se-section">
+      <view class="se-title">下载偏好</view>
+      <view class="se-field"><text class="se-label">下载器</text><picker range="{{downloaders}}" range-key="name" bindchange="onPicker" data-key="downloader"><view class="se-picker">{{dlText}} ▾</view></picker></view>
+      <view class="se-field"><text class="se-label">保存路径</text><input class="se-input" value="{{form.save_path}}" data-key="save_path" bindinput="onInput" placeholder="留空自动目录" /></view>
+      <view class="se-hint">可选路径：{{paths.length > 1 ? paths.length - 1 : 0}} 个，可在 MoviePilot 中配置目录。</view>
+    </view>
+    <view class="se-save"><view class="mp-btn {{saving ? 'disabled' : ''}}" bindtap="save">{{saving ? '保存中…' : '保存'}}</view></view>
+  </view>
+</view>

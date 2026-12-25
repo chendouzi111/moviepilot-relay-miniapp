@@ -5,9 +5,12 @@
       <view class="mp-nav-sub">共 {{all.length}} 部 · 追剧进度一目了然</view>
     </view>
     <view class="nav-actions">
+      <view class="mp-icon-btn" bindtap="openDefault">≡</view>
+      <view class="mp-icon-btn" bindtap="openNew">＋</view>
       <view class="mp-icon-btn" bindtap="openSearch">⌕</view>
     </view>
   </view>
+  <view class="subs-tools"><view class="mp-search-box"><text class="subs-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索我的订阅" placeholder-class="mp-search-ph" bindinput="onSearch" /></view></view>
   <view class="subs-tabs">
     <view wx:for="{{tabs}}" wx:key="id" class="subs-tab {{filter === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="onTab">{{item.label}}</view>
   </view>
@@ -30,9 +33,27 @@
         <view class="mp-sub-actions">
           <view class="mp-btn small ghost" catchtap="toggleState" data-item="{{item}}">{{item.state === 'R' ? '暂停' : '恢复'}}</view>
           <view class="mp-btn small ghost" catchtap="openDetail" data-item="{{item}}">详情</view>
+          <view class="mp-btn small ghost" catchtap="openFiles" data-item="{{item}}">文件</view>
+          <view class="mp-btn small ghost" catchtap="openEdit" data-item="{{item}}">编辑</view>
           <view class="mp-btn small danger" catchtap="removeItem" data-item="{{item}}">删除</view>
         </view>
       </view>
+    </view>
+  </view>
+  <view wx:if="{{filesSheet.show}}" class="sheet-mask" bindtap="closeFiles">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">{{filesSheet.title}} · 文件</view><view class="sheet-close" bindtap="closeFiles">×</view></view>
+      <view wx:if="{{filesSheet.loading}}" class="mp-loading">正在加载文件…</view>
+      <view wx:elif="{{!filesSheet.episodes.length}}" class="mp-empty">暂无分集文件</view>
+      <scroll-view wx:else scroll-y="{{true}}" class="sheet-scroll">
+        <view wx:for="{{filesSheet.episodes}}" wx:key="key" class="file-ep">
+          <view class="file-ep-head">{{item.title}}</view>
+          <view wx:if="{{!item.files.length}}" class="file-none">暂无下载或入库文件</view>
+          <view wx:for="{{item.files}}" wx:for-item="f" wx:key="name" class="file-row" data-path="{{f.path}}" bindtap="copyPath">
+            <view class="file-name">{{f.name}}</view><view class="file-meta">{{f.meta}} · 点击复制路径</view>
+          </view>
+        </view>
+      </scroll-view>
     </view>
   </view>
 </view>

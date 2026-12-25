@@ -11,3 +11,15 @@
 .media-lib-meta { margin-top: 8rpx; font-size: 23rpx; color: var(--mp-text-2); }
 .media-lib-path { margin-top: 8rpx; font-size: 21rpx; color: var(--mp-text-3); word-break: break-all; }
 .media-lib-tag { margin-top: 14rpx; font-size: 20rpx; color: var(--mp-accent); }
+.ml-right { display: flex; align-items: center; gap: 12rpx; }
+.media-clients { white-space: nowrap; padding: 8rpx 28rpx 16rpx; display: flex; box-sizing: border-box; }
+.media-client { flex-shrink: 0; margin-right: 12rpx; }
+.ml-tabs { display: flex; gap: 10rpx; padding: 0 28rpx 16rpx; }
+.ml-tab { padding: 8rpx 24rpx; border-radius: 999rpx; font-size: 23rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.ml-tab.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.ml-grid { display: flex; flex-wrap: wrap; gap: 16rpx; padding: 0 28rpx 80rpx; }
+.ml-card { width: calc(33.33% - 11rpx); }
+.ml-img { width: 100%; height: 280rpx; border-radius: 18rpx; display: block; background: var(--mp-card); }
+.ml-fallback { display: flex; align-items: center; justify-content: center; font-size: 50rpx; color: rgba(255,255,255,.45); }
+.ml-name { margin-top: 8rpx; font-size: 23rpx; font-weight: 600; color: var(--mp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-sub { font-size: 19rpx; color: var(--mp-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

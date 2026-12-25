@@ -16,3 +16,10 @@
 .plugin-foot { margin-top: 14rpx; display: flex; align-items: center; justify-content: space-between; gap: 10rpx; }
 .plugin-author { font-size: 20rpx; color: var(--mp-text-3); }
 .plugin-actions { display: flex; gap: 8rpx; flex-wrap: wrap; justify-content: flex-end; }
+.label-scroll { white-space: nowrap; padding: 0 28rpx 16rpx; box-sizing: border-box; display: flex; }
+.label-chip { display: inline-flex; flex-shrink: 0; margin-right: 10rpx; padding: 8rpx 20rpx; border-radius: 999rpx; font-size: 21rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.label-chip.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.plugin-update { padding: 2rpx 12rpx; border-radius: 999rpx; font-size: 18rpx; color: #fff; background: #EB6B9E; }
+.plugin-labels { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 8rpx; }
+.plugin-label { padding: 2rpx 12rpx; border-radius: 999rpx; font-size: 18rpx; color: var(--mp-text-3); background: var(--mp-card-2); }
+.plugin-actions.full { margin-top: 12rpx; justify-content: flex-start; gap: 10rpx; }

@@ -1,25 +1,30 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
-    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">探索</view></view>
-    <view class="mp-icon-btn" bindtap="openSearch">⌕</view>
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">探索发现</view></view>
+    <view class="ex-nav-right"><view class="mp-nav-sub">分类浏览与媒体源</view><view class="mp-icon-btn" bindtap="openSearch">⌕</view></view>
   </view>
-  <view class="explore-tabs">
-    <view wx:for="{{tabs}}" wx:key="id" class="explore-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view>
+  <scroll-view class="ex-tabs" scroll-x="{{true}}" enable-flex="{{true}}"><view wx:for="{{tabs}}" wx:key="id" class="ex-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view></scroll-view>
+  <view wx:if="{{tab !== 'favorites'}}" class="ex-filters">
+    <picker range="{{sorts}}" range-key="label" value="{{sortIdx}}" bindchange="onSort"><view class="ex-filter">{{sorts[sortIdx].label}} ▾</view></picker>
+    <picker wx:if="{{showGenre}}" range="{{genres}}" range-key="label" value="{{genreIdx}}" bindchange="onGenre"><view class="ex-filter">{{genres[genreIdx].label}} ▾</view></picker>
+    <picker wx:if="{{showLang}}" range="{{langs}}" range-key="label" value="{{langIdx}}" bindchange="onLang"><view class="ex-filter">{{langs[langIdx].label}} ▾</view></picker>
   </view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:elif="{{!items.length}}" class="mp-empty">暂无内容</view>
-  <view wx:else class="explore-grid">
-    <view wx:for="{{items}}" wx:key="key" class="explore-cell" bindtap="openDetail" data-item="{{item}}">
-      <view class="explore-card">
+  <view wx:elif="{{!items.length}}" class="mp-empty">{{tab === 'favorites' ? '暂无收藏内容' : '暂无结果'}}</view>
+  <block wx:else>
+    <view class="ex-grid">
+      <view wx:for="{{items}}" wx:key="key" class="ex-card" data-item="{{item}}" bindtap="openDetail">
         <view class="mp-poster-wrap">
-          <image wx:if="{{item.poster}}" class="explore-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
-          <view wx:else class="explore-poster poster-empty">{{item.initial}}</view>
+          <image wx:if="{{item.poster}}" class="ex-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+          <view wx:else class="ex-poster poster-empty">{{item.initial}}</view>
           <view wx:if="{{item.vote}}" class="mp-badge">★ {{item.vote}}</view>
         </view>
-        <view class="explore-title">{{item.title}}</view>
-        <view class="explore-meta">{{item.meta}}</view>
+        <view class="mp-hcard-title">{{item.title}}</view>
+        <view class="mp-hcard-meta">{{item.meta}}</view>
       </view>
     </view>
-  </view>
+    <view wx:if="{{hasMore}}" class="mp-btn ghost ex-more" bindtap="loadMore">{{loadingMore ? '加载中…' : '加载更多'}}</view>
+    <view wx:else class="ex-end">已经到底了</view>
+  </block>
 </view>

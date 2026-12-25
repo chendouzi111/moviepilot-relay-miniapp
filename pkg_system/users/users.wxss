@@ -11,3 +11,6 @@
 .user-meta { margin-top: 6rpx; font-size: 21rpx; color: var(--mp-text-3); }
 .user-perms { margin-top: 8rpx; font-size: 22rpx; color: var(--mp-text-2); }
 .user-feature-count { margin-top: 4rpx; font-size: 20rpx; color: var(--mp-text-3); }
+
+.users-right { display: flex; align-items: center; gap: 12rpx; }
+.user-actions { display: flex; gap: 10rpx; margin-top: 14rpx; }

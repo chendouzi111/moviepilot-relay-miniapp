@@ -3,15 +3,24 @@
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">整理历史</view></view>
     <view class="mp-nav-sub">共 {{total}} 条记录</view>
   </view>
+  <view class="hist-tools"><view class="mp-search-box"><text class="hist-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索片名" placeholder-class="mp-search-ph" confirm-type="search" bindinput="onSearch" bindconfirm="doSearch" /></view></view>
+  <view class="hist-tabs">
+    <view class="hist-tab {{filter === 'all' ? 'active' : ''}}" data-v="all" bindtap="onFilter">全部</view>
+    <view class="hist-tab {{filter === 'success' ? 'active' : ''}}" data-v="success" bindtap="onFilter">成功</view>
+    <view class="hist-tab {{filter === 'fail' ? 'active' : ''}}" data-v="fail" bindtap="onFilter">失败</view>
+  </view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载记录…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
   <view wx:elif="{{!items.length}}" class="mp-empty">暂无整理记录</view>
   <view wx:else class="history-list">
-    <view wx:for="{{items}}" wx:key="key" class="mp-glass history-card">
-      <view class="history-head"><view class="history-title">{{item.title}}</view><view class="history-status">{{item.status}}</view></view>
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass history-card" bindtap="openItem" data-item="{{item}}">
+      <view class="history-head"><view class="history-title">{{item.title}}</view><view class="history-status {{item.ok ? '' : 'fail'}}">{{item.status}}</view></view>
       <view class="history-file">{{item.fileName}}</view>
       <view wx:if="{{item.path}}" class="history-path">{{item.path}}</view>
-      <view class="history-foot"><text>{{item.time || item.timeText}}</text><text>{{item.size}}</text></view>
+      <view wx:if="{{item.errmsg}}" class="history-err">{{item.errmsg}}</view>
+      <view class="history-foot"><text>{{item.time || item.timeText}} · {{item.src || 'local'}} → {{item.dest || 'local'}}</text><text>{{item.size}}</text></view>
+      <view class="history-actions"><view class="mp-btn small ghost" catchtap="removeItem" data-item="{{item}}">删除</view></view>
     </view>
+    <view wx:if="{{hasMore}}" class="mp-btn ghost hist-more" bindtap="loadMore">{{loadingMore ? '加载中…' : '加载更多'}}</view>
   </view>
 </view>

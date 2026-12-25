@@ -6,6 +6,7 @@ const relay = require('../../utils/relay');
 const themeUtil = require('../../utils/theme');
 const mp = require('../../utils/mp');
 const Utf8Stream = require('../../utils/utf8').Utf8Stream;
+const md = require('../../utils/markdown');
 
 const SSE_SPLIT = /\r?\n\r?\n/;
 const LOCAL_SUB_PREFIX = 'local-sub:';
@@ -630,9 +631,22 @@ function mapMessage(m, key) {
     key: 'k' + key,
     role: m.role === 'user' ? 'user' : 'assistant',
     content: collapseNewlines(m.content || '').trim(),
+    html: m.role === 'assistant' ? md.toHtml(collapseNewlines(m.content || '').trim()) : '',
     status: (m.role === 'user' ? 'done' : (m.status || 'done')),
-    choices
+    choices, trace: []
   };
+}
+
+function summarizeTrace(evt) {
+  const label = evt.type === 'thinking' ? '思考' : '调用工具';
+  let raw = evt.name || evt.tool_name || evt.tool || evt.title || '';
+  if (evt.type === 'thinking') raw = evt.content || evt.text || evt.thinking || raw;
+  if (evt.type === 'tool' && evt.arguments !== undefined) {
+    try { raw += ' ' + (typeof evt.arguments === 'string' ? evt.arguments : JSON.stringify(evt.arguments)); } catch (e) { /* ignore */ }
+  } else if (evt.type === 'tool' && evt.content) raw += ' ' + evt.content;
+  const text = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!text) return label;
+  return label + ' · ' + text.slice(0, 180);
 }
 
 function normalizeChoice(choice) {
@@ -1398,7 +1412,18 @@ Page({
     if (type === 'delta') {
       this.patchAssistant((m) => {
         m.content = m.content + (evt.content || '');
+        m.html = md.toHtml(m.content);
       });
+      return;
+    }
+    if (type === 'thinking' || type === 'tool') {
+      const text = summarizeTrace(evt);
+      if (text) {
+        this.traceSeq = (this.traceSeq || 0) + 1;
+        this.patchAssistant((m) => {
+          m.trace = (m.trace || []).concat([{ key: 't' + this.traceSeq, kind: type, text, open: false }]);
+        });
+      }
       return;
     }
     if (type === 'choice' && evt.choice) {
@@ -1431,7 +1456,8 @@ Page({
     }
     if (idx < 0) return;
     const copy = Object.assign({}, messages[idx], {
-      choices: (messages[idx].choices || []).slice()
+      choices: (messages[idx].choices || []).slice(),
+      trace: (messages[idx].trace || []).slice()
     });
     mutator(copy);
     messages[idx] = copy;
@@ -1447,11 +1473,12 @@ Page({
       if (messages[i].role === 'assistant' && messages[i].status === 'streaming') { idx = i; break; }
     }
     if (idx >= 0) {
-      const copy = Object.assign({}, messages[idx]);
+      const copy = Object.assign({}, messages[idx], { html: md.toHtml(messages[idx].content || '') });
       if (errorText) {
         copy.status = 'error';
         const base = collapseNewlines(copy.content).trim();
         copy.content = base ? (base + '\n（' + errorText + '）') : ('（' + errorText + '）');
+        copy.html = md.toHtml(copy.content);
       } else {
         copy.status = 'done';
         copy.content = collapseNewlines(copy.content).trim();
@@ -1986,6 +2013,31 @@ Page({
 
   onCloseHistory() {
     this.setData({ historyOpen: false });
+  },
+
+  onDeleteHistory(e) {
+    const sid = String((e.currentTarget.dataset || {}).id || '');
+    if (!sid) return;
+    wx.showModal({
+      title: '删除历史会话', content: '删除后无法恢复，确定删除这个智能体会话吗？', confirmColor: '#EB6B9E',
+      success: (res) => {
+        if (!res.confirm) return;
+        api.del('/api/v1/message/agent/sessions/' + encodeURIComponent(sid)).then(() => {
+          wx.showToast({ title: '已删除', icon: 'none' });
+          if (sid === this.sessionId) { this.stopAgentPolling(); this.sessionId = ''; this.setData({ messages: [], historyOpen: false, agentBusy: false }); }
+          else this.onOpenHistory();
+        }).catch((err) => wx.showToast({ title: (err && err.message) || '删除失败', icon: 'none' }));
+      }
+    });
+  },
+
+  onToggleTrace(e) {
+    const mk = e.currentTarget.dataset.msg; const tk = e.currentTarget.dataset.trace;
+    const messages = this.data.messages.map((m) => {
+      if (m.key !== mk || !m.trace) return m;
+      return Object.assign({}, m, { trace: m.trace.map((t) => t.key === tk ? Object.assign({}, t, { open: !t.open }) : t) });
+    });
+    this.setData({ messages });
   },
 
   formatSessionTime(raw) {

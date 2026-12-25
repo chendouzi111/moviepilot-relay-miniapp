@@ -8,7 +8,7 @@
   <view wx:else class="plugin-form">
     <view wx:for="{{alerts}}" wx:key="text" class="plugin-alert {{item.type}}">{{item.text}}</view>
     <view wx:if="{{!fields.length}}" class="mp-empty">该插件没有可在此编辑的配置项</view>
-    <view wx:for="{{fields}}" wx:key="key" class="mp-glass plugin-field">
+    <block wx:for="{{fields}}" wx:key="key"><view wx:if="{{item.visible !== false}}" class="mp-glass plugin-field">
       <view class="field-label-row"><text class="field-label">{{item.label}}</text><text wx:if="{{item.hint}}" class="field-hint">{{item.hint}}</text></view>
       <block wx:if="{{item.kind === 'switch'}}">
         <view class="field-switch-row"><text class="field-switch-text">{{item.value ? '已开启' : '已关闭'}}</text><switch checked="{{item.value}}" color="#9E7AF5" data-key="{{item.key}}" bindchange="onSwitch" /></view>
@@ -25,13 +25,16 @@
       <block wx:elif="{{item.kind === 'slider'}}">
         <view class="field-slider-row"><slider min="{{item.min}}" max="{{item.max}}" step="{{item.step}}" value="{{item.value}}" activeColor="#9E7AF5" data-key="{{item.key}}" bindchange="onSlider" /><text class="field-slider-value">{{item.value}}</text></view>
       </block>
+      <block wx:elif="{{item.kind === 'tags'}}">
+        <input class="field-input" value="{{item.value}}" placeholder="{{item.placeholder}}" placeholder-class="mp-search-ph" data-key="{{item.key}}" bindinput="onInput" />
+      </block>
       <block wx:elif="{{item.kind === 'textarea'}}">
         <textarea class="field-textarea" value="{{item.value}}" placeholder="{{item.placeholder}}" placeholder-class="mp-search-ph" data-key="{{item.key}}" bindinput="onInput" auto-height="{{true}}" maxlength="{{-1}}" />
       </block>
       <block wx:else>
-        <input class="field-input" value="{{item.value}}" password="{{item.password}}" placeholder="{{item.placeholder}}" placeholder-class="mp-search-ph" data-key="{{item.key}}" bindinput="onInput" />
+        <input class="field-input" type="{{item.inputType || 'text'}}" value="{{item.value}}" password="{{item.password}}" placeholder="{{item.placeholder}}" placeholder-class="mp-search-ph" data-key="{{item.key}}" bindinput="onInput" />
       </block>
-    </view>
+    </view></block>
     <view class="plugin-save-row"><view class="mp-btn plugin-save {{saving ? 'disabled' : ''}}" bindtap="save">{{saving ? '保存中…' : '保存配置'}}</view></view>
   </view>
 </view>

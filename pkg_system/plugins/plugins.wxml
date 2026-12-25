@@ -7,25 +7,38 @@
     <view class="plugin-tab {{tab === 'installed' ? 'active' : ''}}" data-tab="installed" bindtap="onTab">已安装</view>
     <view class="plugin-tab {{tab === 'market' ? 'active' : ''}}" data-tab="market" bindtap="onTab">插件市场</view>
   </view>
-  <view class="plugin-search"><view class="mp-search-box"><text class="plugin-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索插件" placeholder-class="mp-search-ph" bindinput="onInput" /></view></view>
+  <view class="plugin-search"><view class="mp-search-box"><text class="plugin-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索名称、作者、简介" placeholder-class="mp-search-ph" bindinput="onInput" /></view></view>
+  <scroll-view wx:if="{{labels.length}}" class="label-scroll" scroll-x="{{true}}" enable-flex="{{true}}">
+    <view wx:for="{{labels}}" wx:key="*this" class="label-chip {{label === item ? 'active' : ''}}" data-label="{{item}}" bindtap="onLabel">{{item}}</view>
+  </scroll-view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载插件…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:elif="{{!items.length}}" class="mp-empty">{{tab === 'installed' ? '还没有安装插件' : '市场暂无插件'}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">{{tab === 'installed' ? '还没有安装插件' : '市场暂无匹配插件'}}</view>
   <view wx:else class="plugin-list">
     <view wx:for="{{items}}" wx:key="key" class="mp-glass plugin-card">
       <image wx:if="{{item.icon}}" class="plugin-icon" src="{{item.icon}}" mode="aspectFill" />
       <view wx:else class="plugin-icon plugin-icon-fallback">🧩</view>
       <view class="plugin-body">
-        <view class="plugin-head"><view class="plugin-name">{{item.name}}</view><view class="plugin-version">{{item.version}}</view></view>
+        <view class="plugin-head"><view class="plugin-name">{{item.name}}</view><view class="plugin-version">v{{item.version}}</view><view wx:if="{{item.hasUpdate}}" class="plugin-update">可更新</view></view>
         <view class="plugin-desc">{{item.desc}}</view>
+        <view wx:if="{{item.labels.length}}" class="plugin-labels"><text wx:for="{{item.labels}}" wx:for-item="lb" wx:key="*this" class="plugin-label">{{lb}}</text></view>
         <view class="plugin-foot">
-          <text class="plugin-author">{{item.author}}</text>
-          <view wx:if="{{tab === 'installed'}}" class="plugin-actions">
-            <view class="mp-btn small ghost" catchtap="toggle" data-item="{{item}}">{{item.enabledText}}</view>
-            <view class="mp-btn small ghost" catchtap="openPage" data-id="{{item.id}}">页面</view>
-            <view class="mp-btn small" catchtap="openConfig" data-id="{{item.id}}">配置</view>
+          <text class="plugin-author">{{item.author}}<text wx:if="{{item.rating}}"> · ★{{item.rating}}</text><text wx:if="{{item.installCount}}"> · {{item.installCount}} 次安装</text></text>
+        </view>
+        <view wx:if="{{tab === 'installed'}}" class="plugin-actions full">
+          <view class="mp-btn small ghost" catchtap="toggle" data-item="{{item}}">{{item.enabledText}}</view>
+          <view wx:if="{{item.hasUpdate}}" class="mp-btn small" catchtap="install" data-id="{{item.id}}" data-force="1">更新</view>
+          <view wx:if="{{item.hasPage}}" class="mp-btn small ghost" catchtap="openPage" data-id="{{item.id}}">页面</view>
+          <view class="mp-btn small" catchtap="openConfig" data-id="{{item.id}}">配置</view>
+          <view class="mp-btn small ghost" catchtap="reload" data-id="{{item.id}}">重载</view>
+          <view class="mp-btn small ghost" catchtap="openLogs" data-id="{{item.id}}" data-name="{{item.name}}">日志</view>
+          <view class="mp-btn small danger" catchtap="uninstall" data-id="{{item.id}}" data-name="{{item.name}}">卸载</view>
+        </view>
+        <view wx:else class="plugin-foot">
+          <view class="plugin-actions">
+            <view wx:if="{{item.installed}}" class="mp-btn small ghost" catchtap="openConfig" data-id="{{item.id}}">配置</view>
+            <view class="mp-btn small" catchtap="install" data-id="{{item.id}}" data-force="{{item.hasUpdate ? '1' : '0'}}">{{item.hasUpdate ? '更新' : (item.installed ? '重装' : '安装')}}</view>
           </view>
-          <view wx:else class="mp-btn small" catchtap="install" data-id="{{item.id}}">安装</view>
         </view>
       </view>
     </view>

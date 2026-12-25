@@ -8,6 +8,17 @@ Page({
   onShow() { mp.applyPage(this); },
   onPullDownRefresh() { this.load().then(() => wx.stopPullDownRefresh()); },
   back() { wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/more/more' }) }); },
+  openAdd() { const app = getApp(); if (app && app.globalData) app.globalData.userEditDraft = null; wx.navigateTo({ url: '/pkg_system/user-edit/user-edit' }); },
+  openEdit(e) { const item = e.currentTarget.dataset.item; if (!item || !item.raw) return; const app = getApp(); if (app && app.globalData) app.globalData.userEditDraft = { raw: item.raw, id: item.id }; wx.navigateTo({ url: '/pkg_system/user-edit/user-edit' }); },
+  deleteUser(e) {
+    const item = e.currentTarget.dataset.item;
+    if (!item) return;
+    if (item.superUser) { mp.toast('不能删除超级管理员'); return; }
+    wx.showModal({ title: '删除用户', content: '确定删除用户「' + item.name + '」吗？该操作不可恢复。', confirmColor: '#EB6B9E', success: (r) => {
+      if (!r.confirm) return;
+      api.del('/api/v1/user/id/' + encodeURIComponent(item.id)).then(() => { mp.toast('已删除'); this.load(); }).catch((err) => mp.toast((err && err.message) || '删除失败'));
+    } });
+  },
   load() {
     this.setData({ loading: true, error: '' });
     return api.get('/api/v1/user/', { page: 1, count: 100 }).then((data) => {
@@ -30,7 +41,7 @@ Page({
             avatar: fmt.absImage(u.avatar || ''),
             meta: [u.email || '', u.is_active === false ? '已停用' : '正常'].filter(Boolean).join(' · '),
             perms: labels.length ? labels.join(' / ') : '未开启额外权限',
-            agent: !!p.agent, features: Object.keys(feats).filter((k) => feats[k]).length
+            agent: !!p.agent, features: Object.keys(feats).filter((k) => feats[k]).length, raw: u
           };
         })
       });

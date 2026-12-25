@@ -1,16 +1,17 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">消息中心</view></view>
-    <view class="mp-nav-sub">{{items.length}} 条通知</view>
+    <view class="msg-right"><view class="mp-nav-sub">{{unread}} 条未读</view><view class="msg-read-all" bindtap="markAllRead">全部已读</view></view>
   </view>
+  <view class="msg-search"><view class="mp-search-box"><text class="msg-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索标题或内容" placeholder-class="mp-search-ph" bindinput="onSearch" /></view></view>
+  <scroll-view class="msg-filters" scroll-x="{{true}}" enable-flex="{{true}}"><view wx:for="{{filters}}" wx:key="id" class="msg-filter {{filter === item.id ? 'active' : ''}}" data-v="{{item.id}}" bindtap="onFilter">{{item.label}}</view></scroll-view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载消息…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:elif="{{!items.length}}" class="mp-empty">暂无消息</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">当前筛选下没有消息</view>
   <view wx:else class="msg-list">
-    <view wx:for="{{items}}" wx:key="key" class="mp-glass msg-card" bindtap="openItem" data-item="{{item}}">
-      <view class="msg-head"><view class="msg-type">{{item.mtype}}</view><view class="msg-time">{{item.timeText}}</view></view>
-      <view class="msg-title">{{item.title}}</view>
-      <view wx:if="{{item.text}}" class="msg-text">{{item.text}}</view>
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass msg-card {{item.read ? 'read' : ''}}" data-item="{{item}}" bindtap="openItem">
+      <view class="msg-dot {{item.read ? 'read' : ''}}"></view>
+      <view class="msg-body"><view class="msg-head"><view class="msg-title">{{item.title}}</view><view class="msg-time">{{item.timeText}}</view></view><view class="msg-type">{{item.mtype}}</view><view class="msg-text">{{item.text}}</view></view>
       <image wx:if="{{item.image}}" class="msg-image" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}" />
     </view>
   </view>

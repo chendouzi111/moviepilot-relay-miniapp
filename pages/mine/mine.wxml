@@ -2,51 +2,61 @@
   <view class="mp-nav">
     <view>
       <view class="mp-nav-title">我的</view>
-      <view class="mp-nav-sub">{{siteName ? '当前 NAS：' + siteName : 'MoviePilot 个人中心'}}</view>
+      <view class="mp-nav-sub">{{siteName || 'MoviePilot'}} · {{user.user_name || '未登录'}}</view>
     </view>
-    <view class="mp-icon-btn" bindtap="openSettings">⚙</view>
+    <view class="mine-nav-actions"><view class="mp-icon-btn" bindtap="openModules">▦</view><view class="mp-icon-btn" bindtap="openSettings">⚙</view></view>
+  </view>
+  <view class="mine-profile mp-glass">
+    <view class="mine-avatar-wrap"><image wx:if="{{user.avatar}}" class="mine-avatar" src="{{user.avatar}}" mode="aspectFill" /><view wx:else class="mine-avatar mine-fallback">{{user.initial}}</view></view>
+    <view class="mine-profile-body"><view class="mine-name">{{user.user_name || 'MoviePilot 用户'}}</view><view class="mine-badge">{{user.super_user ? '超级管理员' : '普通用户'}}</view><view class="mine-site">{{siteName}}</view></view>
+    <view class="mp-btn small ghost" bindtap="openAgent">智能助手</view>
   </view>
 
-  <view class="mine-body">
-    <view class="mp-glass mp-profile-card" bindtap="openAgent">
-      <image wx:if="{{user.avatar}}" class="mp-avatar" src="{{user.avatar}}" mode="aspectFill" />
-      <view wx:else class="mp-avatar avatar-fallback">{{user.initial}}</view>
-      <view class="profile-main">
-        <view class="mp-profile-name">{{user.user_name || 'MoviePilot 用户'}}</view>
-        <view class="mp-profile-sub">{{user.super_user ? '超级管理员' : '普通用户'}} · 点击进入智能助手</view>
-      </view>
-      <view class="mp-chevron">›</view>
+  <block wx:for="{{visibleModules}}" wx:key="id">
+    <view wx:if="{{item.id === 'overview'}}" class="mine-section">
+      <view class="mine-section-head"><view class="mp-section-title">媒体概览</view><view class="mine-section-sub">本月 +{{month.movie}} 电影 / +{{month.tv}} 剧集 / +{{month.episode}} 集</view></view>
+      <view class="mine-stats"><view wx:for="{{stats}}" wx:key="key" class="mine-stat"><view class="mine-stat-icon">{{item.icon}}</view><view class="mine-stat-num">{{item.value}}</view><view class="mine-stat-label">{{item.label}}</view></view></view>
     </view>
 
-    <view class="mp-section-head mine-head">
-      <view class="mp-section-title">媒体库统计</view>
-      <view class="mp-section-more">本月新增 {{month.movie + month.tv}} 部 · {{month.episode}} 集</view>
-    </view>
-    <view class="mp-stat-grid">
-      <view wx:for="{{stats}}" wx:key="key" class="mp-stat-cell">
-        <view class="mp-stat-card">
-          <view class="stat-icon" style="background: {{item.color}}22; color: {{item.color}};">{{item.icon}}</view>
-          <view class="mp-stat-num">{{item.value}}</view>
-          <view class="mp-stat-label">{{item.label}}</view>
-        </view>
-      </view>
+    <view wx:elif="{{item.id === 'storage'}}" class="mine-section">
+      <view class="mine-section-head"><view class="mp-section-title">存储空间</view><view class="mine-section-sub">{{storage.used}} / {{storage.total}}</view></view>
+      <view class="mp-glass mine-meter-card"><view class="mine-meter"><view class="mine-meter-in" style="width: {{storage.percent}}%;"></view></view><view class="mine-meter-row"><text>已用 {{storage.percent}}%</text><text>空闲 {{storage.free}}</text></view></view>
     </view>
 
-    <view class="mp-section-head mine-head">
-      <view class="mp-section-title">快捷入口</view>
+    <view wx:elif="{{item.id === 'downloader'}}" class="mine-section">
+      <view class="mine-section-head"><view class="mp-section-title">下载器监控</view><view class="mine-section-sub">实时速率</view></view>
+      <view class="mine-two"><view class="mp-glass mine-mini"><view class="mine-mini-label">下载</view><view class="mine-mini-value">{{downloader.dl}}</view><view class="mine-mini-sub">累计 {{downloader.downloaded}}</view></view><view class="mp-glass mine-mini"><view class="mine-mini-label">上传</view><view class="mine-mini-value">{{downloader.up}}</view><view class="mine-mini-sub">累计 {{downloader.uploaded}}</view></view></view>
+      <view class="mine-dl-foot">下载器可用空间：{{downloader.free}}</view>
     </view>
-    <view class="mine-shortcuts mp-glass">
-      <view wx:for="{{shortcuts}}" wx:key="url" class="mp-row" bindtap="go" data-url="{{item.url}}">
-        <view class="shortcut-icon" style="background: {{item.color}}22; color: {{item.color}};">{{item.icon}}</view>
-        <view class="mp-row-main">
-          <view class="mp-row-title">{{item.title}}</view>
-          <view class="mp-row-sub">{{item.desc}}</view>
-        </view>
-        <view class="mp-chevron">›</view>
+
+    <view wx:elif="{{item.id === 'system'}}" class="mine-section">
+      <view class="mine-section-head"><view class="mp-section-title">系统资源</view><view class="mine-section-sub">CPU {{system.cpu}}% · 内存 {{system.memUsage}}%</view></view>
+      <view class="mp-glass mine-res-card">
+        <view class="mine-meter-row"><text>CPU</text><text>{{system.cpu}}%</text></view><view class="mine-meter"><view class="mine-meter-in" style="width: {{system.cpu}}%;"></view></view>
+        <view class="mine-meter-row mine-mt"><text>内存 {{system.memUsed}}</text><text>{{system.memUsage}}% / {{system.memTotal}}</text></view><view class="mine-meter"><view class="mine-meter-in" style="width: {{system.memUsage}}%;"></view></view>
+        <view class="mine-net-row"><text>网络 ↓ {{system.netDown}}</text><text>↑ {{system.netUp}}</text><text>整理趋势 {{system.transfer.length}} 天</text></view>
       </view>
     </view>
 
-    <view class="mine-logout" bindtap="logout">退出登录</view>
-    <view class="mine-foot">MoviePilot 小程序 · 数据来自你的 NAS</view>
+    <view wx:elif="{{item.id === 'plugins'}}" class="mine-section">
+      <view class="mine-section-head"><view class="mp-section-title">插件仪表盘</view><view class="mine-section-sub">{{pluginWidgets.length}} 个卡片</view></view>
+      <view wx:if="{{!pluginWidgets.length}}" class="mine-empty">暂无插件仪表盘（已安装插件的仪表盘卡片会显示在这里）</view>
+      <view wx:else><view wx:for="{{pluginWidgets}}" wx:key="key" class="mp-glass mine-plugin-card"><view class="mine-plugin-title">{{item.name}}</view><view wx:for="{{item.blocks}}" wx:for-item="b" wx:key="key" class="mine-plugin-line">{{b.title ? b.title + '：' : ''}}{{b.text}}</view></view></view>
+    </view>
+
+    <view wx:elif="{{item.id === 'shortcuts'}}" class="mine-section">
+      <view class="mine-section-head"><view class="mp-section-title">快捷入口</view><view class="mine-section-sub">管理功能</view></view>
+      <view class="mine-shortcuts"><view wx:for="{{shortcuts}}" wx:key="title" class="mp-glass mine-shortcut" data-url="{{item.url}}" bindtap="go"><view class="mine-shortcut-icon" style="color: {{item.color}};">{{item.icon}}</view><view class="mine-shortcut-body"><view class="mine-shortcut-title">{{item.title}}</view><view class="mine-shortcut-desc">{{item.desc}}</view></view></view></view>
+    </view>
+  </block>
+
+  <view class="mine-foot"><view class="mine-logout" bindtap="logout">退出登录</view><view class="mine-version">MoviePilot 小程序 3.7.0</view></view>
+
+  <view wx:if="{{moduleSheet.show}}" class="sheet-mask" bindtap="closeModules">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">我的页模块</view><view class="sheet-close" bindtap="closeModules">×</view></view>
+      <view class="mine-sheet-tip">调整模块顺序与显示状态（仅影响本机）</view>
+      <view wx:for="{{moduleSheet.items}}" wx:key="id" class="mine-mod-row"><text class="mine-mod-name">{{item.title}}</text><view class="mine-mod-actions"><view class="mine-mod-btn" data-id="{{item.id}}" data-dir="-1" bindtap="moveModule">↑</view><view class="mine-mod-btn" data-id="{{item.id}}" data-dir="1" bindtap="moveModule">↓</view><view class="mine-mod-btn {{item.visible ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleModule">{{item.visible ? '显示' : '隐藏'}}</view></view></view>
+    </view>
   </view>
 </view>

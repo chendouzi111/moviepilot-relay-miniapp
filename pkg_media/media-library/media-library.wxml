@@ -1,24 +1,35 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">媒体库</view></view>
-    <view class="mp-nav-sub">仅管理 · 不含在线播放</view>
+    <view class="ml-right"><view class="mp-nav-sub">管理 · 不含播放</view><view class="mp-icon-btn" bindtap="reload">↻</view></view>
   </view>
-  <view wx:if="{{clients.length}}" class="media-clients">
+  <scroll-view wx:if="{{clients.length}}" class="media-clients" scroll-x="{{true}}" enable-flex="{{true}}">
     <view wx:for="{{clients}}" wx:key="name" class="media-client {{current === item.name ? 'active' : ''}}" data-name="{{item.name}}" bindtap="onClient">{{item.name}}</view>
-  </view>
+  </scroll-view>
+  <view class="ml-tabs"><view wx:for="{{tabs}}" wx:key="id" class="ml-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view></view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载媒体库…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:elif="{{!libraries.length}}" class="mp-empty">暂无媒体库</view>
-  <view wx:else class="media-libs">
-    <view wx:for="{{libraries}}" wx:key="key" class="mp-glass media-lib-card">
-      <image wx:if="{{item.image}}" class="media-lib-cover" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}" />
-      <view wx:else class="media-lib-cover lib-fallback">▥</view>
-      <view class="media-lib-body">
-        <view class="media-lib-name">{{item.name}}</view>
-        <view class="media-lib-meta">{{item.count}} 个条目{{item.type ? ' · ' + item.type : ''}}</view>
-        <view class="media-lib-path">{{item.path}}</view>
-        <view class="media-lib-tag">仅查看与元数据管理</view>
+  <block wx:elif="{{tab === 'libs'}}">
+    <view wx:if="{{!libraries.length}}" class="mp-empty">暂无媒体库</view>
+    <view wx:else class="media-libs">
+      <view wx:for="{{libraries}}" wx:key="key" class="mp-glass media-lib-card" data-item="{{item}}" bindtap="openLibrary">
+        <image wx:if="{{item.image}}" class="media-lib-cover" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}" />
+        <view wx:else class="media-lib-cover lib-fallback">▥</view>
+        <view class="media-lib-body">
+          <view class="media-lib-name">{{item.name}}</view>
+          <view class="media-lib-meta">{{item.count}} 个条目{{item.type ? ' · ' + item.type : ''}}</view>
+          <view class="media-lib-path">{{item.path}}</view>
+          <view class="media-lib-tag">点击浏览库内条目 ›</view>
+        </view>
       </view>
     </view>
-  </view>
+  </block>
+  <block wx:elif="{{tab === 'recent'}}">
+    <view wx:if="{{!recent.length}}" class="mp-empty">暂无最近入库</view>
+    <view wx:else class="ml-grid"><view wx:for="{{recent}}" wx:key="key" class="ml-card" data-item="{{item}}" bindtap="openMedia"><image wx:if="{{item.image}}" class="ml-img" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}" /><view wx:else class="ml-img ml-fallback">{{item.initial}}</view><view class="ml-name">{{item.title}}</view><view class="ml-sub">{{item.subtitle}}</view></view></view>
+  </block>
+  <block wx:else>
+    <view wx:if="{{!playing.length}}" class="mp-empty">暂无正在观看</view>
+    <view wx:else class="media-libs"><view wx:for="{{playing}}" wx:key="key" class="mp-glass media-lib-card" data-item="{{item}}" bindtap="openMedia"><image wx:if="{{item.image}}" class="media-lib-cover" src="{{item.image}}" mode="aspectFill" /><view wx:else class="media-lib-cover lib-fallback">▶</view><view class="media-lib-body"><view class="media-lib-name">{{item.title}}</view><view class="media-lib-meta">{{item.subtitle}} · {{item.percent}}%</view><view class="media-lib-path">{{item.server}}</view></view></view></view>
+  </block>
 </view>

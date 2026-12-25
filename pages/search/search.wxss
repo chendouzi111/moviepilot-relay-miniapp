@@ -28,3 +28,20 @@
 .resource-extra { flex: 1; color: var(--mp-text-3); }
 .resource-copy { color: var(--mp-accent); font-weight: 600; }
 .poster-empty { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.45); font-size: 48rpx; background: linear-gradient(145deg, #4B4565, #2A2C42); }
+.res-tools { padding: 0 28rpx 10rpx; }
+.res-picker { display: inline-block; padding: 8rpx 20rpx; border-radius: 999rpx; font-size: 22rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); margin-bottom: 10rpx; }
+.res-chips, .res-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8rpx; margin-bottom: 10rpx; }
+.res-sort-label { font-size: 20rpx; color: var(--mp-text-3); }
+.res-chip { padding: 6rpx 16rpx; border-radius: 999rpx; font-size: 21rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.res-chip.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.resource-free { padding: 2rpx 10rpx; border-radius: 999rpx; font-size: 18rpx; color: #7CE2B1; background: rgba(61,199,143,.15); }
+.sheet-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 90; background: rgba(0,0,0,.5); display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet-panel { border-radius: 32rpx 32rpx 0 0; background: var(--mp-bg, #151724); border-top: 1rpx solid var(--mp-line); padding: 24rpx 28rpx 46rpx; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
+.sheet-title { font-size: 30rpx; font-weight: 750; color: var(--mp-text); }
+.sheet-close { font-size: 44rpx; color: var(--mp-text-3); padding: 0 10rpx; }
+.sheet-item-title { font-size: 24rpx; line-height: 1.45; color: var(--mp-text-2); margin-bottom: 18rpx; word-break: break-all; }
+.sheet-row { display: flex; align-items: center; justify-content: space-between; padding: 16rpx 0; border-bottom: 1rpx solid var(--mp-line); }
+.sheet-label { font-size: 25rpx; color: var(--mp-text); }
+.sheet-picker { font-size: 25rpx; color: var(--mp-accent); }
+.sheet-confirm { margin-top: 26rpx; width: 100%; height: 86rpx; }

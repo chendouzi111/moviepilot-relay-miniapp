@@ -18,14 +18,17 @@ Page({
     this.setData({ loading: true, error: '' });
     return api.get('/api/v1/plugin/form/' + encodeURIComponent(this.data.id)).then((data) => {
       const d = data || {};
-      if (d.render_mode && String(d.render_mode).indexOf('vue') >= 0) {
-        this.setData({ loading: false, error: '该插件使用自定义 Vue 页面，可在插件页面查看原生信息页' });
-        return;
+      const conf = render.asList(d.conf || d.form || []);
+      const model = Object.assign({}, d.model || {});
+      // 只有真正没有 JSON 表单时才走通用字段兜底；vuetify/vue 只要有 conf 就正常渲染
+      const result = conf.length ? render.flattenForm(conf) : render.formFromModel(model);
+      if (!conf.length && conf.length === 0 && String(d.render_mode || '').toLowerCase() === 'vue') {
+        if (!result.alerts.some((a) => a.text.indexOf('通用字段') >= 0)) {
+          result.alerts.unshift({ type: 'info', text: '该插件使用自定义 Vue 配置页，小程序已按通用字段提供替代编辑；复杂配置可到 MoviePilot Web 端调整。' });
+        }
       }
-      const conf = d.conf || d.form || [];
-      const result = render.flattenForm(conf);
-      render.fillForm(result, d.model || {});
-      this.model = Object.assign({}, d.model || {});
+      render.fillForm(result, model);
+      this.model = model;
       this.setData({ loading: false, fields: result.fields, alerts: result.alerts });
     }).catch((err) => this.setData({ loading: false, error: (err && err.message) || '加载配置失败' }));
   },
@@ -40,6 +43,10 @@ Page({
       }
       return next;
     });
+    const nextModel = Object.assign({}, this.model || {});
+    const changed = this.data.fields.filter((f) => f.key === key)[0];
+    if (changed) nextModel[key] = value;
+    render.refreshVisibility({ fields }, nextModel);
     this.setData({ fields });
   },
   onInput(e) { const key = e.currentTarget.dataset.key; this.setField(key, e.detail.value); },
@@ -63,7 +70,22 @@ Page({
   save() {
     if (this.data.saving) return;
     const full = Object.assign({}, this.model || {});
-    this.data.fields.forEach((f) => { full[f.key] = f.value; });
+    let invalid = '';
+    this.data.fields.forEach((f) => {
+      if (invalid) return;
+      let v = f.value;
+      if (f.kind === 'tags') {
+        const arr = String(v || '').split(/[,，\n]/).map((x) => x.trim()).filter(Boolean);
+        v = f.items && f.items.length ? arr : arr;
+      } else if (f.kind === 'text' && f.inputType === 'number') {
+        if (String(v).trim() !== '') { const n = Number(v); v = isNaN(n) ? v : n; }
+      } else if (f.kind === 'textarea' && this.model && this.model[f.key] && typeof this.model[f.key] === 'object') {
+        const t = String(v || '').trim();
+        if (t) { try { v = JSON.parse(t); } catch (e) { invalid = f.label + ' 需要合法 JSON'; return; } }
+      }
+      full[f.key] = v;
+    });
+    if (invalid) { mp.toast(invalid); return; }
     this.setData({ saving: true });
     api.put('/api/v1/plugin/' + encodeURIComponent(this.data.id), full).then(() => {
       this.setData({ saving: false });

@@ -7,3 +7,12 @@
 .history-file { margin-top: 10rpx; font-size: 23rpx; color: var(--mp-text-2); word-break: break-all; }
 .history-path { margin-top: 8rpx; font-size: 20rpx; line-height: 1.45; color: var(--mp-text-3); word-break: break-all; }
 .history-foot { margin-top: 14rpx; display: flex; justify-content: space-between; font-size: 21rpx; color: var(--mp-text-3); }
+.hist-tools { padding: 0 28rpx 12rpx; }
+.hist-search-icon { color: var(--mp-text-3); font-size: 30rpx; }
+.hist-tabs { display: flex; gap: 10rpx; padding: 0 28rpx 16rpx; }
+.hist-tab { padding: 8rpx 22rpx; border-radius: 999rpx; font-size: 22rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.hist-tab.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.history-status.fail { color: #ff9797; background: rgba(235,107,107,.14); }
+.history-err { margin-top: 6rpx; font-size: 21rpx; color: #ff9797; }
+.history-actions { display: flex; justify-content: flex-end; margin-top: 12rpx; }
+.hist-more { margin: 18rpx 0 80rpx; }

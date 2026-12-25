@@ -6,3 +6,10 @@
 .wf-title { font-size: 28rpx; font-weight: 700; }
 .wf-desc { margin-top: 6rpx; font-size: 22rpx; color: var(--mp-text-2); }
 .wf-meta { margin-top: 8rpx; font-size: 20rpx; color: var(--mp-text-3); }
+.wf-tabs { display: flex; align-items: center; gap: 10rpx; padding: 0 28rpx 16rpx; }
+.wf-tab { padding: 8rpx 22rpx; border-radius: 999rpx; font-size: 23rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.wf-tab.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.wf-add { margin-left: auto; padding: 8rpx 20rpx; border-radius: 999rpx; font-size: 22rpx; color: #fff; background: var(--mp-accent); }
+.wf-search { padding: 0 28rpx 16rpx; }
+.wf-search-icon { color: var(--mp-text-3); font-size: 30rpx; }
+.wf-hint { padding: 16rpx 4rpx; font-size: 21rpx; color: var(--mp-text-3); }

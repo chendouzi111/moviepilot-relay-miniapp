@@ -1,0 +1,23 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">高级系统设置</view></view>
+    <view class="mp-nav-sub">{{groups[groupIdx] || ''}}</view>
+  </view>
+  <scroll-view class="ss-groups" scroll-x="{{true}}" enable-flex="{{true}}">
+    <view wx:for="{{groups}}" wx:key="*this" class="ss-group {{groupIdx === index ? 'active' : ''}}" data-idx="{{index}}" bindtap="onGroup">{{item}}</view>
+  </scroll-view>
+  <view wx:if="{{loading}}" class="mp-loading">正在读取设置…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:else class="ss-list">
+    <block wx:for="{{fields}}" wx:key="key">
+    <view wx:if="{{item.visible !== false}}" class="mp-glass ss-field">
+      <view class="ss-label-row"><text class="ss-label">{{item.title}}</text><text class="ss-key">{{item.key}}</text></view>
+      <view wx:if="{{item.kind === 'toggle'}}" class="ss-switch-row"><text class="ss-switch-text">{{item.value ? '已开启' : '已关闭'}}</text><switch checked="{{item.value}}" color="#9E7AF5" data-key="{{item.key}}" bindchange="onToggle" /></view>
+      <view wx:elif="{{item.choices.length}}" class="ss-picker-row"><picker range="{{item.choices}}" range-key="label" data-key="{{item.key}}" bindchange="onPicker"><view class="ss-picker">{{item.choiceText || '请选择'}} ▾</view></picker></view>
+      <input wx:elif="{{item.kind === 'secret'}}" class="ss-input" password="{{true}}" value="{{item.value}}" placeholder="{{item.placeholder}}" data-key="{{item.key}}" bindinput="onInput" />
+      <input wx:else class="ss-input" value="{{item.value}}" placeholder="{{item.placeholder}}" data-key="{{item.key}}" bindinput="onInput" />
+    </view>
+    </block>
+    <view class="ss-save-bar"><view class="mp-btn {{saving ? 'disabled' : ''}}" bindtap="save">{{saving ? '保存中…' : ('保存本组' + (dirtyCount ? '（' + dirtyCount + ' 项改动）' : ''))}}</view></view>
+  </view>
+</view>

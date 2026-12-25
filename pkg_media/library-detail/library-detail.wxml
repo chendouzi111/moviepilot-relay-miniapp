@@ -1,0 +1,27 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">{{name}}</view></view>
+    <view class="mp-nav-sub">{{server}} · {{total}} 项</view>
+  </view>
+  <view class="lib-tools">
+    <view class="mp-search-box"><text class="lib-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索媒体库" placeholder-class="mp-search-ph" confirm-type="search" bindinput="onSearch" bindconfirm="doSearch" /></view>
+    <picker range="{{sorts}}" range-key="t" bindchange="onSort"><view class="lib-sort">{{sortText}} ▾</view></picker>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载媒体库…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">媒体库暂无条目</view>
+  <block wx:else>
+    <view class="lib-grid">
+      <view wx:for="{{items}}" wx:key="key" class="lib-card" data-item="{{item}}" bindtap="openItem">
+        <view class="mp-poster-wrap">
+          <image wx:if="{{item.poster}}" class="lib-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+          <view wx:else class="lib-poster lib-fallback">{{item.initial}}</view>
+          <view wx:if="{{item.played}}" class="lib-played">已看</view>
+        </view>
+        <view class="lib-title">{{item.title}}</view>
+        <view class="lib-meta">{{item.year}}{{item.type ? ' · ' + item.type : ''}}</view>
+      </view>
+    </view>
+    <view wx:if="{{hasMore}}" class="mp-btn ghost lib-more" bindtap="loadMore">{{loadingMore ? '加载中…' : '加载更多'}}</view>
+  </block>
+</view>

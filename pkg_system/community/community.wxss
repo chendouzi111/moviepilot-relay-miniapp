@@ -9,3 +9,34 @@
 .community-title { margin-top: 8rpx; font-size: 24rpx; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .community-meta { margin-top: 4rpx; font-size: 20rpx; color: var(--mp-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .poster-empty { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.45); font-size: 44rpx; background: linear-gradient(145deg, #4B4565, #2A2C42); }
+.cp-tabs { white-space: nowrap; padding: 0 28rpx 14rpx; display: flex; box-sizing: border-box; }
+.cp-tab { display: inline-flex; flex-shrink: 0; margin-right: 10rpx; padding: 8rpx 22rpx; border-radius: 999rpx; font-size: 23rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.cp-tab.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.cp-search { padding: 0 28rpx 14rpx; }
+.cp-search-icon { color: var(--mp-text-3); font-size: 30rpx; }
+.cp-grid { display: flex; flex-wrap: wrap; gap: 16rpx; padding: 0 28rpx 80rpx; }
+.cp-card { width: calc(33.33% - 11rpx); }
+.cp-grid .cp-poster { width: 100%; height: 300rpx; }
+.cp-grid .mp-hcard-title { font-size: 23rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-grid .mp-hcard-meta { font-size: 19rpx; color: var(--mp-text-3); }
+.cp-list { padding: 0 28rpx 80rpx; }
+.cp-share-card { display: flex; gap: 18rpx; padding: 18rpx; margin-bottom: 16rpx; }
+.cp-share-card .cp-poster { width: 130rpx; height: 190rpx; border-radius: 18rpx; flex-shrink: 0; background: var(--mp-card-2); }
+.cp-share-body { flex: 1; min-width: 0; }
+.cp-share-title { font-size: 27rpx; font-weight: 700; }
+.cp-share-meta { margin-top: 6rpx; font-size: 21rpx; color: var(--mp-text-3); }
+.cp-share-desc { margin-top: 6rpx; font-size: 22rpx; line-height: 1.45; color: var(--mp-text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cp-share-actions { display: flex; gap: 10rpx; margin-top: 12rpx; }
+.poster-empty { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.45); font-size: 48rpx; background: linear-gradient(145deg, #4B4565, #2A2C42); }
+
+.medal-grid { display: flex; flex-wrap: wrap; gap: 16rpx; padding: 0 28rpx 80rpx; }
+.medal-card { width: calc(50% - 8rpx); box-sizing: border-box; padding: 22rpx 18rpx; border-radius: 26rpx; text-align: center; background: var(--mp-card); border: 1rpx solid var(--mp-line); perspective: 800rpx; }
+.medal-3d { width: 160rpx; height: 160rpx; margin: 0 auto 14rpx; transform-style: preserve-3d; animation: medalFloat 3.6s ease-in-out infinite; }
+.medal-inner { width: 100%; height: 100%; border-radius: 50%; position: relative; background: linear-gradient(145deg, #3B3656, #1d1f2e); box-shadow: 0 12rpx 30rpx rgba(0,0,0,.35), inset 0 2rpx 0 rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; transform: rotateY(-18deg) rotateX(8deg); }
+.medal-icon { width: 110rpx; height: 110rpx; }
+.medal-fallback { display: flex; align-items: center; justify-content: center; font-size: 64rpx; }
+.medal-shine { position: absolute; left: 18%; top: 12%; width: 26rpx; height: 26rpx; border-radius: 50%; background: rgba(255,255,255,.6); filter: blur(4rpx); }
+@keyframes medalFloat { 0%, 100% { transform: translateY(0) rotateY(-8deg); } 50% { transform: translateY(-10rpx) rotateY(8deg); } }
+.medal-name { font-size: 25rpx; font-weight: 700; color: var(--mp-text); }
+.medal-tier { margin-top: 4rpx; font-size: 20rpx; color: var(--mp-accent); }
+.medal-desc { margin-top: 6rpx; font-size: 20rpx; color: var(--mp-text-3); line-height: 1.45; }

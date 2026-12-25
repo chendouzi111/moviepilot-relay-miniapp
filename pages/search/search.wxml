@@ -14,9 +14,9 @@
   <view wx:if="{{!searched}}" class="search-welcome">
     <view class="welcome-glyph">✦</view>
     <view class="welcome-title">搜索 MoviePilot</view>
-    <view class="welcome-desc">输入片名查找媒体信息，或切换到站点资源搜索可下载资源</view>
+    <view class="welcome-desc">输入片名查找媒体信息，或切换到站点资源搜索可筛选并直接下载资源</view>
   </view>
-  <view wx:elif="{{loading && !media.length && !resources.length}}" class="mp-loading">正在搜索…</view>
+  <view wx:elif="{{loading && !media.length && !allResources.length}}" class="mp-loading">正在搜索…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
   <block wx:elif="{{tab === 'media'}}">
     <view wx:if="{{!media.length}}" class="mp-empty">没有找到匹配的媒体</view>
@@ -36,17 +36,45 @@
     </view>
   </block>
   <block wx:else>
-    <view class="resource-head">找到 {{resourceCount}} 条资源</view>
-    <view wx:if="{{!resources.length}}" class="mp-empty">暂无资源，换个关键词试试</view>
-    <view wx:for="{{resources}}" wx:key="key" class="mp-glass resource-card" bindtap="copyTitle" data-text="{{item.title}}">
+    <view class="res-tools">
+      <picker mode="selector" range="{{sites}}" range-key="name" bindchange="onSite"><view class="res-picker">站点：{{sites[siteIdx].name}} ▾</view></picker>
+      <view class="res-chips">
+        <view class="res-chip {{resFilter === 'all' ? 'active' : ''}}" data-v="all" bindtap="setResFilter">全部</view>
+        <view class="res-chip {{resFilter === '4K' ? 'active' : ''}}" data-v="4K" bindtap="setResFilter">4K</view>
+        <view class="res-chip {{resFilter === '1080P' ? 'active' : ''}}" data-v="1080P" bindtap="setResFilter">1080P</view>
+        <view class="res-chip {{resFilter === '720P' ? 'active' : ''}}" data-v="720P" bindtap="setResFilter">720P</view>
+        <view class="res-chip {{resFilter === '其他' ? 'active' : ''}}" data-v="其他" bindtap="setResFilter">其他</view>
+        <view class="res-chip {{freeOnly ? 'active' : ''}}" bindtap="toggleFree">仅免费</view>
+      </view>
+      <view class="res-sort">
+        <text class="res-sort-label">排序</text>
+        <view class="res-chip {{sort === 'seed' ? 'active' : ''}}" data-v="seed" bindtap="setSort">做种</view>
+        <view class="res-chip {{sort === 'free' ? 'active' : ''}}" data-v="free" bindtap="setSort">免费优先</view>
+        <view class="res-chip {{sort === 'size' ? 'active' : ''}}" data-v="size" bindtap="setSort">体积</view>
+      </view>
+    </view>
+    <view class="resource-head">找到 {{resourceCount}} 条资源，当前显示 {{resources.length}} 条{{loading ? ' · 搜索中…' : ''}}</view>
+    <view wx:if="{{loading && !resources.length}}" class="mp-loading">正在搜索站点资源…</view>
+    <view wx:elif="{{!resources.length}}" class="mp-empty">暂无匹配资源，换个关键词或筛选条件试试</view>
+    <view wx:for="{{resources}}" wx:key="key" class="mp-glass resource-card">
       <view class="resource-title">{{item.title}}</view>
-      <view class="resource-meta-line"><text class="resource-site">{{item.site}}</text><text>{{item.meta}}</text></view>
+      <view class="resource-meta-line"><text class="resource-site">{{item.site}}</text><text>{{item.meta}}</text><text wx:if="{{item.free}}" class="resource-free">免费</text></view>
       <view wx:if="{{item.desc}}" class="resource-desc">{{item.desc}}</view>
       <view class="resource-foot">
         <text class="resource-size">{{item.size}}</text>
         <text class="resource-extra">做种 {{item.seeders}} · 下载 {{item.leechers}}</text>
-        <text class="resource-copy">复制标题</text>
+        <text class="resource-copy" catchtap="copyTitle" data-text="{{item.title}}">复制</text>
+        <view class="mp-btn small" catchtap="openDownload" data-item="{{item}}">下载</view>
       </view>
     </view>
   </block>
+  <view wx:if="{{dlSheet.show}}" class="sheet-mask" bindtap="closeDownload">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">添加下载</view><view class="sheet-close" bindtap="closeDownload">×</view></view>
+      <view class="sheet-item-title">{{dlSheet.item.title}}</view>
+      <view class="sheet-row"><text class="sheet-label">下载器</text><picker range="{{downloaders}}" range-key="name" bindchange="onDlPicker"><view class="sheet-picker">{{dlSheet.downloader}} ▾</view></picker></view>
+      <view class="sheet-row"><text class="sheet-label">保存路径</text><picker range="{{paths}}" bindchange="onPathPicker"><view class="sheet-picker">{{dlSheet.savePath || '自动目录'}} ▾</view></picker></view>
+      <view class="mp-btn sheet-confirm" bindtap="confirmDownload">确认下载</view>
+    </view>
+  </view>
 </view>

@@ -16,6 +16,10 @@
         <view class="mp-field-label">密码</view>
         <view class="mp-field-input"><input type="text" name="password" password="{{true}}" value="{{password}}" bindinput="onPasswordInput" placeholder="密码" placeholder-class="mp-search-ph" maxlength="64" /></view>
       </view>
+      <view wx:if="{{needOtp}}" class="mp-field">
+        <view class="mp-field-label">动态验证码</view>
+        <view class="mp-field-input"><input type="text" name="otp" value="{{otp}}" bindinput="onOtpInput" placeholder="6 位动态口令（未启用可留空）" placeholder-class="mp-search-ph" maxlength="8" /></view>
+      </view>
       <view wx:if="{{error}}" class="mp-error">{{error}}</view>
       <button class="mp-login-btn {{loading ? 'disabled' : ''}}" form-type="submit" hover-class="none">{{loading ? '登录中…' : '登录'}}</button>
     </form>

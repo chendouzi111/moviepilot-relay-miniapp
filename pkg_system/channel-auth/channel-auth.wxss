@@ -1,0 +1,13 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.ca-tools { display: flex; align-items: center; gap: 14rpx; padding: 4rpx 28rpx 18rpx; }
+.ca-tip { flex: 1; font-size: 21rpx; line-height: 1.5; color: var(--mp-text-3); }
+.ca-list { padding: 0 28rpx 80rpx; }
+.ca-card { padding: 22rpx; margin-bottom: 16rpx; }
+.ca-head { display: flex; justify-content: space-between; gap: 12rpx; }
+.ca-name { font-size: 27rpx; font-weight: 700; }
+.ca-status { font-size: 20rpx; padding: 2rpx 12rpx; border-radius: 999rpx; color: var(--mp-text-3); background: var(--mp-card-2); }
+.ca-status.approved { color: #7CE2B1; background: rgba(61,199,143,.14); }
+.ca-status.pending { color: #FFC078; background: rgba(255,180,80,.14); }
+.ca-meta { margin-top: 8rpx; font-size: 21rpx; color: var(--mp-text-3); word-break: break-all; }
+.ca-scopes { margin-top: 6rpx; font-size: 21rpx; color: var(--mp-text-2); }
+.ca-actions { display: flex; gap: 10rpx; margin-top: 14rpx; }

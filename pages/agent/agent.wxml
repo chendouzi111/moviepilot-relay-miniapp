@@ -50,6 +50,7 @@
         <view id="msg-{{index}}" class="row {{item.role}}">
           <block wx:if="{{item.cards && item.cards.length}}">
             <view class="card-group">
+              <block wx:if="{{item.trace && item.trace.length}}"><view class="trace-box"><view wx:for="{{item.trace}}" wx:for-item="tr" wx:key="key" class="trace-item" data-msg="{{item.key}}" data-trace="{{tr.key}}" bindtap="onToggleTrace"><view class="trace-head">{{tr.kind === 'thinking' ? '💭' : '🛠'}} {{tr.kind === 'thinking' ? '思考过程' : '工具调用'}}{{tr.open ? ' ▾' : ' ▸'}}</view><view wx:if="{{tr.open}}" class="trace-text">{{tr.text}}</view></view></view></block>
               <view wx:if="{{item.content}}" class="group-title">{{item.content}}</view>
               <block wx:for="{{item.cards}}" wx:for-item="card" wx:key="key">
                 <view class="card {{card.subscribed ? 'subscribed' : ''}}" data-callback="{{card.callback_data}}" bindtap="onChoiceTap">
@@ -157,7 +158,9 @@
           </block>
           <view wx:else class="bubble {{item.role}} {{item.notice ? 'notice' : ''}}">
             <image wx:if="{{item.poster}}" class="poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
-            <text class="text" user-select="{{true}}">{{item.content}}</text>
+            <block wx:if="{{item.trace && item.trace.length}}"><view class="trace-box"><view wx:for="{{item.trace}}" wx:for-item="tr" wx:key="key" class="trace-item" data-msg="{{item.key}}" data-trace="{{tr.key}}" bindtap="onToggleTrace"><view class="trace-head">{{tr.kind === 'thinking' ? '💭' : '🛠'}} {{tr.kind === 'thinking' ? '思考过程' : '工具调用'}}{{tr.open ? ' ▾' : ' ▸'}}</view><view wx:if="{{tr.open}}" class="trace-text">{{tr.text}}</view></view></view></block>
+            <rich-text wx:if="{{item.role === 'assistant' && item.html}}" class="text-rich" nodes="{{item.html}}" user-select="{{true}}"></rich-text>
+            <text wx:else class="text" user-select="{{true}}">{{item.content}}</text>
             <view wx:if="{{item.status === 'streaming' && !item.content}}" class="typing">正在思考…</view>
             <block wx:for="{{item.choices}}" wx:for-item="choice" wx:key="key">
               <view class="choice">
@@ -191,6 +194,7 @@
             <view class="history-title">{{item.title}}</view>
             <view class="history-time">{{item.time}}</view>
           </view>
+          <view class="history-del" catchtap="onDeleteHistory" data-id="{{item.id}}">✕</view>
           <view class="history-arrow">›</view>
         </view>
       </scroll-view>

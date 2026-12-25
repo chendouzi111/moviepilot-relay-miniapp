@@ -1,0 +1,10 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.site-edit { padding: 8rpx 28rpx 90rpx; }
+.se-section { padding: 22rpx; margin-bottom: 16rpx; border-radius: 24rpx; background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.se-title { font-size: 24rpx; font-weight: 700; color: var(--mp-text-2); margin-bottom: 10rpx; }
+.se-field, .se-switch { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 12rpx 0; }
+.se-label { font-size: 25rpx; color: var(--mp-text); flex-shrink: 0; }
+.se-input { flex: 1; text-align: right; font-size: 24rpx; color: var(--mp-text); }
+.se-picker { font-size: 25rpx; color: var(--mp-text); }
+.se-save .mp-btn { width: 100%; height: 86rpx; }
+.se-save .disabled { opacity: .55; }

@@ -1,0 +1,25 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">人物</view></view>
+    <view class="mp-nav-sub">{{person.name || name}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <block wx:else>
+    <view class="mp-glass person-card">
+      <view class="person-avatar-wrap"><image wx:if="{{person.avatar}}" class="person-avatar" src="{{person.avatar}}" mode="aspectFill" /><view wx:else class="person-avatar person-fallback">{{person.initial}}</view></view>
+      <view class="person-info"><view class="person-name">{{person.name || name}}</view><view class="person-meta">{{person.meta}}</view></view>
+    </view>
+    <view class="detail-section"><view class="mp-section-title">简介</view><view class="person-bio">{{person.biography}}</view></view>
+    <view class="detail-section">
+      <view class="mp-section-title">作品（{{works.length}}）</view>
+      <view wx:if="{{!works.length}}" class="mp-empty">暂无作品信息</view>
+      <view wx:else class="works-grid">
+        <view wx:for="{{works}}" wx:key="key" class="work-card" data-item="{{item}}" bindtap="openWork">
+          <view class="mp-poster-wrap"><image wx:if="{{item.poster}}" class="mp-hcard-img" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" /><view wx:else class="mp-hcard-img poster-empty">{{item.initial}}</view></view>
+          <view class="mp-hcard-title">{{item.title}}</view><view class="mp-hcard-meta">{{item.meta}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

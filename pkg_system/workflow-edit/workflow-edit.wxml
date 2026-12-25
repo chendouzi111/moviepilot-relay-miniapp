@@ -1,0 +1,70 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">工作流画布</view></view>
+    <view class="mp-nav-sub">{{actions.length}} 节点 · {{flows.length}} 连线</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载工作流…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:else class="wfe">
+    <view class="wfe-section">
+      <view class="wfe-field"><text class="wfe-label">名称</text><input class="wfe-input" value="{{name}}" bindinput="onName" /></view>
+      <view class="wfe-field"><text class="wfe-label">说明</text><input class="wfe-input" value="{{description}}" bindinput="onDesc" /></view>
+      <view class="wfe-field"><text class="wfe-label">触发</text><picker range="{{triggers}}" range-key="t" value="{{triggerIdx}}" bindchange="onTrigger"><view class="wfe-picker">{{triggers[triggerIdx].t}} ▾</view></picker></view>
+      <view wx:if="{{triggerType === 'timer'}}" class="wfe-field"><text class="wfe-label">Cron / 间隔</text><input class="wfe-input" value="{{timer}}" bindinput="onTimer" placeholder="如 0 8 * * *" /></view>
+      <view wx:else class="wfe-field"><text class="wfe-label">事件类型</text><input class="wfe-input" value="{{eventType}}" bindinput="onEvent" placeholder="事件名称" /></view>
+    </view>
+
+    <view class="wfe-tools">
+      <picker range="{{catalogNames}}" range-key="label" value="{{addIdx}}" bindchange="onAddPick"><view class="wfe-tool-btn">选择动作：{{catalogNames[addIdx].label || '无'}} ▾</view></picker>
+      <view class="mp-btn small" bindtap="addAction">＋ 添加节点</view>
+      <view class="mp-btn small ghost" bindtap="addFlow">＋ 连线</view>
+    </view>
+
+    <view class="wfe-canvas-title">画布（拖动节点调整位置，点节点编辑参数）</view>
+    <movable-area class="wfe-canvas">
+      <movable-view wx:for="{{actions}}" wx:key="key" class="wfe-node-wrap" x="{{item.x}}" y="{{item.y}}" direction="all" bindchange="onNodeMove" data-id="{{item.id}}">
+        <view class="wfe-node" data-idx="{{index}}" catchtap="editAction">
+          <view class="wfe-node-type">{{item.type}}</view>
+          <view class="wfe-node-name">{{item.name}}</view>
+          <view class="wfe-node-desc">{{item.description || '点击编辑参数'}}</view>
+          <view class="wfe-node-del" catchtap="deleteAction" data-idx="{{index}}">×</view>
+        </view>
+      </movable-view>
+      <view wx:if="{{!actions.length}}" class="wfe-canvas-empty">还没有节点，先在上方添加动作</view>
+    </movable-area>
+
+    <view class="wfe-section">
+      <view class="wfe-subtitle">连线（{{flows.length}}）</view>
+      <view wx:if="{{!flows.length}}" class="wfe-empty">暂无连线</view>
+      <view wx:for="{{flows}}" wx:key="key" class="wfe-flow">
+        <text class="wfe-flow-text">{{item.sourceName}} → {{item.targetName}}{{item.condition ? ' · 条件：' + item.condition : ''}}</text>
+        <text class="wfe-flow-del" catchtap="deleteFlow" data-idx="{{index}}">删除</text>
+      </view>
+    </view>
+
+    <view class="wfe-actions">
+      <view class="mp-btn {{saving ? 'disabled' : ''}}" bindtap="save">{{saving ? '保存中…' : '保存工作流'}}</view>
+      <view class="wfe-action-row"><view class="mp-btn small ghost" bindtap="run">立即运行</view><view class="mp-btn small ghost" bindtap="reset">重置状态</view><view class="mp-btn small ghost" bindtap="share">分享社区</view></view>
+    </view>
+  </view>
+
+  <view wx:if="{{actionSheet.show}}" class="sheet-mask" bindtap="closeActionSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">编辑节点</view><view class="sheet-close" bindtap="closeActionSheet">×</view></view>
+      <view class="wfe-field"><text class="wfe-label">名称</text><input class="wfe-input" value="{{actionSheet.name}}" bindinput="onActionName" /></view>
+      <view class="wfe-field"><text class="wfe-label">说明</text><input class="wfe-input" value="{{actionSheet.description}}" bindinput="onActionDesc" /></view>
+      <view class="sheet-sub">参数 JSON</view>
+      <textarea class="sheet-textarea" value="{{actionSheet.dataText}}" maxlength="{{-1}}" bindinput="onActionData" />
+      <view class="mp-btn sheet-confirm" bindtap="saveActionSheet">保存节点</view>
+    </view>
+  </view>
+  <view wx:if="{{flowSheet.show}}" class="sheet-mask" bindtap="closeFlowSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">新增连线</view><view class="sheet-close" bindtap="closeFlowSheet">×</view></view>
+      <view class="wfe-field"><text class="wfe-label">起点</text><picker range="{{actions}}" range-key="name" value="{{flowSheet.sourceIdx}}" bindchange="onFlowSource"><view class="wfe-picker">{{actions[flowSheet.sourceIdx].name}} ▾</view></picker></view>
+      <view class="wfe-field"><text class="wfe-label">终点</text><picker range="{{actions}}" range-key="name" value="{{flowSheet.targetIdx}}" bindchange="onFlowTarget"><view class="wfe-picker">{{actions[flowSheet.targetIdx].name}} ▾</view></picker></view>
+      <view class="wfe-field"><text class="wfe-label">条件</text><input class="wfe-input" value="{{flowSheet.condition}}" bindinput="onFlowCondition" placeholder="可选，如 downloads.length > 0" /></view>
+      <view class="mp-btn sheet-confirm" bindtap="saveFlowSheet">保存连线</view>
+    </view>
+  </view>
+</view>

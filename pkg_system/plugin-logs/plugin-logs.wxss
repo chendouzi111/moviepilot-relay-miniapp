@@ -1,0 +1,6 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.log-tools { display: flex; gap: 12rpx; align-items: center; padding: 0 28rpx 16rpx; }
+.log-tools .mp-search-box { flex: 1; }
+.log-search-icon { color: var(--mp-text-3); font-size: 30rpx; }
+.log-list { padding: 0 28rpx 80rpx; }
+.log-line { padding: 14rpx 18rpx; margin-bottom: 10rpx; border-radius: 14rpx; font-family: monospace; font-size: 21rpx; line-height: 1.5; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); word-break: break-all; white-space: pre-wrap; }

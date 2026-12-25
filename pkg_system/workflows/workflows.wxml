@@ -1,16 +1,31 @@
 <view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">工作流</view></view>
-    <view class="mp-nav-sub">{{items.length}} 个流程</view>
+    <view class="mp-nav-sub">{{tab === 'mine' ? items.length + ' 个流程' : shares.length + ' 个分享'}}</view>
   </view>
+  <view class="wf-tabs"><view class="wf-tab {{tab === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="onTab">我的工作流</view><view class="wf-tab {{tab === 'shares' ? 'active' : ''}}" data-tab="shares" bindtap="onTab">社区分享</view><view class="wf-add" bindtap="create">＋ 新建</view></view>
+  <view wx:if="{{tab === 'shares'}}" class="wf-search"><view class="mp-search-box"><text class="wf-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索社区工作流" placeholder-class="mp-search-ph" confirm-type="search" bindinput="onSearch" bindconfirm="doSearch" /></view></view>
   <view wx:if="{{loading}}" class="mp-loading">正在加载工作流…</view>
   <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
-  <view wx:elif="{{!items.length}}" class="mp-empty">暂无工作流</view>
-  <view wx:else class="wf-list">
-    <view wx:for="{{items}}" wx:key="key" class="mp-glass wf-card" bindtap="openItem" data-item="{{item}}">
-      <view class="wf-icon">⌘</view>
-      <view class="wf-body"><view class="wf-title">{{item.name}}</view><view class="wf-desc">{{item.desc || '自动化流程'}}</view><view class="wf-meta">{{item.count}} 个节点 · {{item.enabled ? '已启用' : '已停用'}}</view></view>
-      <view class="mp-chevron">›</view>
+  <block wx:elif="{{tab === 'mine'}}">
+    <view wx:if="{{!items.length}}" class="mp-empty">还没有工作流，点击“新建”创建自动化流程</view>
+    <view wx:else class="wf-list">
+      <view wx:for="{{items}}" wx:key="key" class="mp-glass wf-card" bindtap="openItem" data-item="{{item}}">
+        <view class="wf-icon">⌘</view>
+        <view class="wf-body"><view class="wf-title">{{item.name}}</view><view class="wf-desc">{{item.desc || '自动化流程'}}</view><view class="wf-meta">{{item.count}} 个节点 · {{item.enabled ? '已启用' : '已暂停'}} · 运行 {{item.runCount}} 次</view></view>
+        <view class="mp-chevron">›</view>
+      </view>
+      <view class="wf-hint">点击卡片进入画布编辑节点、连线与参数。</view>
     </view>
-  </view>
+  </block>
+  <block wx:else>
+    <view wx:if="{{!shares.length}}" class="mp-empty">暂无社区工作流</view>
+    <view wx:else class="wf-list">
+      <view wx:for="{{shares}}" wx:key="key" class="mp-glass wf-card">
+        <view class="wf-icon">⇄</view>
+        <view class="wf-body"><view class="wf-title">{{item.name}}</view><view class="wf-desc">{{item.desc || '社区分享工作流'}}</view><view class="wf-meta">{{item.user || '匿名'}} · {{item.date || ''}} · {{item.count}} 人使用</view></view>
+        <view class="mp-btn small" catchtap="fork" data-item="{{item}}">复用</view>
+      </view>
+    </view>
+  </block>
 </view>

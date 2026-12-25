@@ -1,0 +1,29 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">通知渠道</view></view>
+    <view class="nt-right"><view class="mp-nav-sub">{{items.length}} 个渠道</view><view class="mp-icon-btn" bindtap="addItem">＋</view></view>
+  </view>
+  <view class="nt-tip">点击编辑可修改通知类型、事件开关与 JSON 配置；修改后立即生效。</view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载通知渠道…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">还没有通知渠道，点击右上角＋添加</view>
+  <view wx:else class="nt-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass nt-card">
+      <view class="nt-head"><view class="nt-name">{{item.name}}</view><view class="nt-state {{item.enabled ? 'on' : 'off'}}">{{item.enabled ? '已启用' : '已停用'}}</view></view>
+      <view class="nt-meta">类型：{{item.type}} · 配置项 {{item.configCount}} 个</view>
+      <view class="nt-switchs">事件：{{item.switches || '未设置'}}</view>
+      <view class="nt-actions">
+        <view class="mp-btn small ghost" catchtap="toggleItem" data-idx="{{item.idx}}">{{item.enabled ? '停用' : '启用'}}</view>
+        <view class="mp-btn small ghost" catchtap="editItem" data-idx="{{item.idx}}">编辑</view>
+        <view class="mp-btn small danger" catchtap="deleteItem" data-idx="{{item.idx}}">删除</view>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{sheet.show}}" class="sheet-mask" bindtap="closeSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">{{sheet.title}}</view><view class="sheet-close" bindtap="closeSheet">×</view></view>
+      <textarea class="sheet-textarea" value="{{sheet.text}}" maxlength="{{-1}}" bindinput="onSheetInput" />
+      <view class="mp-btn sheet-confirm {{saving ? 'disabled' : ''}}" bindtap="saveSheet">{{saving ? '保存中…' : '保存通知渠道'}}</view>
+    </view>
+  </view>
+</view>

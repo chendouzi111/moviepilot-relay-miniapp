@@ -15,7 +15,7 @@
           <view class="brand-sub">{{night ? '探索你的下一部好片' : '发现更多精彩'}}</view>
         </view>
       </view>
-      <view class="mp-icon-btn" bindtap="openSearch">⌕</view>
+      <view class="discover-top-actions"><view class="mp-icon-btn" bindtap="openModules">☰</view><view class="mp-icon-btn" bindtap="openSearch">⌕</view></view>
     </view>
     <view wx:if="{{currentHero}}" class="mp-hero-content" bindtap="openDetail" data-item="{{currentHero}}">
       <view class="mp-hero-title">{{currentHero.title}}</view>
@@ -50,4 +50,14 @@
     </view>
     <view class="discover-foot">MoviePilot · 你的私人媒体中心</view>
   </block>
+  <view wx:if="{{moduleSheet.show}}" class="sheet-mask" bindtap="closeModules">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head"><view class="sheet-title">发现页模块</view><view class="sheet-close" bindtap="closeModules">×</view></view>
+      <view class="mod-tip">调整模块顺序与显示状态（仅影响本机显示）</view>
+      <view wx:for="{{moduleSheet.items}}" wx:key="id" class="mod-row">
+        <text class="mod-name">{{item.title}}</text>
+        <view class="mod-actions"><view class="mod-btn" data-id="{{item.id}}" data-dir="-1" bindtap="moveModule">↑</view><view class="mod-btn" data-id="{{item.id}}" data-dir="1" bindtap="moveModule">↓</view><view class="mod-btn {{item.visible ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleModule">{{item.visible ? '显示' : '隐藏'}}</view></view>
+      </view>
+    </view>
+  </view>
 </view>

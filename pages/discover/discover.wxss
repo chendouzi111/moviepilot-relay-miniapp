@@ -13,3 +13,16 @@
 .cta-arrow { margin-left: 6rpx; font-size: 34rpx; }
 .poster-empty { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.45); font-size: 54rpx; background: linear-gradient(145deg, #4B4565, #2A2C42); }
 .discover-foot { padding: 20rpx 0 80rpx; text-align: center; color: var(--mp-text-3); font-size: 21rpx; }
+
+.discover-top-actions { display: flex; gap: 10rpx; }
+.sheet-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 90; background: rgba(0,0,0,.5); display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet-panel { max-height: 76vh; border-radius: 32rpx 32rpx 0 0; background: var(--mp-bg, #151724); border-top: 1rpx solid var(--mp-line); padding: 24rpx 28rpx 42rpx; box-sizing: border-box; overflow-y: auto; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8rpx; }
+.sheet-title { font-size: 30rpx; font-weight: 750; color: var(--mp-text); }
+.sheet-close { font-size: 44rpx; color: var(--mp-text-3); padding: 0 10rpx; }
+.mod-tip { font-size: 21rpx; color: var(--mp-text-3); margin-bottom: 14rpx; }
+.mod-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; padding: 16rpx 0; border-bottom: 1rpx solid var(--mp-line); }
+.mod-name { font-size: 25rpx; color: var(--mp-text); }
+.mod-actions { display: flex; gap: 8rpx; }
+.mod-btn { padding: 6rpx 16rpx; border-radius: 999rpx; font-size: 21rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.mod-btn.on { color: #7CE2B1; border-color: rgba(61,199,143,.35); }
