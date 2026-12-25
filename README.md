@@ -23,7 +23,7 @@
 - 传统模式：片名搜索 → 订阅卡片 → 订阅。
 - 功能面板：我的订阅、我的下载、入库记录、订阅管理、下载管理、站点状态、站点签到、保号查询、网络状态、插件管理、MP 设置、系统状态（按身份显示）。
 - 微信订阅消息推送：授权额度自动补充（上限 200）、订阅成功/开始下载/入库完成提醒。
-- 网关管理原生页面：站点授权、管理员登录、小程序配置、Hub 配置等。
+- 网关管理原生页面：管理员登录、Hub 配置（地址/Gateway ID/Gateway Secret，必须）、Gateway 公开地址、站点授权。
 - 主题：12 色主题色板 + 日间/夜间/跟随系统、全局毛玻璃风格。
 - 已移除绑定/配对端到端加密协议细节对文档的要求（但协议本身保留，详见 `docs/architecture.md`）。
 
@@ -33,7 +33,7 @@
    - `AgentTrustRelay`（微信互联网关版，内置网关）或 `AgentTrustRelayStd`（微信互联标准版，需外部 Relay Gateway）。
 2. 导入本仓库到微信开发者工具，修改 `utils/config.js`：
    - `baseUrl`：Relay Gateway 或「微信互联网关版」插件公开地址（如 `https://relay.example.com` 或 `https://mp.example.com/api/v1/plugin/AgentTrustRelay`）；
-   - `subscribeTemplateId`：订阅消息模板 ID（与插件/Gateway 配置一致）。
+   - `subscribeTemplateId`：订阅消息模板 ID（与 Hub 管理页配置一致；AppID/AppSecret/模板 ID 只在 Hub 保存）。
 3. 微信公众平台添加 request 合法域名（该 HTTPS 域名），上传代码、设为体验版/正式版。
 4. 打开小程序 → 绑定 NAS（扫描插件页二维码）→ 选择站点 → 登录 MoviePilot。
 
@@ -45,7 +45,7 @@
 2. 站点列表：显示每个 NAS 在线状态；点击进入登录；长按/按钮解绑。
 3. 登录后使用聊天页功能面板（见上）；身份胶囊可改密码/切换/退出。
 4. 微信订阅消息：在首页/订阅时授权；后台自动推送通知。
-5. 网关管理：站点列表页「网关管理」进入原生页面（管理员登录、站点授权、小程序配置、Hub）。
+5. 网关管理：站点列表页「网关管理」进入原生页面（管理员登录、站点授权、Hub 配置）。
 
 详细步骤：[docs/usage.md](docs/usage.md)。
 

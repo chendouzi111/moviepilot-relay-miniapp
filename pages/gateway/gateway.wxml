@@ -12,7 +12,7 @@
 
     <view class="login-card">
       <view class="login-card-title">{{configured ? '管理员登录' : '创建管理员账号'}}</view>
-      <view class="login-card-tip">{{configured ? '登录后可管理默认小程序、站点授权与绑定用户' : '首次使用，请设置管理员账号和密码（密码至少 8 位）'}}</view>
+      <view class="login-card-tip">{{configured ? '登录后可管理 Hub、站点授权与绑定用户' : '首次使用，请设置管理员账号和密码（密码至少 8 位）'}}</view>
 
       <view class="field">
         <view class="field-label">账号</view>
@@ -54,22 +54,22 @@
 
     <view class="card">
       <view class="card-head">
-        <view class="card-title">默认小程序配置</view>
-        <view class="chip">仅显示已覆盖项</view>
+        <view class="card-title">中心服务 Hub（必须）</view>
+        <view class="chip">小程序信息在 Hub 配置</view>
       </view>
-      <view class="tip">留空使用默认小程序配置；填写新值即覆盖，除 AppSecret 外会明文显示已填值。</view>
+      <view class="tip">网关只负责小程序到 MoviePilot 的中转/连接器。这里填写 Hub 地址、Gateway ID、Gateway Secret；小程序 AppID、AppSecret、订阅模板 ID 只在 Hub 管理页配置，网关不再保存。</view>
 
       <view class="form-item">
-        <view class="form-label">AppID</view>
-        <input class="form-input" placeholder="{{phAppid}}" placeholder-class="ph" value="{{defaults.appid}}" data-field="appid" bindinput="onDefaultInput" />
+        <view class="form-label">Hub 地址</view>
+        <input class="form-input" placeholder="https://relay.example.com/hub" placeholder-class="ph" value="{{defaults.hub_url}}" data-field="hub_url" bindinput="onDefaultInput" />
       </view>
       <view class="form-item">
-        <view class="form-label">AppSecret</view>
-        <input class="form-input" password placeholder="{{phSecret}}" placeholder-class="ph" value="{{defaults.wx_appsecret}}" data-field="wx_appsecret" bindinput="onDefaultInput" />
+        <view class="form-label">Gateway ID</view>
+        <input class="form-input" placeholder="在 Hub 管理页创建网关后获得" placeholder-class="ph" value="{{defaults.hub_gateway_id}}" data-field="hub_gateway_id" bindinput="onDefaultInput" />
       </view>
       <view class="form-item">
-        <view class="form-label">订阅模板 ID</view>
-        <input class="form-input" placeholder="{{phTpl}}" placeholder-class="ph" value="{{defaults.template_id}}" data-field="template_id" bindinput="onDefaultInput" />
+        <view class="form-label">Gateway Secret（留空不修改）</view>
+        <input class="form-input" password placeholder="{{phHubSecret}}" placeholder-class="ph" value="{{defaults.hub_gateway_secret}}" data-field="hub_gateway_secret" bindinput="onDefaultInput" />
       </view>
       <view class="form-item">
         <view class="form-label">Gateway 公开地址</view>
@@ -82,7 +82,7 @@
         </picker>
       </view>
 
-      <button class="btn-primary" bindtap="onSaveConfig">保存配置</button>
+      <button class="btn-primary" bindtap="onSaveConfig">保存 Hub 配置</button>
       <view class="msg">{{configMsg}}</view>
     </view>
 

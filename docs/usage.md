@@ -30,8 +30,8 @@
 - 站点列表 →「网关管理」→ 原生页面：
   - 管理员登录/首次创建管理员账号；
   - 站点授权（openid、可绑定数、授权开关、普通用户子行）；
-  - 小程序配置（AppID/AppSecret/模板 ID，Secret 不回显）；
-  - Hub 配置（若 Gateway/插件启用 Hub）。
+  - Hub 配置（Hub 地址/Gateway ID/Gateway Secret，必须；小程序 AppID/AppSecret/模板 ID 只在 Hub 管理页配置）；
+  - Gateway 公开地址与站点授权。
 - 解绑设备：站点列表条目解绑，或在网关管理站点授权中移除设备。
 
 ## 6. 多 NAS

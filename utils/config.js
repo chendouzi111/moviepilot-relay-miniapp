@@ -4,6 +4,6 @@ module.exports = {
   relayBaseUrl: 'https://relay.example.com',
   // 单机直连模式地址：共享版留空即可；仅当 relayBaseUrl 为空时使用
   baseUrl: '',
-  // 微信订阅消息模板 ID：在微信公众平台「订阅消息」中申请后填写（留空则不弹出订阅授权）
+  // 微信订阅消息模板 ID：填写与中心服务 Hub 管理页一致的模板 ID（留空则不弹出订阅授权）
   subscribeTemplateId: ''
 };

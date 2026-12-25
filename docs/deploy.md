@@ -4,7 +4,7 @@
 
 - 一台有公网 IP 的服务器（部署 Relay Gateway，需要域名 + HTTPS 证书）
 - NAS 上已安装 MoviePilot v3
-- 微信小程序 AppID / AppSecret（用于 `wx.login` 换取 openid 和订阅消息推送）
+- 中心服务 Hub（必须）：小程序 AppID/AppSecret/订阅消息模板 ID 只在 Hub 管理页配置
 - 小程序后台已把 Gateway 域名加入 **request 合法域名**
 
 > 普通用户和 NAS 都不需要公网 IP、域名或内网穿透；只有 Gateway 需要公网可达。
@@ -13,7 +13,7 @@
 
 见配套仓库 [moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay) 的 `gateway/README.md`。核心步骤：
 
-1. 服务器安装 Docker，准备 `/opt/relay-gateway`，写入 `.env`（`RELAY_WX_APPID`、`RELAY_WX_SECRET`）。
+1. 服务器安装 Docker，准备 `/opt/relay-gateway`，写入 `.env`（`RELAY_PUBLIC_BASE_URL`、`RELAY_HUB_URL`、`RELAY_HUB_GATEWAY_ID`、`RELAY_HUB_GATEWAY_SECRET`）。
 2. `docker compose up -d --build`，容器监听 `127.0.0.1:18787`。
 3. Nginx 反代 `relay.example.com` 到 `127.0.0.1:18787`：
    - `/api/relay/connector/ws` 开启 WebSocket Upgrade，`proxy_read_timeout 3600s`；
@@ -63,5 +63,5 @@ module.exports = {
 - **白屏**：检查 `utils/config.js` 的 `relayBaseUrl`、request 合法域名、以及 `utils/tweetnacl.js` 是否被误改（已移除 `require("crypto")`）。
 - **绑定二维码无效**：二维码 120 秒过期，刷新插件页重新生成；确认 Gateway 与 NAS 时间正常。
 - **登录后功能卡片报错**：确认 NAS 上 `AgentTrustRelay` 已启用且版本 ≥ 1.0.0；小程序 2.4.0+ 的接口路径为 `/api/v1/plugin/AgentTrustRelay/*`。
-- **推送收不到**：检查插件配置的 AppID/AppSecret/模板 ID、用户是否在登录时授权订阅消息、剩余额度是否 > 0。
+- **推送收不到**：检查网关 Hub 配置、Hub 中的 AppID/AppSecret/模板 ID、用户是否授权订阅消息、剩余额度是否 > 0。
 - **智能体回复中断**：小程序会自动改为拉取会话并轮询到完成；服务端任务不会因退出小程序而取消。

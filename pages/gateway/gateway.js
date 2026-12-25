@@ -1,4 +1,4 @@
-// 原生网关管理页：直接在小程序内管理网关配置、账号与站点授权
+// 原生网关管理页：在小程序内配置 Hub、站点授权与管理员账号（小程序信息只在 Hub 配置）
 const relay = require('../../utils/relay');
 const themeUtil = require('../../utils/theme');
 
@@ -23,10 +23,10 @@ Page({
     csrf: '',
     token: '',
     defaults: {
-      appid: '', wx_appsecret: '', template_id: '', public_base_url: '',
+      hub_url: '', hub_gateway_id: '', hub_gateway_secret: '', public_base_url: '',
       newIndex: 0
     },
-    phAppid: '', phSecret: '', phTpl: '', phBase: '',
+    phHubSecret: '', phBase: '',
     adminUser: '',
     currentPassword: '',
     newPassword: '',
@@ -240,18 +240,17 @@ Page({
           expanded: !!old[s.site_id]
         };
       });
+      const hub = d.hub || {};
       this.setData({
         defaults: {
-          appid: def.appid || '',
-          wx_appsecret: '',
-          template_id: def.template_id || '',
+          hub_url: hub.url || '',
+          hub_gateway_id: hub.gateway_id || '',
+          hub_gateway_secret: '',
           public_base_url: def.public_base_url || '',
           newIndex: this.indexOf(NEW_VALUES, def.new_site_auth || 'pending')
         },
-        phAppid: def.appid_overridden ? '已覆盖，清空并保存恢复默认' : '留空使用默认小程序配置',
-        phSecret: def.secret_overridden ? '已覆盖并加密保存，留空不修改' : (def.secret_configured ? '留空使用默认小程序密钥' : '未配置，可填写 AppSecret'),
-        phTpl: def.template_overridden ? '已覆盖，清空并保存恢复默认' : '留空使用默认小程序配置',
-        phBase: def.public_base_url_overridden ? '已覆盖，清空并保存恢复默认' : '留空使用默认小程序配置',
+        phHubSecret: hub.secret_configured ? '已加密保存，留空不修改' : '未配置',
+        phBase: def.public_base_url_overridden ? '已覆盖，清空并保存恢复默认' : '留空自动使用回源域名',
         adminUser: (d.admin && d.admin.username) || '',
         sites
       });
@@ -267,13 +266,19 @@ Page({
   onSaveConfig() {
     const d = this.data.defaults;
     this.setData({ configMsg: '' });
-    this.api('/api/admin/settings', 'PUT', {
-      wx_appid: String(d.appid || '').trim(),
-      wx_appsecret: String(d.wx_appsecret || '').trim(),
-      wx_template_id: String(d.template_id || '').trim(),
+    const hubBody = {
+      hub_url: String(d.hub_url || '').trim(),
+      hub_gateway_id: String(d.hub_gateway_id || '').trim()
+    };
+    const sec = String(d.hub_gateway_secret || '').trim();
+    if (sec) hubBody.hub_gateway_secret = sec;
+    const settingsBody = {
       public_base_url: String(d.public_base_url || '').trim(),
       new_site_auth: NEW_VALUES[d.newIndex || 0]
-    }, true).then(() => {
+    };
+    this.api('/api/admin/hub', 'PUT', hubBody, true).then(() => {
+      return this.api('/api/admin/settings', 'PUT', settingsBody, true);
+    }).then(() => {
       this.setData({ configMsg: '已保存' });
       this.loadOverview();
     }).catch((err) => this.setData({ configMsg: (err && err.message) || '保存失败' }));

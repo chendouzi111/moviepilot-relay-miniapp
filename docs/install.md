@@ -4,7 +4,7 @@
 
 - 一台可公网访问的 Relay Gateway（若使用「微信互联网关版」，直接用插件地址即可，无需单独服务器）。
 - MoviePilot v3 插件：`AgentTrustRelay`（推荐，插件内嵌网关）或 `AgentTrustRelayStd` + 外部 Gateway。
-- 微信小程序 AppID；订阅消息模板 ID（可选）。
+- 中心服务 Hub（必须）：在 Hub 管理页配置微信小程序 AppID、AppSecret、订阅消息模板 ID。
 
 ## 2. 部署 Gateway（按所选插件）
 
@@ -12,11 +12,11 @@
 
 1. 安装「微信互联网关版」插件并按仓库文档启用内嵌网关。
 2. 确认插件公开地址：`https://<插件域名>/api/v1/plugin/AgentTrustRelay`（小程序请求会经插件代理到内嵌网关）。
-3. Gateway 的小程序配置默认在 `/config/relay-allinone/wx-default.json`，也可在插件页填写/网关管理页覆盖。
+3. 打开内嵌网关管理页，填写 Hub 地址、Gateway ID、Gateway Secret（必须）；小程序 AppID/AppSecret/模板 ID 只在 Hub 管理页配置。
 
 ### 2.2 独立 Gateway（AgentTrustRelayStd）
 
-`moviepilot-agenttrust-relay` 仓库 `gateway/` 目录包含部署文件；参照其 `docs/deploy.md` 启动 Gateway、配置 `.env`（AppID/AppSecret/模板 ID）、Nginx 反代 `/api/relay/` 与 WebSocket `/api/relay/connector/ws`，并确认 `/api/relay/healthz` 正常。
+独立 Gateway 部署见 `moviepilot-relay-gateway` 仓库：按文档启动 Gateway，并在网关管理页配置 Hub 地址/Gateway ID/Gateway Secret（必须）；小程序 AppID/AppSecret/模板 ID 只在 Hub 管理页配置。Nginx 反代 `/api/relay/` 与 WebSocket `/api/relay/connector/ws`，确认 `/api/relay/healthz` 正常。
 
 ## 3. 配置小程序
 
