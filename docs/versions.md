@@ -24,4 +24,4 @@
 | 你的场景 | 推荐插件 | 说明 |
 | --- | --- | --- |
 | 不想自己搭网关服务器 | `AgentTrustRelay` 微信互联网关版 | 插件内置 Relay Gateway（可开关），可选 ESA 自动配置/证书 |
-| 已有公网网关/服务器 | `AgentTrustRelayStd` 微信互联基础版 | 出站 WSS 连接外部 Gateway |
+| 已有公网网关/服务器 | `AgentTrustRelayStd` 微信互联标准版 | 出站 WSS 连接外部 Gateway |

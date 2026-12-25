@@ -6,7 +6,7 @@
 
 - **MP小程序公共版**：同一套小程序可服务多个 MoviePilot 站点（多个 NAS），每个站点通过 Relay Gateway 连接。
 - 配套 MoviePilot 插件：
-  - 「微信互联基础版」`AgentTrustRelayStd`（外部 Relay Gateway）；
+  - 「微信互联标准版」`AgentTrustRelayStd`（外部 Relay Gateway）；
   - 「微信互联网关版」`AgentTrustRelay`（插件内置 Relay Gateway，可开关；可选 ESA 自动配置/证书）。
 - 需要直接登录 MoviePilot、不经过网关时，使用「MP小程序直连版」（仓库 `moviepilot-agent-miniapp`）。
 
@@ -27,7 +27,7 @@
 ## 安装教程
 
 1. 在 MoviePilot 安装插件（推荐通过插件市场索引 `https://github.com/chendouzi111/MoviePilot-Plugins`）：
-   - `AgentTrustRelay`（微信互联网关版，内置网关）或 `AgentTrustRelayStd`（微信互联基础版，需外部 Relay Gateway）。
+   - `AgentTrustRelay`（微信互联网关版，内置网关）或 `AgentTrustRelayStd`（微信互联标准版，需外部 Relay Gateway）。
 2. 导入本仓库到微信开发者工具，修改 `utils/config.js`：
    - `baseUrl`：Relay Gateway 或「微信互联网关版」插件公开地址（如 `https://relay.example.com` 或 `https://mp.example.com/api/v1/plugin/AgentTrustRelay`）；
    - `subscribeTemplateId`：订阅消息模板 ID（与插件/Gateway 配置一致）。
@@ -91,7 +91,7 @@ utils/
 | 连接 | Relay Gateway 端到端加密中转 | 小程序直接访问 MoviePilot |
 | NAS 需公网 | 否 | 需 HTTPS 可达（可用 ESA） |
 | 网关管理页 | 有 | 无 |
-| 配套插件 | 微信互联基础版 / 微信互联网关版 | 微信直连标准版 / 微信直连网关版 |
+| 配套插件 | 微信互联标准版 / 微信互联网关版 | 微信直连标准版 / 微信直连网关版 |
 
 ## 隐私与安全
 
