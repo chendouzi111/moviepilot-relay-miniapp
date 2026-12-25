@@ -1,4 +1,4 @@
-<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view wx:if="{{loading}}" class="mp-loading detail-loading">正在加载详情…</view>
   <view wx:elif="{{error}}" class="mp-empty"><view>{{error}}</view><view class="detail-back-link" bindtap="back">返回</view></view>
   <block wx:else>

@@ -2,3 +2,5 @@
 .more-body { padding: 4rpx 28rpx 70rpx; }
 .more-group { margin-top: 28rpx; }
 .more-group-title { margin: 0 4rpx 14rpx; font-size: 24rpx; font-weight: 650; color: var(--mp-text-2); letter-spacing: 1rpx; }
+
+.mp-feature-icon-img { width: 64%; height: 64%; display: block; }

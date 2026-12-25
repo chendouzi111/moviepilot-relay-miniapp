@@ -7,6 +7,7 @@ page {
 .mp-page {
   min-height: 100vh;
   box-sizing: border-box;
+  padding-top: var(--mp-status-bar, 0px);
   padding-bottom: 190rpx;
   color: var(--mp-text, #F7F5FF);
   background: linear-gradient(160deg, var(--mp-bg-0, #30334A) 0%, var(--mp-bg-1, #4A3B57) 34%, var(--mp-bg-2, #57384A) 68%, var(--mp-bg-3, #242E40) 100%);
@@ -17,7 +18,7 @@ page {
 .mp-scroll { min-height: 100vh; box-sizing: border-box; }
 .mp-safe-top { padding-top: env(safe-area-inset-top); }
 .mp-nav {
-  position: sticky; top: 0; z-index: 30;
+  position: sticky; top: var(--mp-status-bar, 0px); z-index: 30;
   padding: 24rpx 28rpx;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;

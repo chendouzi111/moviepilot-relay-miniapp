@@ -1,6 +1,7 @@
 // 原生网关管理页：在小程序内配置 Hub、站点授权与管理员账号（小程序信息只在 Hub 配置）
 const relay = require('../../utils/relay');
 const themeUtil = require('../../utils/theme');
+const mp = require('../../utils/mp');
 
 const AUTH_LABELS = ['手动授权', '自动授权', '禁止访问'];
 const AUTH_VALUES = ['pending', 'approved', 'denied'];
@@ -62,7 +63,8 @@ Page({
   },
 
   applyTheme() {
-    themeUtil.applyToPage(this);
+    // 与内容页统一主题（night / mpStyle / 全局主题色）
+    mp.applyPage(this, { nativeNav: true });
   },
 
   credsKey() {

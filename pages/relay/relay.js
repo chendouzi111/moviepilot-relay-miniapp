@@ -4,6 +4,7 @@ const auth = require('../../utils/auth');
 const api = require('../../utils/api');
 const config = require('../../utils/config');
 const themeUtil = require('../../utils/theme');
+const mp = require('../../utils/mp');
 
 const PUSH_QUOTA_MAX = 200;
 
@@ -428,7 +429,8 @@ Page({
   },
 
   applyTheme() {
-    themeUtil.applyToPage(this);
+    // 与内容页统一主题（night / mpStyle / 全局主题色）
+    mp.applyPage(this, { nativeNav: true });
   },
 
   onOpenCustomizer() {

@@ -1,4 +1,4 @@
-<view class="relay-page theme-{{theme}}" style="{{themeStyle}}" bindtap="onRelayPageTap">
+<view class="mp-page relay-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onRelayPageTap">
   <view class="head">
     <view class="logo">MP</view>
     <view class="title">MP小程序公共版</view>

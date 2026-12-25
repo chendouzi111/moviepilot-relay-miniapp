@@ -1,4 +1,4 @@
-<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">文件管理</view></view>
     <view class="mp-nav-sub">只读浏览 · 不含上传</view>

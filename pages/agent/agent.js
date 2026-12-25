@@ -4,6 +4,7 @@ const auth = require('../../utils/auth');
 const api = require('../../utils/api');
 const relay = require('../../utils/relay');
 const themeUtil = require('../../utils/theme');
+const mp = require('../../utils/mp');
 const Utf8Stream = require('../../utils/utf8').Utf8Stream;
 
 const SSE_SPLIT = /\r?\n\r?\n/;
@@ -688,6 +689,9 @@ Page({
     mode: 'basic',
     menuOpen: false,
     menuGroups: [],
+    historyOpen: false,
+    historyLoading: false,
+    historySessions: [],
     cfgMode: 'light',
     cfgPrimary: '#8D51F9',
     palette: THEME_PALETTE,
@@ -813,21 +817,13 @@ Page({
   },
 
   loadHistoryForMode() {
+    // 有智能助手权限默认进入智能体会话；无权限直接进入基础会话
     if (this.data.allowed) {
-      let lastMode = '';
-      try {
-        lastMode = wx.getStorageSync(this.modeStorageKey()) || '';
-      } catch (e) {
-        lastMode = '';
-      }
-      if (this.data.mode === 'agent' || lastMode === 'agent') {
-        this.setData({ mode: 'agent', loading: true, messages: [], agentBusy: false });
-        this.loadAgentHistory();
-        return;
-      }
-    } else if (this.data.mode === 'agent') {
-      this.setData({ mode: 'basic', agentBusy: false });
+      this.setData({ mode: 'agent', loading: true, messages: [], agentBusy: false });
+      this.loadAgentHistory();
+      return;
     }
+    if (this.data.mode === 'agent') this.setData({ mode: 'basic', agentBusy: false });
     this.loadLocalHistory();
   },
 
@@ -1658,9 +1654,9 @@ Page({
     }
   },
 
-  // 应用主题：外观模式 + 主题色（全局生效，所有页面共用）
+  // 应用主题：与内容页统一主题（mp.applyPage 生成 mpStyle；全局共用主题存储）
   applyTheme() {
-    themeUtil.applyToPage(this);
+    mp.applyPage(this, { nativeNav: true });
   },
 
   // 保存主题配置并立即生效
@@ -1904,7 +1900,7 @@ Page({
     this.sessionId = '';
     this.sessionProcessing = false;
     this.saveModePreference('agent');
-    this.setData({ mode: 'agent', menuOpen: false, agentBusy: false });
+    this.setData({ mode: 'agent', menuOpen: false, historyOpen: false, agentBusy: false });
     if (newSession) {
       this.setData({
         loading: false,
@@ -1926,9 +1922,99 @@ Page({
     this.sessionId = '';
     this.sessionProcessing = false;
     this.saveModePreference('basic');
-    this.setData({ mode: 'basic', loading: true, menuOpen: false, messages: [], agentBusy: false });
+    this.setData({ mode: 'basic', loading: true, menuOpen: false, historyOpen: false, messages: [], agentBusy: false });
     this.loadLocalHistory();
     setTimeout(() => this.fetchNotices(), 300);
+  },
+
+  // 返回内容页（优先返回上一页，无上一页时回发现页）
+  onBackToContent() {
+    const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : [];
+    if (pages && pages.length > 1) {
+      wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/discover/discover' }) });
+    } else {
+      wx.switchTab({ url: '/pages/discover/discover' });
+    }
+  },
+
+  // 智能体会话控制按钮
+  onNewAgentSession() {
+    if (!this.data.allowed) { wx.showToast({ title: '暂不可用', icon: 'none' }); return; }
+    this.enterAgent(true);
+  },
+
+  onEnterAgent() {
+    if (!this.data.allowed) return;
+    this.enterAgent(false);
+  },
+
+  onExitAgent() {
+    this.exitAgent();
+  },
+
+  // 历史会话列表
+  onOpenHistory() {
+    if (!this.data.allowed) { wx.showToast({ title: '暂不可用', icon: 'none' }); return; }
+    this.setData({ historyOpen: true, historyLoading: true, historySessions: [] });
+    const me = (this.data.user || {}).user_name;
+    let clearedAt = 0;
+    try { clearedAt = Number(wx.getStorageSync(this.agentClearKey()) || 0) || 0; } catch (e) { clearedAt = 0; }
+    api.request({ url: '/api/v1/message/agent/sessions?page=1&count=30' })
+      .then((list) => {
+        let arr = Array.isArray(list) ? list.slice() : [];
+        arr = arr.filter((it) => {
+          if (!it || !it.session_id) return false;
+          if (me && it.username && it.username !== me) return false;
+          if (!clearedAt) return true;
+          const ts = Date.parse(it.updated_at || '') || 0;
+          return !ts || ts > clearedAt;
+        });
+        arr.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+        const sessions = arr.map((it) => ({
+          id: it.session_id,
+          title: String(it.title || it.name || it.summary || '智能体会话').slice(0, 60),
+          time: this.formatSessionTime(it.updated_at),
+          active: it.session_id === this.sessionId
+        }));
+        this.setData({ historyLoading: false, historySessions: sessions });
+      })
+      .catch((err) => {
+        this.setData({ historyLoading: false, historySessions: [] });
+        wx.showToast({ title: (err && err.message) || '加载历史会话失败', icon: 'none' });
+      });
+  },
+
+  onCloseHistory() {
+    this.setData({ historyOpen: false });
+  },
+
+  formatSessionTime(raw) {
+    const t = Date.parse(raw || '');
+    if (!t) return String(raw || '');
+    const d = new Date(t);
+    const pad = (n) => (n < 10 ? '0' + n : '' + n);
+    return (d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  },
+
+  onPickHistory(e) {
+    const sid = String((e.currentTarget.dataset || {}).id || '');
+    if (!sid) return;
+    this.stopAgentPolling();
+    this.sessionId = '';
+    this.sessionProcessing = false;
+    this.saveModePreference('agent');
+    this.setData({ mode: 'agent', historyOpen: false, loading: true, messages: [], agentBusy: false });
+    const loadSeq = (this.agentLoadSeq || 0) + 1;
+    this.agentLoadSeq = loadSeq;
+    api.request({ url: '/api/v1/message/agent/sessions/' + encodeURIComponent(sid) })
+      .then((detail) => {
+        if (loadSeq !== this.agentLoadSeq) return;
+        this.applyAgentDetail(detail, sid);
+      })
+      .catch((err) => {
+        this.setData({ loading: false });
+        wx.showToast({ title: (err && err.message) || '加载会话失败', icon: 'none' });
+      });
   },
 
   // 打开一张功能卡片（聊天流里的卡片气泡）

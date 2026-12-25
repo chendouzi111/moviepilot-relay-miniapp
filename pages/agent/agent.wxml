@@ -1,28 +1,45 @@
-<view class="page theme-{{theme}}" style="{{themeStyle}}" bindtap="onPageTap">
+<view class="page mp-page agent-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="header-wrap">
-  <view class="topbar">
-    <view class="switch-site" wx:if="{{relayMode}}" bindtap="onSwitchSite">切换 NAS</view>
-    <view class="who" bindtap="onOpenAccountMenu">
-      <text class="name">{{user.user_name || '未登录'}}</text>
-      <text class="tag {{roleClass}}">{{roleText}}</text>
-      <text class="who-arrow">▾</text>
+    <view class="topbar">
+      <view class="tb-left">
+        <view class="tb-back" bindtap="onBackToContent">‹ 返回</view>
+        <view class="tb-title">{{mode === 'agent' ? '智能助手' : '基础会话'}}</view>
+      </view>
+      <view class="tb-right">
+        <view class="switch-site" wx:if="{{relayMode}}" bindtap="onSwitchSite">切换 NAS</view>
+        <view class="who" bindtap="onOpenAccountMenu">
+          <text class="name">{{user.user_name || '未登录'}}</text>
+          <text class="tag {{roleClass}}">{{roleText}}</text>
+          <text class="who-arrow">▾</text>
+        </view>
+      </view>
     </view>
-    <view class="actions">
+
+    <view class="session-bar">
+      <block wx:if="{{mode === 'agent'}}">
+        <view class="sess-btn primary" bindtap="onNewAgentSession">＋ 新会话</view>
+        <view class="sess-btn" bindtap="onOpenHistory">历史会话</view>
+        <view class="sess-btn" bindtap="onExitAgent">返回基础会话</view>
+      </block>
+      <block wx:else>
+        <view wx:if="{{allowed}}" class="sess-btn primary" bindtap="onEnterAgent">切换智能助手</view>
+        <view wx:if="{{allowed}}" class="sess-btn" bindtap="onOpenHistory">历史会话</view>
+      </block>
+      <view class="sess-spacer"></view>
       <view class="theme-btn" bindtap="onEnablePush">🔔{{pushQuota > 0 ? pushQuota : ''}}</view>
-      <view class="theme-btn" bindtap="onOpenCustomizer">🎨 主题</view>
+      <view class="theme-btn" bindtap="onOpenCustomizer">🎨</view>
       <view class="theme-btn clear-btn" bindtap="onClearChat">清空</view>
     </view>
-  </view>
 
-  <view wx:if="{{allowed === false}}" class="hint">
-    💡 发送片名即可搜索影视并订阅，例如：流浪地球。点击卡片订阅后，订阅、下载、入库的进度会在这里通知你。
-  </view>
-  <view wx:if="{{mode === 'agent'}}" class="hint agent-hint">
-    🧠 智能体会话中 · 点左侧「退出」回到基础会话
-  </view>
-  <view wx:if="{{mode === 'agent' && agentBusy}}" class="hint agent-busy">
-    ⏳ 智能体正在执行上一轮任务，完成后会自动刷新结果… <text class="agent-stop" bindtap="onStopAgentTask">停止任务</text>
-  </view>
+    <view wx:if="{{allowed === false}}" class="hint">
+      💡 发送片名即可搜索影视并订阅，例如：流浪地球。点击卡片订阅后，订阅、下载、入库的进度会在这里通知你。
+    </view>
+    <view wx:if="{{mode === 'agent'}}" class="hint agent-hint">
+      🧠 智能体会话 · 可新建会话、查看历史会话或返回基础会话
+    </view>
+    <view wx:if="{{mode === 'agent' && agentBusy}}" class="hint agent-busy">
+      ⏳ 智能体正在执行上一轮任务，完成后会自动刷新结果… <text class="agent-stop" bindtap="onStopAgentTask">停止任务</text>
+    </view>
   </view>
 
   <scroll-view class="msg-list" scroll-y="{{true}}" scroll-into-view="{{scrollIntoView}}" scroll-with-animation="{{true}}">
@@ -158,13 +175,27 @@
   </scroll-view>
 
   <view class="composer">
-    <block wx:if="{{mode === 'agent'}}">
-      <view class="left-btn" data-new="1" bindtap="onAgentControl">新会话</view>
-      <view class="left-btn" data-new="0" bindtap="onAgentControl">退出</view>
-    </block>
-    <view wx:else class="left-btn" bindtap="onOpenMenu">功能</view>
+    <view wx:if="{{mode !== 'agent'}}" class="left-btn" bindtap="onOpenMenu">功能</view>
     <input class="input" value="{{inputValue}}" bindinput="onInput" bindconfirm="onSend" confirm-type="send" disabled="{{allowed === null || sending}}" placeholder="{{mode === 'agent' ? '输入消息…' : '输入片名或消息…'}}" placeholder-class="input-placeholder" maxlength="2000" />
     <view class="send-btn {{(allowed === null || sending || !inputValue) ? 'disabled' : ''}}" bindtap="onSend">发送</view>
+  </view>
+
+  <view wx:if="{{historyOpen}}" class="sheet-mask" bindtap="onCloseHistory">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">历史会话</view>
+      <view wx:if="{{historyLoading}}" class="sheet-empty">正在加载历史会话…</view>
+      <view wx:elif="{{!historySessions.length}}" class="sheet-empty">暂无历史会话</view>
+      <scroll-view wx:else class="history-scroll" scroll-y="{{true}}">
+        <view wx:for="{{historySessions}}" wx:key="id" class="history-item {{item.active ? 'active' : ''}}" data-id="{{item.id}}" bindtap="onPickHistory">
+          <view class="history-main">
+            <view class="history-title">{{item.title}}</view>
+            <view class="history-time">{{item.time}}</view>
+          </view>
+          <view class="history-arrow">›</view>
+        </view>
+      </scroll-view>
+      <view class="sheet-done" bindtap="onCloseHistory">关闭</view>
+    </view>
   </view>
 
   <view wx:if="{{menuOpen}}" class="sheet-mask" bindtap="onCloseMenu">

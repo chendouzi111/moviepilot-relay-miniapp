@@ -35,8 +35,16 @@ function buildMpStyle(night, accent) {
   ].join(';');
 }
 
-function applyPage(page) {
-  const cfg = themeUtil.load();
+function statusBarHeight() {
+  try {
+    const info = (typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync()) || {};
+    return Number(info.statusBarHeight) || 0;
+  } catch (e) { return 0; }
+}
+
+function applyPage(page, options) {
+  const opts = options || {};
+  const cfg = page.themeCfg || themeUtil.load();
   let mode = cfg.mode;
   if (mode === 'auto') {
     try {
@@ -46,10 +54,23 @@ function applyPage(page) {
   }
   const night = mode === 'dark';
   const accent = cfg.primary || '#9E7AF5';
-  const mpStyle = buildMpStyle(night, accent);
-  page.setData({ night, theme: night ? 'night' : 'light', themeStyle: mpStyle, mpStyle });
+  const sb = opts.nativeNav ? 0 : statusBarHeight();
+  const mpStyle = buildMpStyle(night, accent) + ';--mp-status-bar:' + sb + 'px';
+  page.setData({
+    night,
+    theme: night ? 'night' : 'light',
+    themeStyle: mpStyle,
+    mpStyle,
+    cfgMode: cfg.mode,
+    cfgPrimary: cfg.primary || '#9E7AF5',
+    palette: themeUtil.PALETTE
+  });
   try {
-    if (wx.setNavigationBarColor) wx.setNavigationBarColor({ frontColor: night ? '#ffffff' : '#000000', backgroundColor: '#0D0E11', animation: { duration: 0, timingFunc: 'linear' } });
+    if (wx.setNavigationBarColor) wx.setNavigationBarColor({
+      frontColor: night ? '#ffffff' : '#000000',
+      backgroundColor: night ? '#0D0E11' : '#F0EDFC',
+      animation: { duration: 0, timingFunc: 'linear' }
+    });
   } catch (e) { /* ignore */ }
   return { night, accent, cfg };
 }

@@ -1,4 +1,6 @@
 {
-  "navigationStyle": "custom",
-  "navigationBarTitleText": "智能助手"
+  "navigationBarTitleText": "智能助手",
+  "navigationBarBackgroundColor": "#0D0E11",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#151724"
 }

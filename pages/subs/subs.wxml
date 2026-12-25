@@ -1,4 +1,4 @@
-<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav subs-nav">
     <view>
       <view class="mp-nav-title">订阅</view>

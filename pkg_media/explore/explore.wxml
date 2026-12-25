@@ -1,4 +1,4 @@
-<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-nav">
     <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">探索</view></view>
     <view class="mp-icon-btn" bindtap="openSearch">⌕</view>

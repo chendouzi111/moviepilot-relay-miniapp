@@ -1,4 +1,4 @@
-<view class="mp-page mp-discover {{night ? '' : 'light'}}" style="{{mpStyle}}">
+<view class="mp-page mp-discover {{night ? '' : 'light'}}" style="{{mpStyle}}" bindtap="onPageTap">
   <view class="mp-hero discover-hero">
     <swiper wx:if="{{hero.length}}" class="hero-swiper" autoplay="{{true}}" interval="{{6500}}" duration="{{520}}" circular="{{true}}" bindchange="onHeroChange">
       <swiper-item wx:for="{{hero}}" wx:key="key">
