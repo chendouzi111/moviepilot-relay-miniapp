@@ -2,11 +2,11 @@
 const relay = require('../../utils/relay');
 const themeUtil = require('../../utils/theme');
 
-const AUTH_LABELS = ['待授权', '已授权', '已禁止'];
+const AUTH_LABELS = ['手动授权', '自动授权', '禁止访问'];
 const AUTH_VALUES = ['pending', 'approved', 'denied'];
-const USER_LABELS = ['跟随站点', '允许', '禁止'];
-const USER_VALUES = ['inherit', 'approved', 'denied'];
-const NEW_LABELS = ['待授权', '默认已授权'];
+const USER_LABELS = ['跟随站点', '待授权', '允许', '禁止'];
+const USER_VALUES = ['inherit', 'pending', 'approved', 'denied'];
+const NEW_LABELS = ['手动授权', '自动授权'];
 const NEW_VALUES = ['pending', 'approved'];
 
 Page({
@@ -23,10 +23,10 @@ Page({
     csrf: '',
     token: '',
     defaults: {
-      hub_url: '', hub_gateway_id: '', hub_gateway_secret: '', public_base_url: '',
+      hub_url: '', hub_gateway_id: '', hub_gateway_secret: '',
       newIndex: 0
     },
-    phHubSecret: '', phBase: '',
+    phHubSecret: '',
     adminUser: '',
     currentPassword: '',
     newPassword: '',
@@ -46,7 +46,7 @@ Page({
     base = String(base || '').replace(/\/+$/, '');
     this.setData({ base });
     if (!base) {
-      this.setData({ loginMsg: '缺少网关地址，请从绑定 NAS 页面进入' });
+      this.setData({ loginMsg: '请扫码绑定 MP，再从 NAS 列表进入网关管理' });
       return;
     }
     wx.setNavigationBarTitle({ title: '网关管理' });
@@ -167,12 +167,6 @@ Page({
     this.setData({ sites });
   },
 
-  onOwnerAuthChange(e) {
-    const siteId = e.currentTarget.dataset.site;
-    const v = parseInt(e.detail.value || '0', 10);
-    const sites = this.data.sites.map((s) => s.site_id === siteId ? Object.assign({}, s, { ownerAuthIndex: v }) : s);
-    this.setData({ sites });
-  },
 
   onMemberAuthChange(e) {
     const siteId = e.currentTarget.dataset.site;
@@ -229,14 +223,11 @@ Page({
       (this.data.sites || []).forEach((s) => { old[s.site_id] = s.expanded; });
       const sites = (d.sites || []).map((s) => {
         const ms = (s.members || []).map((m) => Object.assign({}, m, { authIndex: this.indexOf(USER_VALUES, m.auth_status || 'inherit') }));
-        const owner = ms.length ? ms[0] : { openid: '', auth_status: 'inherit', authIndex: 0 };
         return {
           site_id: s.site_id, name: s.name, online: !!s.online,
           max_openids: s.max_openids, default_auth: s.default_auth,
           authIndex: this.indexOf(AUTH_VALUES, s.default_auth || 'pending'),
-          ownerAuthIndex: owner.authIndex,
-          ownerOpenid: owner.openid,
-          members: ms.slice(1),
+          members: ms,
           expanded: !!old[s.site_id]
         };
       });
@@ -246,11 +237,9 @@ Page({
           hub_url: hub.url || '',
           hub_gateway_id: hub.gateway_id || '',
           hub_gateway_secret: '',
-          public_base_url: def.public_base_url || '',
           newIndex: this.indexOf(NEW_VALUES, def.new_site_auth || 'pending')
         },
         phHubSecret: hub.secret_configured ? '已加密保存，留空不修改' : '未配置',
-        phBase: def.public_base_url_overridden ? '已覆盖，清空并保存恢复默认' : '留空自动使用回源域名',
         adminUser: (d.admin && d.admin.username) || '',
         sites
       });
@@ -273,7 +262,6 @@ Page({
     const sec = String(d.hub_gateway_secret || '').trim();
     if (sec) hubBody.hub_gateway_secret = sec;
     const settingsBody = {
-      public_base_url: String(d.public_base_url || '').trim(),
       new_site_auth: NEW_VALUES[d.newIndex || 0]
     };
     this.api('/api/admin/hub', 'PUT', hubBody, true).then(() => {
@@ -312,11 +300,6 @@ Page({
       default_auth: AUTH_VALUES[site.authIndex || 0],
       max_openids: max
     }, true).then(() => {
-      if (!site.ownerOpenid) return null;
-      return this.api('/api/admin/sites/' + encodeURIComponent(siteId) + '/members/' + encodeURIComponent(site.ownerOpenid), 'PUT', {
-        auth_status: USER_VALUES[site.ownerAuthIndex || 0]
-      }, true);
-    }).then(() => {
       wx.showToast({ title: '已保存', icon: 'success' });
       this.loadOverview();
     }).catch((err) => wx.showToast({ title: (err && err.message) || '保存失败', icon: 'none' }));

@@ -72,17 +72,13 @@
         <input class="form-input" password placeholder="{{phHubSecret}}" placeholder-class="ph" value="{{defaults.hub_gateway_secret}}" data-field="hub_gateway_secret" bindinput="onDefaultInput" />
       </view>
       <view class="form-item">
-        <view class="form-label">Gateway 公开地址</view>
-        <input class="form-input" placeholder="{{phBase}}" placeholder-class="ph" value="{{defaults.public_base_url}}" data-field="public_base_url" bindinput="onDefaultInput" />
-      </view>
-      <view class="form-item">
-        <view class="form-label">新站点使用默认配置时</view>
+        <view class="form-label">新接入站点默认授权</view>
         <picker mode="selector" range="{{newLabels}}" value="{{defaults.newIndex}}" bindchange="onNewAuthChange">
           <view class="select-box">{{newLabels[defaults.newIndex]}}<text class="chevron">▾</text></view>
         </picker>
       </view>
 
-      <button class="btn-primary" bindtap="onSaveConfig">保存 Hub 配置</button>
+      <button class="btn-primary" bindtap="onSaveConfig">保存 Hub 与默认设置</button>
       <view class="msg">{{configMsg}}</view>
     </view>
 
@@ -108,17 +104,18 @@
     </view>
 
     <view class="section-head">
-      <view class="card-title">站点授权</view>
-      <view class="section-hint">点击站点名称展开用户</view>
+      <view class="card-title">站点与用户授权</view>
+      <view class="section-hint">点击站点名称展开全部用户</view>
     </view>
+    <view class="tip">网关管理员可修改可绑定数、新用户默认授权和每个用户的授权；新用户默认授权决定新绑定用户是否自动可用。</view>
 
     <view class="table-scroll">
       <view class="table">
         <view class="tr tr-head">
           <view class="th c-site">站点名称</view>
-          <view class="th c-openid">用户标识</view>
+          <view class="th c-openid">已绑定用户</view>
           <view class="th c-count">可绑定数</view>
-          <view class="th c-auth">授权状态</view>
+          <view class="th c-auth">新用户默认授权</view>
           <view class="th c-user">用户授权</view>
           <view class="th c-save">保存</view>
         </view>
@@ -133,8 +130,8 @@
               <view class="online-line"><text class="dot {{site.online ? 'on' : ''}}"></text>{{site.online ? '在线' : '离线'}}</view>
             </view>
             <view class="td c-openid">
-              <view class="openid-text">{{site.ownerOpenid || '未绑定'}}</view>
-              <view class="muted" wx:if="{{site.ownerOpenid}}">站点管理员</view>
+              <view class="openid-text">{{site.members.length ? '已绑定 ' + site.members.length + ' 人' : '未绑定'}}</view>
+              <view class="muted" wx:if="{{site.members.length}}">点击站点展开</view>
             </view>
             <view class="td c-count">
               <input class="cell-input" type="number" value="{{site.max_openids}}" data-site="{{site.site_id}}" data-field="max_openids" bindinput="onSiteInput" />
@@ -144,12 +141,7 @@
                 <view class="cell-select">{{authLabels[site.authIndex]}}<text class="chevron">▾</text></view>
               </picker>
             </view>
-            <view class="td c-user">
-              <picker wx:if="{{site.ownerOpenid}}" mode="selector" range="{{userLabels}}" value="{{site.ownerAuthIndex}}" data-site="{{site.site_id}}" bindchange="onOwnerAuthChange">
-                <view class="cell-select">{{userLabels[site.ownerAuthIndex]}}<text class="chevron">▾</text></view>
-              </picker>
-              <text wx:else class="muted">—</text>
-            </view>
+            <view class="td c-user"><text class="muted">—</text></view>
             <view class="td c-save">
               <view class="mini-btn" data-site="{{site.site_id}}" bindtap="onSaveSite">保存</view>
             </view>
@@ -158,14 +150,13 @@
           <block wx:if="{{site.expanded}}">
             <view class="tr tr-child" wx:for="{{site.members}}" wx:for-item="m" wx:for-index="mi" wx:key="openid">
               <view class="td c-site">
-                <view class="child-label">↳ 普通用户</view>
-                <view class="muted">角色固定</view>
+                <view class="child-label">↳ 用户</view>
               </view>
               <view class="td c-openid">
                 <view class="openid-text">{{m.openid}}</view>
               </view>
-              <view class="td c-count"><text class="muted">不可设置</text></view>
-              <view class="td c-auth"><text class="muted">跟随站点</text></view>
+              <view class="td c-count"><text class="muted">—</text></view>
+              <view class="td c-auth"><text class="muted">—</text></view>
               <view class="td c-user">
                 <picker mode="selector" range="{{userLabels}}" value="{{m.authIndex}}" data-site="{{site.site_id}}" data-index="{{mi}}" bindchange="onMemberAuthChange">
                   <view class="cell-select">{{userLabels[m.authIndex]}}<text class="chevron">▾</text></view>
@@ -176,6 +167,7 @@
               </view>
             </view>
           </block>
+        </block>
         </block>
       </view>
     </view>

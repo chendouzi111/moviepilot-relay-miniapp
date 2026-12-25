@@ -41,7 +41,7 @@
 
 ```js
 module.exports = {
-  relayBaseUrl: 'https://relay.example.com', // 你的 Gateway 地址
+  relayBaseUrl: '', // 默认留空：扫码绑定后自动保存网关地址，不预设任何域名
   baseUrl: '', // 公共版留空
   subscribeTemplateId: '' // 与 Hub 管理页一致的订阅消息模板 ID（可选，不填则不弹订阅授权）
 };

@@ -31,6 +31,7 @@ Page({
     relayEnabled: false,
     gatewayBase: '',
     gatewayHost: '',
+    noGateway: false,
     gatewayOnline: false,
     gatewayChecking: false,
     gatewayStatusText: '离线',
@@ -139,6 +140,7 @@ Page({
       error: '',
       sites,
       activeSiteId: activeId,
+      noGateway: !bases.length,
       gatewayBase: primary,
       gatewayHost: hostOf(primary),
       adminUrl: primary ? relay.gatewayAdminUrl(primary) : '',
@@ -147,7 +149,7 @@ Page({
       gatewayStatusText: primary ? '检测中…' : '离线'
     });
     if (!bases.length) {
-      this.setData({ loading: false, gatewayChecking: false });
+      this.setData({ loading: false, gatewayChecking: false, noGateway: true, error: '' });
       return Promise.resolve();
     }
     return this.refreshConnections(seq, true);
@@ -300,7 +302,7 @@ Page({
   onGoManage() {
     const base = this.data.gatewayBase || relay.relayBase() || relay.gatewayBases()[0] || '';
     if (!base) {
-      wx.showModal({ title: '网关地址未知', content: '请先扫描绑定二维码连接一个网关。', showCancel: false });
+      wx.showModal({ title: '请扫码绑定 MP', content: '请扫描 MoviePilot 插件页的绑定二维码，绑定后会自动读取网关地址。', showCancel: false });
       return;
     }
     wx.navigateTo({ url: '/pages/gateway/gateway?base=' + encodeURIComponent(base) });

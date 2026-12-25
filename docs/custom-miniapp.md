@@ -7,6 +7,6 @@
 3. `utils/config.js` 的 `relayBaseUrl` 可留空（统一小程序扫码时按二维码里的 `u` 自动识别网关），或填自己的默认网关地址；`subscribeTemplateId` 填与 Hub 一致的订阅消息模板 ID。
 4. 上传代码并提交审核发布。
 5. 打开中心服务 Hub 管理页（`<Hub 地址>/admin`），在「小程序配置」中填入自己的 AppID、AppSecret、订阅消息模板 ID。Hub 是所有 Gateway 必须配置的中心服务。
-6. 打开网关管理页（小程序「绑定 NAS → 网关管理」或浏览器打开 `<网关地址>/admin`），填写 **Hub 地址、Gateway ID、Gateway Secret**（必须）。Gateway 公开地址按实际扫码地址填写（例如 `https://your-gateway/api/v1/plugin/AgentTrustRelay`）。
+6. 打开网关管理页（小程序「绑定 NAS → 网关管理」或浏览器打开 `<网关地址>/admin`），填写 **Hub 地址、Gateway ID、Gateway Secret**（必须）。网关公开地址无需填写，系统按当前访问入口自动识别。
 
 注意：Hub 中保存的 AppID 必须与小程序实际 AppID 一致，否则微信登录会失败；AppSecret 只在 Hub 加密保存，网关/插件/小程序都不保存。
