@@ -1,0 +1,26 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">订阅社区</view></view>
+    <view class="mp-nav-sub">热门趋势与分享</view>
+  </view>
+  <view class="community-tabs">
+    <view wx:for="{{tabs}}" wx:key="id" class="community-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view>
+    <view class="community-search" bindtap="toSearch">搜索</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载社区热门…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">暂无热门数据</view>
+  <view wx:else class="community-grid">
+    <view wx:for="{{items}}" wx:key="key" class="community-cell" bindtap="openDetail" data-item="{{item}}">
+      <view class="community-card">
+        <view class="mp-poster-wrap">
+          <image wx:if="{{item.poster}}" class="community-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+          <view wx:else class="community-poster poster-empty">{{item.initial}}</view>
+          <view wx:if="{{item.subCount}}" class="mp-badge">{{item.subCount}} 人订阅</view>
+        </view>
+        <view class="community-title">{{item.title}}</view>
+        <view class="community-meta">{{item.meta}}</view>
+      </view>
+    </view>
+  </view>
+</view>

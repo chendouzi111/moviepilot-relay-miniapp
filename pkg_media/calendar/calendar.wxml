@@ -1,0 +1,36 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">追剧日历</view></view>
+    <view class="mp-nav-sub">未来 4 周更新</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载排期…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!days.length}}" class="mp-empty">未来 4 周暂无已知更新</view>
+  <block wx:else>
+    <scroll-view class="cal-days" scroll-x="{{true}}">
+      <view wx:for="{{days}}" wx:key="date" class="cal-day {{selected === item.date ? 'active' : ''}}" data-date="{{item.date}}" bindtap="onSelect">
+        <view class="cal-week">{{item.label}}</view>
+        <view class="cal-num">{{item.day}}</view>
+        <view class="cal-count">{{item.episodes.length}} 集</view>
+      </view>
+    </scroll-view>
+    <view class="cal-list">
+      <block wx:for="{{days}}" wx:key="date">
+        <view wx:if="{{item.date === selected}}" class="cal-date-title">{{item.date}} {{item.label}}</view>
+      </block>
+      <block wx:for="{{days}}" wx:key="date">
+        <block wx:if="{{item.date === selected}}">
+          <view wx:for="{{item.episodes}}" wx:for-item="ep" wx:key="key" class="mp-glass cal-card" bindtap="openDetail" data-item="{{ep.media}}">
+            <image wx:if="{{ep.poster}}" class="cal-poster" src="{{ep.poster}}" mode="aspectFill" />
+            <view wx:else class="cal-poster cal-fallback">{{ep.initial}}</view>
+            <view class="cal-body">
+              <view class="cal-title">{{ep.title}}</view>
+              <view class="cal-episode">{{ep.episode}}</view>
+              <view class="cal-more">查看详情 ›</view>
+            </view>
+          </view>
+        </block>
+      </block>
+    </view>
+  </block>
+</view>

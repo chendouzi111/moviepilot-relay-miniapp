@@ -1,0 +1,25 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">探索</view></view>
+    <view class="mp-icon-btn" bindtap="openSearch">⌕</view>
+  </view>
+  <view class="explore-tabs">
+    <view wx:for="{{tabs}}" wx:key="id" class="explore-tab {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="onTab">{{item.label}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">暂无内容</view>
+  <view wx:else class="explore-grid">
+    <view wx:for="{{items}}" wx:key="key" class="explore-cell" bindtap="openDetail" data-item="{{item}}">
+      <view class="explore-card">
+        <view class="mp-poster-wrap">
+          <image wx:if="{{item.poster}}" class="explore-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+          <view wx:else class="explore-poster poster-empty">{{item.initial}}</view>
+          <view wx:if="{{item.vote}}" class="mp-badge">★ {{item.vote}}</view>
+        </view>
+        <view class="explore-title">{{item.title}}</view>
+        <view class="explore-meta">{{item.meta}}</view>
+      </view>
+    </view>
+  </view>
+</view>

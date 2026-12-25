@@ -1,0 +1,9 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.msg-list { padding: 0 28rpx 80rpx; }
+.msg-card { padding: 22rpx; margin-bottom: 16rpx; }
+.msg-head { display: flex; justify-content: space-between; align-items: center; }
+.msg-type { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 999rpx; color: var(--mp-accent); background: var(--mp-accent-soft); }
+.msg-time { font-size: 20rpx; color: var(--mp-text-3); }
+.msg-title { margin-top: 12rpx; font-size: 27rpx; font-weight: 700; line-height: 1.4; }
+.msg-text { margin-top: 8rpx; font-size: 22rpx; line-height: 1.55; color: var(--mp-text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; white-space: pre-line; }
+.msg-image { margin-top: 14rpx; width: 160rpx; height: 220rpx; border-radius: 16rpx; }

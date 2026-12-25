@@ -1,0 +1,9 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.history-list { padding: 0 28rpx 80rpx; }
+.history-card { padding: 22rpx; margin-bottom: 16rpx; }
+.history-head { display: flex; justify-content: space-between; gap: 14rpx; }
+.history-title { flex: 1; font-size: 27rpx; font-weight: 700; }
+.history-status { font-size: 20rpx; color: #7CE2B1; }
+.history-file { margin-top: 10rpx; font-size: 23rpx; color: var(--mp-text-2); word-break: break-all; }
+.history-path { margin-top: 8rpx; font-size: 20rpx; line-height: 1.45; color: var(--mp-text-3); word-break: break-all; }
+.history-foot { margin-top: 14rpx; display: flex; justify-content: space-between; font-size: 21rpx; color: var(--mp-text-3); }

@@ -1,0 +1,52 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="search-top">
+    <view class="mp-icon-btn" bindtap="back">‹</view>
+    <view class="mp-search-box search-box">
+      <text class="search-icon">⌕</text>
+      <input class="mp-search-input" value="{{keyword}}" placeholder="搜索影视、剧集或站点资源" placeholder-class="mp-search-ph" confirm-type="search" bindinput="onInput" bindconfirm="onSubmit" focus="{{true}}" />
+      <view class="search-submit" bindtap="onSubmit">搜索</view>
+    </view>
+  </view>
+  <view class="search-tabs">
+    <view class="search-tab {{tab === 'media' ? 'active' : ''}}" data-tab="media" bindtap="onTab">媒体</view>
+    <view class="search-tab {{tab === 'resource' ? 'active' : ''}}" data-tab="resource" bindtap="onTab">站点资源</view>
+  </view>
+  <view wx:if="{{!searched}}" class="search-welcome">
+    <view class="welcome-glyph">✦</view>
+    <view class="welcome-title">搜索 MoviePilot</view>
+    <view class="welcome-desc">输入片名查找媒体信息，或切换到站点资源搜索可下载资源</view>
+  </view>
+  <view wx:elif="{{loading && !media.length && !resources.length}}" class="mp-loading">正在搜索…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <block wx:elif="{{tab === 'media'}}">
+    <view wx:if="{{!media.length}}" class="mp-empty">没有找到匹配的媒体</view>
+    <view wx:else class="search-result-list">
+      <view wx:for="{{media}}" wx:key="key" class="mp-glass search-media-card" bindtap="openDetail" data-item="{{item}}">
+        <view class="mp-poster-wrap">
+          <image wx:if="{{item.poster}}" class="search-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+          <view wx:else class="search-poster poster-empty">{{item.initial}}</view>
+        </view>
+        <view class="search-media-body">
+          <view class="search-media-title">{{item.title}}</view>
+          <view class="search-media-meta">{{item.meta}}</view>
+          <view class="search-media-desc">{{item.overview}}</view>
+          <view class="search-media-foot">查看详情 ›</view>
+        </view>
+      </view>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="resource-head">找到 {{resourceCount}} 条资源</view>
+    <view wx:if="{{!resources.length}}" class="mp-empty">暂无资源，换个关键词试试</view>
+    <view wx:for="{{resources}}" wx:key="key" class="mp-glass resource-card" bindtap="copyTitle" data-text="{{item.title}}">
+      <view class="resource-title">{{item.title}}</view>
+      <view class="resource-meta-line"><text class="resource-site">{{item.site}}</text><text>{{item.meta}}</text></view>
+      <view wx:if="{{item.desc}}" class="resource-desc">{{item.desc}}</view>
+      <view class="resource-foot">
+        <text class="resource-size">{{item.size}}</text>
+        <text class="resource-extra">做种 {{item.seeders}} · 下载 {{item.leechers}}</text>
+        <text class="resource-copy">复制标题</text>
+      </view>
+    </view>
+  </block>
+</view>

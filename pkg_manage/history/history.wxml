@@ -1,0 +1,17 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">整理历史</view></view>
+    <view class="mp-nav-sub">共 {{total}} 条记录</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载记录…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">暂无整理记录</view>
+  <view wx:else class="history-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass history-card">
+      <view class="history-head"><view class="history-title">{{item.title}}</view><view class="history-status">{{item.status}}</view></view>
+      <view class="history-file">{{item.fileName}}</view>
+      <view wx:if="{{item.path}}" class="history-path">{{item.path}}</view>
+      <view class="history-foot"><text>{{item.time || item.timeText}}</text><text>{{item.size}}</text></view>
+    </view>
+  </view>
+</view>

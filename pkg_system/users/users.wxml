@@ -1,0 +1,21 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">用户管理</view></view>
+    <view class="mp-nav-sub">{{items.length}} 个账号 · 仅管理员</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载用户…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">没有用户</view>
+  <view wx:else class="user-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass user-card">
+      <image wx:if="{{item.avatar}}" class="user-avatar" src="{{item.avatar}}" mode="aspectFill" />
+      <view wx:else class="user-avatar user-fallback">{{item.initial}}</view>
+      <view class="user-body">
+        <view class="user-head"><view class="user-name">{{item.name}}</view><view class="user-badge {{item.superUser ? 'admin' : ''}}">{{item.superUser ? '超级管理员' : (item.active ? '普通用户' : '已停用')}}</view></view>
+        <view class="user-meta">{{item.meta}}</view>
+        <view class="user-perms">{{item.perms}}</view>
+        <view wx:if="{{item.features}}" class="user-feature-count">已开启 {{item.features}} 项功能权限</view>
+      </view>
+    </view>
+  </view>
+</view>

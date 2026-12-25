@@ -1,0 +1,28 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">系统设置</view></view>
+    <view class="mp-nav-sub">外观与系统入口</view>
+  </view>
+  <view class="settings-body">
+    <view class="settings-section-title">外观模式</view>
+    <view class="mode-row">
+      <view wx:for="{{modes}}" wx:key="id" class="mode-chip {{cfgMode === item.id ? 'active' : ''}}" data-mode="{{item.id}}" bindtap="setMode">{{item.label}}</view>
+    </view>
+    <view class="settings-section-title">主题色</view>
+    <view class="palette-wrap">
+      <view wx:for="{{palette}}" wx:key="value" class="palette-item {{cfgPrimary === item.value ? 'active' : ''}}" data-color="{{item.value}}" bindtap="setPrimary">
+        <view class="palette-dot" style="background: {{item.value}};"></view>
+        <view class="palette-name">{{item.name}}</view>
+      </view>
+    </view>
+    <block wx:for="{{sections}}" wx:key="title">
+      <view class="settings-section-title">{{item.title}}</view>
+      <view class="mp-glass settings-list">
+        <view wx:for="{{item.items}}" wx:for-item="row" wx:key="title" class="mp-row" data-url="{{row.url}}" bindtap="go">
+          <view class="mp-row-main"><view class="mp-row-title">{{row.title}}</view><view class="mp-row-sub">{{row.desc}}</view></view>
+          <view class="mp-chevron">›</view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

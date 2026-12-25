@@ -1,0 +1,27 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view>
+      <view class="mp-nav-title">更多</view>
+      <view class="mp-nav-sub">工具、插件与系统设置</view>
+    </view>
+    <view class="nav-actions">
+      <view class="mp-icon-btn" bindtap="openSearch">⌕</view>
+      <view class="mp-icon-btn" bindtap="openSettings">⚙</view>
+    </view>
+  </view>
+  <view class="more-body">
+    <view wx:for="{{groups}}" wx:key="title" class="more-group">
+      <view class="more-group-title">{{item.title}}</view>
+      <view class="mp-grid">
+        <view wx:for="{{item.items}}" wx:for-item="f" wx:key="title" class="mp-grid-cell" bindtap="go" data-url="{{f.url}}">
+          <view class="mp-feature-card">
+            <view class="mp-feature-arrow">›</view>
+            <view class="mp-feature-icon" style="background: {{f.color}}; box-shadow: 0 10rpx 26rpx {{f.color}}55;">{{f.icon}}</view>
+            <view class="mp-feature-title">{{f.title}}</view>
+            <view class="mp-feature-desc">{{f.desc}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

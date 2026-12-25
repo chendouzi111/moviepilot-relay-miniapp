@@ -1,0 +1,68 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view wx:if="{{loading}}" class="mp-loading detail-loading">正在加载详情…</view>
+  <view wx:elif="{{error}}" class="mp-empty"><view>{{error}}</view><view class="detail-back-link" bindtap="back">返回</view></view>
+  <block wx:else>
+    <view class="mp-detail-hero">
+      <image wx:if="{{media.backdrop}}" class="mp-detail-bg" src="{{media.backdrop}}" mode="aspectFill" />
+      <view wx:else class="mp-detail-bg detail-bg-empty"></view>
+      <view class="mp-detail-shade"></view>
+      <view class="detail-top">
+        <view class="mp-icon-btn" bindtap="back">‹</view>
+        <view class="detail-top-title">详情</view>
+        <view class="mp-icon-btn" bindtap="back">⌂</view>
+      </view>
+    </view>
+    <view class="mp-detail-body">
+      <view class="mp-detail-card">
+        <view class="mp-poster-wrap">
+          <image wx:if="{{media.poster}}" class="mp-detail-poster" src="{{media.poster}}" mode="aspectFill" />
+          <view wx:else class="mp-detail-poster poster-empty">{{media.initial}}</view>
+        </view>
+        <view class="detail-info">
+          <view class="mp-detail-title">{{media.title}}</view>
+          <view wx:if="{{media.original_title && media.original_title != media.title}}" class="detail-original">{{media.original_title}}</view>
+          <view class="mp-detail-sub">{{media.meta}}</view>
+          <view wx:if="{{media.voteText}}" class="mp-detail-score">★ {{media.voteText}}</view>
+          <view class="mp-detail-tags">
+            <view wx:for="{{tags}}" wx:key="*this" class="mp-tag">{{item}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="mp-action-row">
+        <view class="mp-btn detail-sub-btn {{subscribed ? 'subscribed' : ''}}" bindtap="toggleSubscribe">{{subLoading ? '请稍候…' : (subscribed ? '已订阅' : '＋ 订阅')}}</view>
+        <view class="mp-btn ghost" bindtap="back">返回</view>
+      </view>
+
+      <view class="detail-section">
+        <view class="mp-section-title">剧情简介</view>
+        <view class="mp-detail-desc">{{media.overview}}</view>
+      </view>
+
+      <view wx:if="{{seasons.length}}" class="detail-section">
+        <view class="mp-section-title">季与集</view>
+        <view class="mp-glass detail-list">
+          <view wx:for="{{seasons}}" wx:key="key" class="mp-row">
+            <view class="mp-row-main">
+              <view class="mp-row-title">{{item.name}}</view>
+              <view class="mp-row-sub">{{item.episodes ? item.episodes + ' 集' : ''}}{{item.air ? ' · ' + item.air : ''}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{cast.length}}" class="detail-section">
+        <view class="mp-section-title">演职员</view>
+        <scroll-view class="mp-hscroll cast-scroll" scroll-x="{{true}}">
+          <view class="cast-card" wx:for="{{cast}}" wx:key="key">
+            <image wx:if="{{item.avatar}}" class="cast-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}" />
+            <view wx:else class="cast-avatar cast-fallback">{{item.initial}}</view>
+            <view class="cast-name">{{item.name}}</view>
+            <view class="cast-role">{{item.role}}</view>
+          </view>
+        </scroll-view>
+      </view>
+      <view class="detail-bottom-tip">本小程序仅提供媒体信息与订阅管理，不提供在线播放</view>
+    </view>
+  </block>
+</view>

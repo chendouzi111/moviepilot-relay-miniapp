@@ -1,0 +1,33 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">插件中心</view></view>
+    <view class="mp-nav-sub">{{all.length}} 个插件</view>
+  </view>
+  <view class="plugin-tabs">
+    <view class="plugin-tab {{tab === 'installed' ? 'active' : ''}}" data-tab="installed" bindtap="onTab">已安装</view>
+    <view class="plugin-tab {{tab === 'market' ? 'active' : ''}}" data-tab="market" bindtap="onTab">插件市场</view>
+  </view>
+  <view class="plugin-search"><view class="mp-search-box"><text class="plugin-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索插件" placeholder-class="mp-search-ph" bindinput="onInput" /></view></view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载插件…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">{{tab === 'installed' ? '还没有安装插件' : '市场暂无插件'}}</view>
+  <view wx:else class="plugin-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass plugin-card">
+      <image wx:if="{{item.icon}}" class="plugin-icon" src="{{item.icon}}" mode="aspectFill" />
+      <view wx:else class="plugin-icon plugin-icon-fallback">🧩</view>
+      <view class="plugin-body">
+        <view class="plugin-head"><view class="plugin-name">{{item.name}}</view><view class="plugin-version">{{item.version}}</view></view>
+        <view class="plugin-desc">{{item.desc}}</view>
+        <view class="plugin-foot">
+          <text class="plugin-author">{{item.author}}</text>
+          <view wx:if="{{tab === 'installed'}}" class="plugin-actions">
+            <view class="mp-btn small ghost" catchtap="toggle" data-item="{{item}}">{{item.enabledText}}</view>
+            <view class="mp-btn small ghost" catchtap="openPage" data-id="{{item.id}}">页面</view>
+            <view class="mp-btn small" catchtap="openConfig" data-id="{{item.id}}">配置</view>
+          </view>
+          <view wx:else class="mp-btn small" catchtap="install" data-id="{{item.id}}">安装</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

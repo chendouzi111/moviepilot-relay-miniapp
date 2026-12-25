@@ -1,0 +1,24 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">媒体库</view></view>
+    <view class="mp-nav-sub">仅管理 · 不含在线播放</view>
+  </view>
+  <view wx:if="{{clients.length}}" class="media-clients">
+    <view wx:for="{{clients}}" wx:key="name" class="media-client {{current === item.name ? 'active' : ''}}" data-name="{{item.name}}" bindtap="onClient">{{item.name}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载媒体库…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!libraries.length}}" class="mp-empty">暂无媒体库</view>
+  <view wx:else class="media-libs">
+    <view wx:for="{{libraries}}" wx:key="key" class="mp-glass media-lib-card">
+      <image wx:if="{{item.image}}" class="media-lib-cover" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}" />
+      <view wx:else class="media-lib-cover lib-fallback">▥</view>
+      <view class="media-lib-body">
+        <view class="media-lib-name">{{item.name}}</view>
+        <view class="media-lib-meta">{{item.count}} 个条目{{item.type ? ' · ' + item.type : ''}}</view>
+        <view class="media-lib-path">{{item.path}}</view>
+        <view class="media-lib-tag">仅查看与元数据管理</view>
+      </view>
+    </view>
+  </view>
+</view>

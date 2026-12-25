@@ -109,4 +109,66 @@ function request(options) {
   });
 }
 
-module.exports = { request };
+function requestRaw(options) {
+  const opts = Object.assign({}, options || {});
+  opts.url = rewritePluginUrl(opts.url);
+  if (relay.isRelayMode() && relay.currentSite() && auth.getToken()) {
+    return relay.requestRaw(opts).then((res) => {
+      if (res.statusCode === 401) {
+        toLogin();
+        throw new Error('登录已过期，请重新登录');
+      }
+      if (res.statusCode >= 400) {
+        let msg = '请求失败（' + res.statusCode + '）';
+        try {
+          const text = relay.utf8Decode(res.bytes || new Uint8Array(0));
+          const body = JSON.parse(text);
+          msg = body.message || body.detail || msg;
+        } catch (e) { /* ignore */ }
+        throw new Error(typeof msg === 'string' ? msg : '请求失败');
+      }
+      return { statusCode: res.statusCode, headers: res.headers || {}, bytes: res.bytes || new Uint8Array(0) };
+    });
+  }
+  return new Promise((resolve, reject) => {
+    wx.request({
+      url: config.baseUrl + opts.url,
+      method: opts.method || 'GET',
+      header: Object.assign({ Authorization: auth.getToken() ? 'Bearer ' + auth.getToken() : '' }, opts.header || {}),
+      responseType: 'arraybuffer',
+      success(res) {
+        if (res.statusCode >= 400) { reject(new Error('请求失败（' + res.statusCode + '）')); return; }
+        resolve({ statusCode: res.statusCode, headers: res.header || {}, bytes: new Uint8Array(res.data) });
+      },
+      fail(err) { reject(new Error((err && err.errMsg) || '网络错误')); }
+    });
+  });
+}
+
+function stream(options, handlers) {
+  const opts = Object.assign({}, options || {});
+  opts.url = rewritePluginUrl(opts.url);
+  const header = Object.assign({ Accept: 'text/event-stream' }, opts.header || {});
+  opts.header = header;
+  return relay.stream(opts, handlers || {});
+}
+
+function buildQuery(params) {
+  const parts = [];
+  Object.keys(params || {}).forEach((key) => {
+    const value = params[key];
+    if (value === undefined || value === null || value === '') return;
+    parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(value)));
+  });
+  return parts.join('&');
+}
+
+function get(url, params, options) {
+  const q = buildQuery(params);
+  return request(Object.assign({ url: q ? url + (url.indexOf('?') >= 0 ? '&' : '?') + q : url, method: 'GET' }, options || {}));
+}
+function post(url, data, options) { return request(Object.assign({ url, method: 'POST', data: data === undefined ? {} : data }, options || {})); }
+function put(url, data, options) { return request(Object.assign({ url, method: 'PUT', data: data === undefined ? {} : data }, options || {})); }
+function del(url, data, options) { return request(Object.assign({ url, method: 'DELETE', data }, options || {})); }
+
+module.exports = { request, requestRaw, stream, get, post, put, del, buildQuery, rawRequest };

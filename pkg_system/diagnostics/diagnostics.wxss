@@ -1,0 +1,5 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.diag-body { padding: 4rpx 28rpx 80rpx; }
+.diag-section-title { margin: 26rpx 4rpx 12rpx; font-size: 24rpx; color: var(--mp-text-2); font-weight: 650; }
+.diag-list { margin-top: 4rpx; }
+.diag-status { font-size: 21rpx; color: #7CE2B1; }

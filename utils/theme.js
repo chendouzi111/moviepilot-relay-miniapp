@@ -72,10 +72,10 @@ function systemTheme() {
 }
 
 function normalizeCfg(raw) {
-  const cfg = { mode: 'light', primary: '#8D51F9' };
+  const cfg = { mode: 'dark', primary: '#9E7AF5' };
   if (raw && typeof raw === 'object') {
     cfg.mode = (raw.mode === 'dark' || raw.mode === 'auto') ? raw.mode : 'light';
-    cfg.primary = normalizeHex(raw.primary) || '#8D51F9';
+    cfg.primary = normalizeHex(raw.primary) || '#9E7AF5';
   }
   return cfg;
 }
@@ -93,7 +93,7 @@ function load() {
     }
     if (wx.getStorageSync('mp_theme') === 'night') return { mode: 'dark', primary: '#8D51F9' };
   } catch (e) { /* ignore */ }
-  return { mode: 'light', primary: '#8D51F9' };
+  return { mode: 'dark', primary: '#9E7AF5' };
 }
 
 function save(cfg) {

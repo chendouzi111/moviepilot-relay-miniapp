@@ -1,0 +1,38 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav subs-nav">
+    <view>
+      <view class="mp-nav-title">订阅</view>
+      <view class="mp-nav-sub">共 {{all.length}} 部 · 追剧进度一目了然</view>
+    </view>
+    <view class="nav-actions">
+      <view class="mp-icon-btn" bindtap="openSearch">⌕</view>
+    </view>
+  </view>
+  <view class="subs-tabs">
+    <view wx:for="{{tabs}}" wx:key="id" class="subs-tab {{filter === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="onTab">{{item.label}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载订阅…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}，下拉重试</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">还没有订阅，去搜索喜欢的影视吧</view>
+  <view wx:else class="subs-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass mp-sub-card" bindtap="openDetail" data-item="{{item}}">
+      <view class="mp-poster-wrap">
+        <image wx:if="{{item.poster}}" class="mp-sub-poster" src="{{item.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+        <view wx:else class="mp-sub-poster poster-empty">{{item.initial}}</view>
+      </view>
+      <view class="mp-sub-body">
+        <view class="subs-title-row">
+          <view class="mp-sub-title">{{item.title}}</view>
+          <view class="sub-state {{item.state === 'R' ? 'running' : 'paused'}}">{{item.stateText}}</view>
+        </view>
+        <view class="mp-sub-meta">{{item.meta}}</view>
+        <view class="mp-sub-desc">{{item.overview}}</view>
+        <view class="mp-sub-actions">
+          <view class="mp-btn small ghost" catchtap="toggleState" data-item="{{item}}">{{item.state === 'R' ? '暂停' : '恢复'}}</view>
+          <view class="mp-btn small ghost" catchtap="openDetail" data-item="{{item}}">详情</view>
+          <view class="mp-btn small danger" catchtap="removeItem" data-item="{{item}}">删除</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

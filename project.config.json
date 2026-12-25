@@ -1,5 +1,5 @@
 {
-  "description": "MP小程序公共版（微信登录 + 扫码绑定 NAS + 端到端加密中转）",
+  "description": "MP小程序公共版（Relay 网关 · 全功能 · 无在线播放/无上传 · 高保真 UI）",
   "packOptions": {
     "ignore": []
   },

@@ -689,6 +689,36 @@ function checkDevice(siteId, options) {
   });
 }
 
+
+// 普通 RPC 的二进制版本：只用于下载小图片/图标，不上传。
+function requestRaw(options, siteId) {
+  return prepareRpc(siteId, options).then((ctx) => {
+    return relayHttp('POST', '/api/relay/rpc/' + encodeURIComponent(ctx.site.site_id), {
+      device_id: ctx.dev.device_id,
+      box: ctx.box
+    }, { timeout: options.timeout || 30000, base: ctx.base }).then((res) => {
+      if (res.statusCode === 401) {
+        return loginFor(ctx.base).then(() => prepareRpc(siteId, options)).then((ctx2) => {
+          return relayHttp('POST', '/api/relay/rpc/' + encodeURIComponent(ctx2.site.site_id), {
+            device_id: ctx2.dev.device_id,
+            box: ctx2.box
+          }, { timeout: options.timeout || 30000, base: ctx2.base }).then((r2) => relayRpcRaw(ctx2, r2));
+        });
+      }
+      return relayRpcRaw(ctx, res);
+    });
+  });
+}
+
+function relayRpcRaw(ctx, res) {
+  if (res.statusCode >= 400 || !res.body || !res.body.success) throw gatewayError(res);
+  const box = res.body.data && res.body.data.box;
+  if (!box) throw new Error('网关响应缺少密文');
+  const inner = JSON.parse(utf8Decode(decryptBox(box, ctx.shared)));
+  const bytes = inner.body_b64 ? b64decode(inner.body_b64) : new Uint8Array(0);
+  return { statusCode: inner.status || 200, headers: inner.headers || {}, bytes };
+}
+
 module.exports = {
   isRelayMode,
   safeBase,
@@ -707,6 +737,7 @@ module.exports = {
   saveMpAuth,
   clearActiveMpAuth,
   request,
+  requestRaw,
   stream,
   probeGateway,
   checkDevice,

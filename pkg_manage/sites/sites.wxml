@@ -1,0 +1,21 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">站点管理</view></view>
+    <view class="mp-nav-sub">{{all.length}} 个站点</view>
+  </view>
+  <view class="site-search"><view class="mp-search-box"><text class="site-search-icon">⌕</text><input class="mp-search-input" value="{{keyword}}" placeholder="搜索站点名称或域名" placeholder-class="mp-search-ph" bindinput="onInput" /></view></view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载站点…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">暂无站点</view>
+  <view wx:else class="site-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-glass site-card">
+      <view class="site-icon">{{item.initial}}</view>
+      <view class="site-body">
+        <view class="site-title-row"><view class="site-name">{{item.name}}</view><view class="site-badge {{item.active ? 'on' : 'off'}}">{{item.active ? '启用' : '停用'}}</view></view>
+        <view class="site-domain">{{item.domain}}{{item.meta ? ' · ' + item.meta : ''}}</view>
+        <view class="site-stats"><text>上传 {{item.uploadText}}</text><text>下载 {{item.downloadText}}</text><text>魔力 {{item.bonusText}}</text></view>
+      </view>
+      <view class="site-test" catchtap="testSite" data-id="{{item.id}}">{{testing === item.id ? '测试中' : '测试'}}</view>
+    </view>
+  </view>
+</view>

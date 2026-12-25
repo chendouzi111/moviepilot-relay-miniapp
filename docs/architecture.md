@@ -50,3 +50,12 @@ utils/theme.js  全局主题
 - 登录密码只在加密信封内传输，Gateway 不保存明文；JWT/聊天/通知由 NAS 插件本机处理。
 - 小程序本地只保存 token、用户信息与可选记住的账号密码；退出账号会清除。
 - 仓库脱敏：不含真实域名、AppID、AppSecret、模板 ID、密钥或用户数据。
+
+
+## v3.0.0 页面与传输结构
+
+- 主包页面：`discover`、`subs`、`mine`、`more` 四个 tab 页面通过 `custom-tab-bar` 渲染悬浮胶囊导航 + 独立搜索按钮；另含 `search`、`detail`、`agent`、`login`、`relay`、`gateway`。
+- 分包：`pkg_media`（探索/日历/媒体库）、`pkg_manage`（下载/历史/站点/文件）、`pkg_system`（插件/插件配置/插件页面/设置/消息/用户/工作流/诊断/社区）。
+- 传输层：普通 RPC 使用 `utils/relay.js` 的 `request`，二进制小图使用 `requestRaw`（返回 `Uint8Array`，仅下载，不上传）；流式接口使用 `utils/api.js` 的 `stream` + `utils/sse.js` 的字节安全 SSE 解析。
+- 插件渲染：`utils/plugin-render.js` 将 `plugin/form` 的 Vuetify JSON 转为原生字段，`plugin/page` 的节点转为原生提示/卡片/按钮/列表；不使用 WebView，不渲染文件上传字段。
+- 边界：不新增 `/api/relay/media/*` 或 `/api/relay/upload/*`；不提供在线播放、试听和任何上传入口。

@@ -334,7 +334,7 @@ Page({
   },
 
   onGoLogin() {
-    if (auth.getToken()) wx.reLaunch({ url: '/pages/chat/chat' });
+    if (auth.getToken()) wx.reLaunch({ url: '/pages/discover/discover' });
     else wx.reLaunch({ url: '/pages/login/login' });
   },
 
@@ -491,7 +491,7 @@ Page({
         success: (res) => {
           const sub = (res && res.subscriptionsSetting) || {};
           const items = sub.itemSettings || {};
-          const tmpl = String(config.subscribeTemplateId || '');
+          const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
           this.pushAlways = sub.mainSwitch !== false && items[tmpl] === 'accept';
         },
         fail: () => {}
@@ -526,7 +526,7 @@ Page({
       if (!auto) wx.showToast({ title: '提醒次数已满（上限 200）', icon: 'none' });
       return;
     }
-    const tmpl = String(config.subscribeTemplateId || '');
+    const tmpl = String(config.subscribeTemplateId || 'gfJIkJSZ2nv4kGZmZPxPXio6rUnDCTDnettczGmQsGs');
     this._pushBusy = true;
     wx.requestSubscribeMessage({
       tmplIds: [tmpl],

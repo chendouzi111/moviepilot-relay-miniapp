@@ -1,0 +1,23 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">文件管理</view></view>
+    <view class="mp-nav-sub">只读浏览 · 不含上传</view>
+  </view>
+  <view class="file-toolbar">
+    <view wx:if="{{stack.length}}" class="file-up" bindtap="upDir">‹ 上一级</view>
+    <view class="file-path">{{path}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在读取目录…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:elif="{{!items.length}}" class="mp-empty">目录为空</view>
+  <view wx:else class="mp-glass file-list">
+    <view wx:for="{{items}}" wx:key="key" class="mp-row" bindtap="openItem" data-item="{{item}}">
+      <view class="file-icon {{item.isDir ? 'dir' : 'file'}}">{{item.isDir ? '▸' : '▤'}}</view>
+      <view class="mp-row-main">
+        <view class="mp-row-title">{{item.name}}</view>
+        <view class="mp-row-sub">{{item.isDir ? '文件夹' : item.size}}{{item.modified ? ' · ' + item.modified : ''}}</view>
+      </view>
+      <view wx:if="{{item.isDir}}" class="mp-chevron">›</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,11 @@
+.subs-nav { padding-bottom: 10rpx; }
+.nav-actions { display: flex; gap: 12rpx; }
+.subs-tabs { display: flex; gap: 12rpx; padding: 10rpx 28rpx 20rpx; }
+.subs-tab { padding: 12rpx 28rpx; border-radius: 999rpx; font-size: 25rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.subs-tab.active { color: #fff; background: var(--mp-accent); border-color: transparent; }
+.subs-list { padding: 0 28rpx; }
+.subs-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.sub-state { flex-shrink: 0; padding: 4rpx 12rpx; border-radius: 999rpx; font-size: 20rpx; }
+.sub-state.running { color: #7CE2B1; background: rgba(61,199,143,.14); }
+.sub-state.paused { color: #FFC078; background: rgba(255,180,80,.14); }
+.poster-empty { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.45); font-size: 42rpx; background: linear-gradient(145deg, #4B4565, #2A2C42); }

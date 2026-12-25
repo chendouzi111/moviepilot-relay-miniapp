@@ -1,0 +1,26 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.plugin-form { padding: 8rpx 28rpx 80rpx; }
+.plugin-alert { margin-bottom: 16rpx; padding: 20rpx 24rpx; border-radius: 20rpx; font-size: 23rpx; line-height: 1.5; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.plugin-alert.success { color: #7CE2B1; background: rgba(61,199,143,.12); }
+.plugin-alert.warning { color: #FFC078; background: rgba(255,180,80,.12); }
+.plugin-alert.error { color: #ff9797; background: rgba(235,107,107,.12); }
+.plugin-field { padding: 22rpx 24rpx; margin-bottom: 16rpx; }
+.field-label-row { margin-bottom: 12rpx; }
+.field-label { display: block; font-size: 26rpx; font-weight: 650; }
+.field-hint { display: block; margin-top: 6rpx; font-size: 21rpx; color: var(--mp-text-3); line-height: 1.45; }
+.field-input, .field-picker { height: 80rpx; line-height: 80rpx; padding: 0 22rpx; border-radius: 20rpx; background: rgba(255,255,255,.06); border: 1rpx solid var(--mp-line); font-size: 26rpx; color: var(--mp-text); box-sizing: border-box; }
+.field-picker { display: flex; align-items: center; justify-content: space-between; }
+.field-picker-arrow { color: var(--mp-text-3); }
+.field-textarea { width: 100%; min-height: 140rpx; padding: 18rpx 22rpx; border-radius: 20rpx; background: rgba(255,255,255,.06); border: 1rpx solid var(--mp-line); font-size: 25rpx; color: var(--mp-text); box-sizing: border-box; }
+.field-switch-row { display: flex; align-items: center; justify-content: space-between; }
+.field-switch-text { font-size: 24rpx; color: var(--mp-text-2); }
+.option-wrap { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.option-chip { padding: 8rpx 18rpx; border-radius: 999rpx; background: var(--mp-card); border: 1rpx solid var(--mp-line); font-size: 22rpx; color: var(--mp-text-2); }
+.option-chip.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
+.field-selected { margin-top: 10rpx; font-size: 21rpx; color: var(--mp-text-3); }
+.field-slider-row { display: flex; align-items: center; gap: 16rpx; }
+.field-slider-row slider { flex: 1; }
+.field-slider-value { font-size: 24rpx; font-weight: 650; width: 70rpx; text-align: right; }
+.plugin-save-row { margin-top: 26rpx; }
+.plugin-save { width: 100%; height: 86rpx; }
+.plugin-save.disabled { opacity: .55; }

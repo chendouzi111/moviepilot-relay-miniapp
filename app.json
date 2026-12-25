@@ -1,15 +1,21 @@
 {
   "pages": [
     "pages/relay/relay",
-    "pages/chat/chat",
     "pages/login/login",
+    "pages/discover/discover",
+    "pages/subs/subs",
+    "pages/mine/mine",
+    "pages/more/more",
+    "pages/search/search",
+    "pages/detail/detail",
+    "pages/agent/agent",
     "pages/gateway/gateway"
   ],
   "window": {
-    "navigationBarTitleText": "MP小程序公共版",
-    "navigationBarBackgroundColor": "#D1D1D6",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#D1D1D6"
+    "navigationBarTitleText": "MoviePilot",
+    "navigationBarBackgroundColor": "#0D0E11",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#151724"
   },
   "networkTimeout": {
     "request": 180000
@@ -18,5 +24,63 @@
   "darkmode": true,
   "themeLocation": "theme.json",
   "lazyCodeLoading": "requiredComponents",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "subpackages": [
+    {
+      "root": "pkg_media",
+      "pages": [
+        "explore/explore",
+        "calendar/calendar",
+        "media-library/media-library"
+      ]
+    },
+    {
+      "root": "pkg_manage",
+      "pages": [
+        "downloads/downloads",
+        "history/history",
+        "sites/sites",
+        "files/files"
+      ]
+    },
+    {
+      "root": "pkg_system",
+      "pages": [
+        "plugins/plugins",
+        "plugin-config/plugin-config",
+        "plugin-page/plugin-page",
+        "settings/settings",
+        "messages/messages",
+        "users/users",
+        "workflows/workflows",
+        "diagnostics/diagnostics",
+        "community/community"
+      ]
+    }
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#8E8B9A",
+    "selectedColor": "#C9B5FF",
+    "backgroundColor": "#151724",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "发现"
+      },
+      {
+        "pagePath": "pages/subs/subs",
+        "text": "订阅"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      },
+      {
+        "pagePath": "pages/more/more",
+        "text": "更多"
+      }
+    ]
+  }
 }

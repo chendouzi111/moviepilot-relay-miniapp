@@ -4,6 +4,7 @@ const config = require('../../utils/config');
 const auth = require('../../utils/auth');
 const relay = require('../../utils/relay');
 const themeUtil = require('../../utils/theme');
+const mp = require('../../utils/mp');
 
 // 本机记住账号密码（只存在这台手机的小程序本地缓存）
 const KEY_REMEMBER = 'mp_login_remember';
@@ -16,13 +17,16 @@ Page({
     loading: false,
     error: '',
     relaySite: '',
-    theme: 'light',
-    themeStyle: ''
+    night: true,
+    theme: 'night',
+    themeStyle: '',
+    mpStyle: ''
   },
 
   onLoad() {
     this.themeCfg = themeUtil.load();
     themeUtil.applyToPage(this);
+    mp.applyPage(this);
     themeUtil.hookSystem(this);
     if (relay.isRelayMode()) {
       const site = relay.currentSite();
@@ -32,12 +36,12 @@ Page({
       }
       this.setData({ relaySite: site.name || site.site_id });
       if (auth.getToken()) {
-        wx.reLaunch({ url: '/pages/chat/chat' });
+        wx.reLaunch({ url: '/pages/discover/discover' });
         return;
       }
     } else if (auth.getToken()) {
       // 已有登录态时直接进入聊天页
-      wx.reLaunch({ url: '/pages/chat/chat' });
+      wx.reLaunch({ url: '/pages/discover/discover' });
       return;
     }
     this.restoreRemembered();
@@ -60,6 +64,7 @@ Page({
 
   applyTheme() {
     themeUtil.applyToPage(this);
+    mp.applyPage(this);
   },
 
   onSwitchNas() {
@@ -111,7 +116,7 @@ Page({
       else auth.setAuth(body.access_token, user);
       if (this.data.remember) this.rememberCredentials(username, password);
       else this.clearRemembered();
-      wx.reLaunch({ url: '/pages/chat/chat' });
+      wx.reLaunch({ url: '/pages/discover/discover' });
       return;
     }
     let message = '登录失败，请检查账号和密码';

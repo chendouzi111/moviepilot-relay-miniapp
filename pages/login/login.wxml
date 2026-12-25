@@ -1,32 +1,29 @@
-<view class="login theme-{{theme}}" style="{{themeStyle}}">
-  <view class="back-row" wx:if="{{relaySite}}">
-    <view class="back-btn" bindtap="onSwitchNas">‹ 切换 NAS</view>
+<view class="mp-page mp-login {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="login-glow"></view>
+  <view class="mp-safe-top"></view>
+  <view class="mp-login-logo-wrap">
+    <image class="mp-login-logo" src="/assets/brand/BrandMark.png" mode="aspectFill" />
   </view>
-  <view class="logo-wrap">
-    <view class="logo">MP</view>
-    <view class="title">MP小程序公共版</view>
-    <view wx:if="{{relaySite}}" class="subtitle">当前 NAS：{{relaySite}}</view>
-    <view class="subtitle">使用 MoviePilot 账号登录</view>
-  </view>
-
-  <view class="form">
+  <view class="mp-login-title">MoviePilot</view>
+  <view class="mp-login-sub">{{relaySite ? '当前 NAS：' + relaySite : '你的私人媒体中心'}}</view>
+  <view class="mp-login-form">
     <form bindsubmit="onSubmit">
-      <view class="field">
-        <text class="label">账号</text>
-        <input class="input" type="text" name="username" value="{{username}}" bindinput="onUsernameInput" placeholder="MoviePilot 用户名" placeholder-class="input-placeholder" maxlength="64" />
+      <view class="mp-field">
+        <view class="mp-field-label">账号</view>
+        <view class="mp-field-input"><input type="text" name="username" value="{{username}}" bindinput="onUsernameInput" placeholder="MoviePilot 用户名" placeholder-class="mp-search-ph" maxlength="64" /></view>
       </view>
-      <view class="field">
-        <text class="label">密码</text>
-        <input class="input" type="text" name="password" password="{{true}}" value="{{password}}" bindinput="onPasswordInput" placeholder="密码" placeholder-class="input-placeholder" maxlength="64" />
+      <view class="mp-field">
+        <view class="mp-field-label">密码</view>
+        <view class="mp-field-input"><input type="text" name="password" password="{{true}}" value="{{password}}" bindinput="onPasswordInput" placeholder="密码" placeholder-class="mp-search-ph" maxlength="64" /></view>
       </view>
-      <view wx:if="{{error}}" class="error">{{error}}</view>
-      <button class="submit {{loading ? 'disabled' : ''}}" form-type="submit" hover-class="none">{{loading ? '登录中…' : '登录'}}</button>
+      <view wx:if="{{error}}" class="mp-error">{{error}}</view>
+      <button class="mp-login-btn {{loading ? 'disabled' : ''}}" form-type="submit" hover-class="none">{{loading ? '登录中…' : '登录'}}</button>
     </form>
   </view>
-
-  <view class="remember-row">
-    <switch checked="{{remember}}" bindchange="onRememberChange" color="#8D51F9" />
-    <text class="remember-text">在这台手机上记住账号密码</text>
+  <view class="login-remember">
+    <switch checked="{{remember}}" bindchange="onRememberChange" color="#9E7AF5" />
+    <text>在这台手机上记住账号密码</text>
   </view>
-  <view class="tips">账号即 MoviePilot 中已有的账号；普通用户需在 MoviePilot 用户管理 → 用户权限 中开启「智能助手」权限后才能使用智能体。</view>
+  <view class="login-tips">账号即 MoviePilot 中已有的账号。登录后可浏览、搜索、订阅与管理媒体库；本小程序不提供在线播放与上传功能。</view>
+  <view wx:if="{{relaySite}}" class="login-switch" bindtap="onSwitchNas">切换 NAS</view>
 </view>

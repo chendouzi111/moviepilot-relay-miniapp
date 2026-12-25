@@ -1,0 +1,18 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">插件页面</view></view>
+    <view class="mp-nav-sub">{{id}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载插件页面…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:else class="ppage-body">
+    <block wx:for="{{blocks}}" wx:key="key">
+      <view wx:if="{{item.type === 'alert'}}" class="ppage-alert {{item.level}}">{{item.text}}</view>
+      <view wx:elif="{{item.type === 'card'}}" class="mp-glass ppage-card"><view wx:if="{{item.title}}" class="ppage-card-title">{{item.title}}</view><view wx:if="{{item.text}}" class="ppage-card-text">{{item.text}}</view></view>
+      <view wx:elif="{{item.type === 'button'}}" class="mp-btn ppage-btn {{item.api ? '' : 'ghost'}}" data-index="{{index}}" bindtap="onBlockTap">{{item.text}}</view>
+      <view wx:elif="{{item.type === 'image'}}" class="ppage-image-wrap"><image class="ppage-image" src="{{item.src}}" mode="widthFix" /></view>
+      <view wx:elif="{{item.type === 'table'}}" class="mp-glass ppage-table"><view wx:for="{{item.rows}}" wx:for-item="row" wx:key="*this" class="ppage-row">{{row}}</view></view>
+      <view wx:else class="mp-glass ppage-text">{{item.text}}</view>
+    </block>
+  </view>
+</view>

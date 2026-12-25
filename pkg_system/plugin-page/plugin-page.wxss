@@ -1,0 +1,16 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.ppage-body { padding: 8rpx 28rpx 80rpx; }
+.ppage-alert { margin-bottom: 14rpx; padding: 22rpx 24rpx; border-radius: 22rpx; background: var(--mp-card); border: 1rpx solid var(--mp-line); font-size: 24rpx; line-height: 1.55; color: var(--mp-text-2); }
+.ppage-alert.success { color: #7CE2B1; background: rgba(61,199,143,.12); }
+.ppage-alert.warning { color: #FFC078; background: rgba(255,180,80,.12); }
+.ppage-alert.error { color: #ff9797; background: rgba(235,107,107,.12); }
+.ppage-card { padding: 24rpx; margin-bottom: 16rpx; }
+.ppage-card-title { font-size: 28rpx; font-weight: 700; }
+.ppage-card-text { margin-top: 8rpx; font-size: 23rpx; color: var(--mp-text-2); line-height: 1.5; }
+.ppage-btn { margin-bottom: 14rpx; }
+.ppage-text { padding: 22rpx 24rpx; margin-bottom: 14rpx; font-size: 24rpx; line-height: 1.55; color: var(--mp-text-2); }
+.ppage-table { padding: 12rpx 20rpx; margin-bottom: 14rpx; }
+.ppage-row { padding: 12rpx 0; font-size: 21rpx; color: var(--mp-text-2); border-bottom: 1rpx solid var(--mp-line); word-break: break-all; }
+.ppage-row:last-child { border-bottom: none; }
+.ppage-image-wrap { margin-bottom: 16rpx; border-radius: 20rpx; overflow: hidden; }
+.ppage-image { width: 100%; display: block; }

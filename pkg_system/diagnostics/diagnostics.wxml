@@ -1,0 +1,25 @@
+<view class="mp-page {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-nav">
+    <view class="nav-left"><view class="mp-icon-btn" bindtap="back">‹</view><view class="mp-nav-title">系统诊断</view></view>
+    <view class="mp-nav-sub">后台服务与进程（管理员）</view>
+  </view>
+  <view wx:if="{{loading}}" class="mp-loading">正在加载诊断信息…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
+  <view wx:else class="diag-body">
+    <view class="diag-section-title">后台服务 ({{schedules.length}})</view>
+    <view wx:if="{{!schedules.length}}" class="mp-empty">暂无后台服务数据</view>
+    <view wx:else class="mp-glass diag-list">
+      <view wx:for="{{schedules}}" wx:key="key" class="mp-row">
+        <view class="mp-row-main"><view class="mp-row-title">{{item.name}}</view><view class="mp-row-sub">{{item.provider}} · {{item.next}}</view></view>
+        <view class="diag-status">{{item.status}}</view>
+      </view>
+    </view>
+    <view class="diag-section-title">进程 ({{processes.length}})</view>
+    <view wx:if="{{!processes.length}}" class="mp-empty">暂无进程数据</view>
+    <view wx:else class="mp-glass diag-list">
+      <view wx:for="{{processes}}" wx:key="key" class="mp-row">
+        <view class="mp-row-main"><view class="mp-row-title">{{item.name}}</view><view class="mp-row-sub">PID {{item.pid}} · CPU {{item.cpu}}% · 内存 {{item.memory}}</view></view>
+      </view>
+    </view>
+  </view>
+</view>

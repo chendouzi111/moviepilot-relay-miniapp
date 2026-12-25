@@ -1,0 +1,16 @@
+.nav-left { display: flex; align-items: center; gap: 16rpx; }
+.cal-days { white-space: nowrap; padding: 8rpx 28rpx 22rpx; box-sizing: border-box; }
+.cal-day { display: inline-flex; flex-direction: column; align-items: center; width: 116rpx; padding: 16rpx 0; margin-right: 12rpx; border-radius: 28rpx; background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.cal-day.active { background: var(--mp-accent); border-color: transparent; color: #fff; }
+.cal-week { font-size: 21rpx; opacity: .7; }
+.cal-num { margin-top: 4rpx; font-size: 38rpx; font-weight: 800; }
+.cal-count { margin-top: 6rpx; font-size: 19rpx; opacity: .7; }
+.cal-list { padding: 0 28rpx 80rpx; }
+.cal-date-title { padding: 8rpx 4rpx 16rpx; font-size: 26rpx; font-weight: 700; }
+.cal-card { display: flex; gap: 18rpx; padding: 18rpx; margin-bottom: 14rpx; }
+.cal-poster { width: 120rpx; height: 174rpx; border-radius: 16rpx; flex-shrink: 0; background: rgba(255,255,255,.08); }
+.cal-fallback { display: flex; align-items: center; justify-content: center; font-size: 40rpx; background: linear-gradient(145deg, #4B4565, #2A2C42); }
+.cal-body { flex: 1; }
+.cal-title { font-size: 28rpx; font-weight: 700; }
+.cal-episode { margin-top: 8rpx; font-size: 23rpx; color: var(--mp-text-2); }
+.cal-more { margin-top: 18rpx; font-size: 22rpx; color: var(--mp-accent); font-weight: 600; }

@@ -1,0 +1,53 @@
+<view class="mp-page mp-discover {{night ? '' : 'light'}}" style="{{mpStyle}}">
+  <view class="mp-hero discover-hero">
+    <swiper wx:if="{{hero.length}}" class="hero-swiper" autoplay="{{true}}" interval="{{6500}}" duration="{{520}}" circular="{{true}}" bindchange="onHeroChange">
+      <swiper-item wx:for="{{hero}}" wx:key="key">
+        <image class="mp-hero-img" src="{{item.backdrop}}" mode="aspectFill" />
+      </swiper-item>
+    </swiper>
+    <view wx:else class="hero-placeholder"></view>
+    <view class="mp-hero-mask"></view>
+    <view class="mp-hero-top">
+      <view class="brand-row">
+        <image class="brand-mark" src="/assets/brand/BrandMark.png" mode="aspectFit" />
+        <view>
+          <view class="brand-name">MoviePilot</view>
+          <view class="brand-sub">{{night ? '探索你的下一部好片' : '发现更多精彩'}}</view>
+        </view>
+      </view>
+      <view class="mp-icon-btn" bindtap="openSearch">⌕</view>
+    </view>
+    <view wx:if="{{currentHero}}" class="mp-hero-content" bindtap="openDetail" data-item="{{currentHero}}">
+      <view class="mp-hero-title">{{currentHero.title}}</view>
+      <view class="mp-hero-meta">{{currentHero.metaLine}}</view>
+      <view class="mp-hero-desc">{{currentHero.overview}}</view>
+      <view class="mp-hero-cta"><text class="star">★</text><text>查看详情</text><text class="cta-arrow">›</text></view>
+    </view>
+    <view wx:if="{{hero.length > 1}}" class="mp-dots">
+      <view wx:for="{{hero}}" wx:key="key" class="mp-dot {{index === heroIndex ? 'active' : ''}}"></view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="mp-loading">正在加载推荐…</view>
+  <view wx:elif="{{error}}" class="mp-empty">{{error}}，下拉重试</view>
+  <block wx:else>
+    <view wx:for="{{sections}}" wx:key="id" class="mp-section">
+      <view class="mp-section-head">
+        <view class="mp-section-title">{{item.title}}</view>
+        <view class="mp-section-more" bindtap="openSearch">查看更多 ›</view>
+      </view>
+      <scroll-view class="mp-hscroll" scroll-x="{{true}}" enable-flex="{{true}}">
+        <view class="mp-hcard" wx:for="{{item.items}}" wx:for-item="media" wx:for-index="mi" wx:key="key" bindtap="openDetail" data-item="{{media}}">
+          <view class="mp-poster-wrap">
+            <image wx:if="{{media.poster}}" class="mp-hcard-img" src="{{media.poster}}" mode="aspectFill" lazy-load="{{true}}" />
+            <view wx:else class="mp-hcard-img poster-empty">{{media.initial}}</view>
+            <view wx:if="{{media.vote}}" class="mp-badge">★ {{media.voteText}}</view>
+          </view>
+          <view class="mp-hcard-title">{{media.title}}</view>
+          <view class="mp-hcard-meta">{{media.metaText}}</view>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="discover-foot">MoviePilot · 你的私人媒体中心</view>
+  </block>
+</view>
