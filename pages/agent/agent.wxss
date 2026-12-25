@@ -1028,17 +1028,20 @@ page {
   --poster-bg: var(--mp-card-2);
   --send-disabled: var(--mp-accent-soft);
   --sheet-bg: var(--mp-panel);
-  padding-top: 0;
+  box-sizing: border-box;
+  padding-top: var(--mp-status-bar, 0px);
   padding-bottom: 0;
   background: var(--wallpaper);
 }
-.agent-page .topbar { padding: 14rpx 20rpx; background: var(--mp-panel); }
+.agent-page .topbar { padding: 14rpx 24rpx 6rpx; background: transparent; border-bottom: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .agent-page .tb-left { display: flex; align-items: center; gap: 12rpx; min-width: 0; flex: 1; }
 .agent-page .tb-back {
-  flex-shrink: 0; padding: 8rpx 18rpx; border-radius: 999rpx; font-size: 23rpx; font-weight: 600;
+  flex-shrink: 0; width: 68rpx; height: 68rpx; padding: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; font-size: 40rpx; line-height: 1; font-weight: 600;
   color: var(--mp-text); background: var(--mp-card); border: 1rpx solid var(--mp-line);
+  box-shadow: var(--mp-shadow);
 }
-.agent-page .tb-title { font-size: 30rpx; font-weight: 800; color: var(--mp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-page .tb-title { font-size: 34rpx; font-weight: 800; color: var(--mp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-page .tb-right { display: flex; align-items: center; gap: 8rpx; flex-shrink: 0; }
 .agent-page .switch-site { padding: 8rpx 14rpx; border-radius: 999rpx; font-size: 21rpx; color: var(--mp-accent); background: var(--mp-accent-soft); }
 .agent-page .who { padding: 4rpx 6rpx; }
@@ -1050,16 +1053,17 @@ page {
 
 .agent-page .session-bar {
   flex-shrink: 0; display: flex; align-items: center; flex-wrap: nowrap; gap: 10rpx;
-  padding: 12rpx 20rpx; background: var(--mp-card); border-bottom: 1rpx solid var(--mp-line);
+  padding: 8rpx 24rpx 10rpx; background: transparent; border-bottom: none;
   overflow-x: auto; white-space: nowrap;
 }
 .agent-page .sess-btn {
   flex-shrink: 0; padding: 10rpx 20rpx; border-radius: 999rpx; font-size: 23rpx; font-weight: 600;
-  color: var(--mp-text); background: var(--mp-card-2); border: 1rpx solid var(--mp-line);
+  color: var(--mp-text); background: var(--mp-card); border: 1rpx solid var(--mp-line);
+  box-shadow: var(--mp-shadow);
 }
 .agent-page .sess-btn.primary { color: #fff; background: var(--mp-accent); border-color: var(--mp-accent); }
 .agent-page .sess-spacer { flex: 1; min-width: 12rpx; }
-.agent-page .theme-btn { flex-shrink: 0; padding: 8rpx 16rpx; margin-right: 0; font-size: 21rpx; }
+.agent-page .theme-btn { flex-shrink: 0; padding: 8rpx 16rpx; margin-right: 0; font-size: 21rpx; background: var(--mp-card); border: 1rpx solid var(--mp-line); }
 .agent-page .actions { display: none; }
 
 .agent-page .sheet-empty { padding: 50rpx 0; text-align: center; font-size: 25rpx; color: var(--mp-text-3); }

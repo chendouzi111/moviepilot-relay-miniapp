@@ -42,6 +42,17 @@ function statusBarHeight() {
   } catch (e) { return 0; }
 }
 
+function customNavInset() {
+  const status = statusBarHeight();
+  let bottom = 0;
+  try {
+    const rect = (typeof wx.getMenuButtonBoundingClientRect === 'function') ? wx.getMenuButtonBoundingClientRect() : null;
+    if (rect && rect.bottom) bottom = Number(rect.bottom) || 0;
+  } catch (e) { bottom = 0; }
+  // 自定义导航：右侧胶囊按钮下方再留一点空隙，避免与“退出小程序”圆圈重叠
+  return Math.max(status + 44, bottom + 10);
+}
+
 function applyPage(page, options) {
   const opts = options || {};
   const cfg = page.themeCfg || themeUtil.load();
@@ -54,7 +65,7 @@ function applyPage(page, options) {
   }
   const night = mode === 'dark';
   const accent = cfg.primary || '#9E7AF5';
-  const sb = opts.nativeNav ? 0 : statusBarHeight();
+  const sb = opts.nativeNav ? 0 : customNavInset();
   const mpStyle = buildMpStyle(night, accent) + ';--mp-status-bar:' + sb + 'px';
   page.setData({
     night,

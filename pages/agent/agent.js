@@ -1656,7 +1656,7 @@ Page({
 
   // 应用主题：与内容页统一主题（mp.applyPage 生成 mpStyle；全局共用主题存储）
   applyTheme() {
-    mp.applyPage(this, { nativeNav: true });
+    mp.applyPage(this);
   },
 
   // 保存主题配置并立即生效
