@@ -720,6 +720,7 @@ Page({
   },
 
   onLoad(options) {
+    this.entryMode = (options && options.mode === 'basic') ? 'basic' : 'agent';
     if (relay.isRelayMode()) {
       // 订阅消息点开时携带 ?site=site_id，自动切换到对应网关的站点
       if (options && options.site) {
@@ -831,13 +832,13 @@ Page({
   },
 
   loadHistoryForMode() {
-    // 有智能助手权限默认进入智能体会话；无权限直接进入基础会话
-    if (this.data.allowed) {
+    // 入口决定会话类型：智能助手入口 -> 智能体会话；订阅助手入口 -> 基础会话（不再来回切换）
+    if (this.entryMode === 'agent' && this.data.allowed) {
       this.setData({ mode: 'agent', loading: true, messages: [], agentBusy: false });
       this.loadAgentHistory();
       return;
     }
-    if (this.data.mode === 'agent') this.setData({ mode: 'basic', agentBusy: false });
+    this.setData({ mode: 'basic', agentBusy: false });
     this.loadLocalHistory();
   },
 

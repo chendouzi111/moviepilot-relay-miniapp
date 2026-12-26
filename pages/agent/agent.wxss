@@ -1096,3 +1096,6 @@ page {
 .md-code { padding: 2rpx 6rpx; border-radius: 6rpx; background: rgba(255,255,255,.1); font-family: monospace; font-size: 24rpx; }
 .md-link { color: var(--mp-accent); text-decoration: underline; }
 .history-del { padding: 8rpx 16rpx; font-size: 26rpx; color: var(--mp-text-3); }
+
+.agent-page .tb-left { display: flex; align-items: center; gap: 16rpx; min-width: 0; flex: 1; }
+.agent-page .tb-back { color: var(--mp-text); font-size: 42rpx; line-height: 1; padding-bottom: 4rpx; }

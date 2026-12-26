@@ -35,7 +35,8 @@ Page({
         title: '快捷工具与系统',
         items: [
           { title: '返回配对', desc: '返回 NAS 扫码绑定页', img: '/assets/icons/return-pair.png', color: '#6C8DFF', url: '/pages/relay/relay' },
-          { title: '智能助手', desc: '纯文本对话与历史会话', icon: '✧', color: '#9E7AF5', url: '/pages/agent/agent' },
+          { title: '智能助手', desc: '智能体会话与历史记录', icon: '✧', color: '#9E7AF5', url: '/pages/agent/agent?mode=agent' },
+          { title: '订阅助手', desc: '搜索片名并管理订阅', icon: '📺', color: '#6C8DFF', url: '/pages/agent/agent?mode=basic' },
           { title: '系统设置', desc: '外观、主题与服务设置', icon: '⚙', color: '#FFB44C', url: '/pkg_system/settings/settings' },
           { title: '高级系统设置', desc: '常规、网络、备份与实验功能', icon: '⚙', color: '#FFB44C', url: '/pkg_system/system-settings/system-settings' },
           { title: '通知渠道', desc: '企业微信、WebPush 等通知', icon: '✉', color: '#EB6B9E', url: '/pkg_system/notifications/notifications' },

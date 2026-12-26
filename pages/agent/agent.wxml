@@ -2,8 +2,8 @@
   <view class="header-wrap">
     <view class="topbar">
       <view class="tb-left">
-        <view class="tb-back" bindtap="onBackToContent">‹ 返回</view>
-        <view class="tb-title">{{mode === 'agent' ? '智能助手' : '基础会话'}}</view>
+        <view class="tb-back" bindtap="onBackToContent">‹</view>
+        <view class="tb-title">{{mode === 'agent' ? '智能助手' : '订阅助手'}}</view>
       </view>
       <view class="tb-right">
         <view class="switch-site" wx:if="{{relayMode}}" bindtap="onSwitchSite">切换 NAS</view>
@@ -19,11 +19,6 @@
       <block wx:if="{{mode === 'agent'}}">
         <view class="sess-btn primary" bindtap="onNewAgentSession">＋ 新会话</view>
         <view class="sess-btn" bindtap="onOpenHistory">历史会话</view>
-        <view class="sess-btn" bindtap="onExitAgent">返回基础会话</view>
-      </block>
-      <block wx:else>
-        <view wx:if="{{allowed}}" class="sess-btn primary" bindtap="onEnterAgent">切换智能助手</view>
-        <view wx:if="{{allowed}}" class="sess-btn" bindtap="onOpenHistory">历史会话</view>
       </block>
       <view class="sess-spacer"></view>
       <view class="theme-btn" bindtap="onEnablePush">🔔{{pushQuota > 0 ? pushQuota : ''}}</view>
@@ -31,11 +26,11 @@
       <view class="theme-btn clear-btn" bindtap="onClearChat">清空</view>
     </view>
 
-    <view wx:if="{{allowed === false}}" class="hint">
-      💡 发送片名即可搜索影视并订阅，例如：流浪地球。点击卡片订阅后，订阅、下载、入库的进度会在这里通知你。
+    <view wx:if="{{mode === 'basic'}}" class="hint">
+      💡 订阅助手：发送片名即可搜索影视并订阅，例如：流浪地球。点击卡片订阅后，订阅、下载、入库的进度会在这里通知你。
     </view>
     <view wx:if="{{mode === 'agent'}}" class="hint agent-hint">
-      🧠 智能体会话 · 可新建会话、查看历史会话或返回基础会话
+      🧠 智能体会话 · 可新建会话或查看历史会话
     </view>
     <view wx:if="{{mode === 'agent' && agentBusy}}" class="hint agent-busy">
       ⏳ 智能体正在执行上一轮任务，完成后会自动刷新结果… <text class="agent-stop" bindtap="onStopAgentTask">停止任务</text>
@@ -45,7 +40,7 @@
   <scroll-view class="msg-list" scroll-y="{{true}}" scroll-into-view="{{scrollIntoView}}" scroll-with-animation="{{true}}">
     <view wx:if="{{loading}}" class="empty">正在加载会话…</view>
     <block wx:else>
-      <view wx:if="{{messages.length === 0}}" class="empty">{{mode === 'agent' ? '和 MoviePilot 智能体说点什么吧' : '发送片名即可搜索并订阅，例如：流浪地球'}}</view>
+      <view wx:if="{{messages.length === 0}}" class="empty">{{mode === 'agent' ? '和 MoviePilot 智能体说点什么吧' : '订阅助手：发送片名即可搜索并订阅，例如：流浪地球'}}</view>
       <block wx:for="{{messages}}" wx:key="key">
         <view id="msg-{{index}}" class="row {{item.role}}">
           <block wx:if="{{item.cards && item.cards.length}}">

@@ -1,5 +1,6 @@
 const api = require('../../utils/api');
 const auth = require('../../utils/auth');
+const config = require('../../utils/config');
 const relay = require('../../utils/relay');
 const fmt = require('../../utils/format');
 const mp = require('../../utils/mp');
@@ -12,6 +13,7 @@ const MODULES = [
 Page({
   data: {
     night: true, theme: 'night', mpStyle: '', loading: true, user: {}, siteName: '',
+    passwordOpen: false, pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: '', pwSaving: false,
     stats: [
       { key: 'movie_count', label: '电影', value: 0, icon: '🎬' }, { key: 'tv_count', label: '剧集', value: 0, icon: '📺' },
       { key: 'episode_count', label: '集数', value: 0, icon: '🎞️' }, { key: 'music_count', label: '音乐', value: 0, icon: '🎵' }
@@ -106,11 +108,54 @@ Page({
     });
   },
   go(e) { const url = e.currentTarget.dataset.url; if (url) wx.navigateTo({ url }); },
-  openAgent() { wx.navigateTo({ url: '/pages/agent/agent' }); },
+  openAgent() { wx.navigateTo({ url: '/pages/agent/agent?mode=agent' }); },
   openSettings() { wx.navigateTo({ url: '/pkg_system/settings/settings' }); },
+  switchAccount() {
+    wx.showModal({ title: '切换账号', content: '将退出当前 MoviePilot 账号并回到登录页，NAS 绑定会保留。', success: (res) => {
+      if (!res.confirm) return;
+      if (relay.isRelayMode()) relay.clearActiveMpAuth(); else auth.clearAuth();
+      wx.reLaunch({ url: '/pages/login/login' });
+    } });
+  },
+  openPassword() { this.setData({ passwordOpen: true, pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: '', accountMenuOpen: false }); },
+  closePassword() { this.setData({ passwordOpen: false, pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: '', pwSaving: false }); },
+  noop() {},
+  onPwCurrentInput(e) { this.setData({ pwCurrent: e.detail.value, pwMsg: '' }); },
+  onPwNewInput(e) { this.setData({ pwNew: e.detail.value, pwMsg: '' }); },
+  onPwConfirmInput(e) { this.setData({ pwConfirm: e.detail.value, pwMsg: '' }); },
+  submitPassword() {
+    if (this.data.pwSaving) return;
+    const current = String(this.data.pwCurrent || ''); const next = String(this.data.pwNew || ''); const confirm = String(this.data.pwConfirm || '');
+    if (!current) { this.setData({ pwMsg: '请输入当前密码' }); return; }
+    if (!next) { this.setData({ pwMsg: '请输入新密码' }); return; }
+    if (next !== confirm) { this.setData({ pwMsg: '两次输入的新密码不一致' }); return; }
+    const username = String((this.data.user || {}).user_name || '');
+    const body = 'username=' + encodeURIComponent(username) + '&password=' + encodeURIComponent(current);
+    this.setData({ pwSaving: true, pwMsg: '' });
+    const verify = () => new Promise((resolve, reject) => {
+      if (relay.isRelayMode()) {
+        relay.request({ url: '/api/v1/login/access-token', method: 'POST', header: { 'Content-Type': 'application/x-www-form-urlencoded' }, data: body, timeout: 30000 })
+          .then((res) => { const rb = (res && res.body) || {}; if (res && res.statusCode === 200 && rb.access_token) resolve(); else reject(new Error(rb.detail || rb.message || '当前密码不正确')); })
+          .catch((err) => reject(new Error((err && err.message) || '网络错误')));
+        return;
+      }
+      wx.request({
+        url: config.baseUrl + '/api/v1/login/access-token', method: 'POST', header: { 'Content-Type': 'application/x-www-form-urlencoded' }, data: body, timeout: 30000,
+        success: (res) => { if (res.statusCode === 200 && res.data && res.data.access_token) resolve(); else reject(new Error('当前密码不正确')); },
+        fail: (err) => reject(new Error((err && err.errMsg) || '网络错误'))
+      });
+    });
+    verify().then(() => api.put('/api/v1/user/current', { password: next }, { timeout: 30000 })).then(() => {
+      this.setData({ pwSaving: false, passwordOpen: false, pwCurrent: '', pwNew: '', pwConfirm: '', pwMsg: '' });
+      wx.showToast({ title: '密码已修改', icon: 'success' });
+    }).catch((err) => { this.setData({ pwSaving: false, pwMsg: (err && err.message) || '修改密码失败' }); });
+  },
   logout() {
-    wx.showModal({ title: '退出登录', content: '确定退出当前 MoviePilot 账号吗？不会解除 NAS 绑定。', confirmColor: '#EB6B9E', success: (res) => {
-      if (!res.confirm) return; relay.clearActiveMpAuth(); wx.reLaunch({ url: '/pages/login/login' });
+    wx.showModal({ title: '退出登录', content: '确定退出当前 MoviePilot 账号吗？退出后将回到 NAS 配对页。', confirmColor: '#EB6B9E', success: (res) => {
+      if (!res.confirm) return;
+      if (relay.isRelayMode()) relay.clearActiveMpAuth(); else auth.clearAuth();
+      try { wx.removeStorageSync('mp_login_remember'); } catch (e) { /* ignore */ }
+      wx.reLaunch({ url: '/pages/relay/relay' });
     } });
   }
 });

@@ -60,3 +60,14 @@
 .mine-mod-actions { display: flex; gap: 8rpx; }
 .mine-mod-btn { padding: 6rpx 16rpx; border-radius: 999rpx; font-size: 21rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
 .mine-mod-btn.on { color: #7CE2B1; border-color: rgba(61,199,143,.35); }
+
+.mine-account-row { display: flex; gap: 10rpx; padding: 0 28rpx 20rpx; }
+.mine-account-btn { flex: 1; padding: 16rpx 0; text-align: center; border-radius: 18rpx; font-size: 23rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.mine-account-btn.danger { color: #ff9797; }
+.mine-module-link { display: inline-flex; padding: 10rpx 24rpx; border-radius: 999rpx; font-size: 22rpx; color: var(--mp-accent); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
+.mine-pw-label { margin: 16rpx 0 8rpx; font-size: 22rpx; color: var(--mp-text-3); }
+.mine-pw-input { width: 100%; height: 78rpx; padding: 0 20rpx; box-sizing: border-box; border-radius: 18rpx; background: rgba(255,255,255,.06); border: 1rpx solid var(--mp-line); font-size: 25rpx; color: var(--mp-text); }
+.mine-pw-msg { margin-top: 12rpx; font-size: 22rpx; color: #ff9797; }
+.mine-pw-actions { display: flex; gap: 12rpx; margin-top: 22rpx; }
+.mine-pw-actions .mp-btn { flex: 1; height: 76rpx; }
+.mine-pw-actions .disabled { opacity: .55; }
