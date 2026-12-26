@@ -13,7 +13,7 @@ function norm(x, i) {
     author: x.plugin_author || x.author || '',
     icon: fmt.absImage(x.plugin_icon || x.icon || ''),
     state: x.state === true || x.state === 'enabled' || x.enabled === true,
-    enabledText: (x.state === true || x.enabled === true) ? '已停用' : '启用',
+    enabledText: (x.state === true || x.state === 'enabled' || x.enabled === true) ? '停用' : '启用',
     installed: x.installed === true,
     hasPage: !!x.has_page,
     hasUpdate: !!x.has_update,
