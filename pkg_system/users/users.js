@@ -5,7 +5,7 @@ const mp = require('../../utils/mp');
 Page({
   data: { night: true, theme: 'night', mpStyle: '', loading: true, error: '', items: [] },
   onLoad() { mp.applyPage(this); this.load(); },
-  onShow() { mp.applyPage(this); },
+  onShow() { mp.applyPage(this); if (!this.data.loading) this.load(); },
   onPullDownRefresh() { this.load().then(() => wx.stopPullDownRefresh()); },
   back() { wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/more/more' }) }); },
   openAdd() { const app = getApp(); if (app && app.globalData) app.globalData.userEditDraft = null; wx.navigateTo({ url: '/pkg_system/user-edit/user-edit' }); },

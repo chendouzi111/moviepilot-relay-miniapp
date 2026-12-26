@@ -14,7 +14,7 @@ Page({
     modules: [], filteredModules: [], moduleFilter: '', testingId: '', moduleResult: '',
     logs: [], logAll: [], logKeyword: '', logLoading: false,
     wordTabs: WORD_TABS, wordTab: 'identifiers', wordText: '', wordLoading: false, wordSaving: false, wordOriginal: [],
-    testMode: 'recognize', testTitle: '', testSubtitle: '', testResult: '', testLoading: false,
+    testMode: 'recognize', testTitle: '', testSubtitle: '', testResult: '', testLoading: false, ruleGroups: [], ruleGroupIdx: 0, ruleGroupName: '',
     netTargets: [], netResults: [], netTesting: '', netAllTesting: false,
     schedules: [], processes: [], scheduleLoading: false
   },
@@ -29,6 +29,7 @@ Page({
     if (tab === 'words') return this.loadWords();
     if (tab === 'net') return this.loadNet();
     if (tab === 'schedule') return this.loadSchedule();
+    if (tab === 'test') return this.loadRuleGroups();
     return Promise.resolve();
   },
   loadHealth() {
@@ -69,11 +70,16 @@ Page({
   },
   loadLogs() {
     this.setData({ logLoading: true, error: '' });
-    return api.get('/api/v1/system/logging', { length: -1 }, { timeout: 30000 }).then((d) => {
-      let text = typeof d === 'string' ? d : (d && (d.data || d.text || d.log) || '');
-      if (typeof text !== 'string') text = JSON.stringify(text);
-      const lines = String(text || '').split(/\r?\n/).filter((x) => x.trim()).slice(-200).reverse();
-      this.setData({ logLoading: false, logAll: lines, logs: lines });
+    return api.get('/api/v1/plugin/AgentTrustRelay/admin/logs', { length: 240, logfile: 'moviepilot.log' }, { timeout: 30000, noAuthRedirect: true }).then((d) => {
+      let lines = [];
+      if (d && Array.isArray(d.lines)) lines = d.lines;
+      else {
+        let text = typeof d === 'string' ? d : (d && (d.text || d.data || d.log) || '');
+        if (typeof text !== 'string') text = JSON.stringify(text);
+        lines = String(text || '').split(/\r?\n/);
+      }
+      lines = lines.filter((x) => String(x).trim()).slice(-240).reverse();
+      this.setData({ logLoading: false, logAll: lines, logs: lines, logKeyword: '' });
     }).catch((err) => this.setData({ logLoading: false, error: (err && err.message) || '读取日志失败' }));
   },
   onLogKeyword(e) { const kw = String(e.detail.value || '').toLowerCase(); this.setData({ logKeyword: e.detail.value, logs: this.data.logAll.filter((l) => !kw || l.toLowerCase().indexOf(kw) >= 0) }); },
@@ -102,7 +108,17 @@ Page({
     req.then(() => { this.setData({ wordSaving: false, wordOriginal: lines }); mp.toast('词表已保存'); })
       .catch((err) => { this.setData({ wordSaving: false }); mp.toast((err && err.message) || '保存失败'); });
   },
-  onTestMode(e) { this.setData({ testMode: e.currentTarget.dataset.v, testResult: '' }); },
+  loadRuleGroups() {
+    this.setData({ loadingTab: true, error: '' });
+    return api.get('/api/v1/rule/groups', { include_usage: false }).then((d) => {
+      const arr = Array.isArray(d) ? d : ((d && (d.rule_groups || d.groups || d.items)) || []);
+      const ruleGroups = arr.map((g, i) => ({ key: 'rg:' + (g.id || i), id: g.id || g.name || '', name: g.name || g.id || ('规则组 ' + (i + 1)) }));
+      const idx = this.data.ruleGroupIdx < ruleGroups.length ? this.data.ruleGroupIdx : 0;
+      this.setData({ loadingTab: false, ruleGroups, ruleGroupIdx: idx, ruleGroupName: ruleGroups[idx] ? ruleGroups[idx].name : '' });
+    }).catch((err) => this.setData({ loadingTab: false, error: (err && err.message) || '加载规则组失败' }));
+  },
+  onRuleGroup(e) { const idx = Number(e.detail.value) || 0; const g = this.data.ruleGroups[idx]; this.setData({ ruleGroupIdx: idx, ruleGroupName: g ? g.name : '', testResult: '' }); },
+  onTestMode(e) { const v = e.currentTarget.dataset.v; this.setData({ testMode: v, testResult: '' }); if (v === 'ruletest' && !this.data.ruleGroups.length) this.loadRuleGroups(); },
   onTestTitle(e) { this.setData({ testTitle: e.detail.value }); },
   onTestSubtitle(e) { this.setData({ testSubtitle: e.detail.value }); },
   runTest() {
@@ -116,12 +132,13 @@ Page({
         this.setData({ testLoading: false, testResult: result });
       }).catch((err) => this.setData({ testLoading: false, testResult: '识别失败：' + ((err && err.message) || '未知错误') }));
     } else {
-      api.get('/api/v1/system/ruletest', { title, subtitle: this.data.testSubtitle || '', rulegroup_name: '' }, { timeout: 60000 }).then((d) => {
-        const data = (d && d.data) || d || {};
-        const matched = !!(d && d.success) && (data.matched === true || data.matched === 'true');
+      if (!this.data.ruleGroupName) { this.setData({ testLoading: false, testResult: '暂无过滤规则组，请先在 MoviePilot 网页端「规则管理」中创建。' }); return; }
+      api.get('/api/v1/system/ruletest', { title, subtitle: this.data.testSubtitle || '', rulegroup_name: this.data.ruleGroupName }, { timeout: 60000 }).then((d) => {
+        const data = d || {};
+        const matched = data.matched === true || data.matched === 'true';
         const meta = data.meta_info || {};
-        this.setData({ testLoading: false, testResult: ['规则测试：' + (matched ? '匹配成功' : '未匹配'), data.rulegroup_name ? ('规则组：' + data.rulegroup_name) : '', data.priority !== undefined ? ('优先级：' + data.priority) : '', meta.type ? ('类型：' + meta.type) : '', meta.season_episode ? ('季集：' + meta.season_episode) : '', meta.resource_pix ? ('分辨率：' + meta.resource_pix) : ''].filter(Boolean).join('\n') });
-      }).catch((err) => this.setData({ testLoading: false, testResult: '规则测试失败：' + ((err && err.message) || '未知错误') }));
+        this.setData({ testLoading: false, testResult: ['规则测试：' + (matched ? '匹配成功' : '未匹配'), data.rulegroup_name ? ('规则组：' + data.rulegroup_name) : '', data.priority !== undefined && data.priority !== null ? ('优先级：' + data.priority) : '', meta.type ? ('类型：' + meta.type) : '', meta.season_episode ? ('季集：' + meta.season_episode) : '', meta.resource_pix ? ('分辨率：' + meta.resource_pix) : ''].filter(Boolean).join('\n') });
+      }).catch((err) => this.setData({ testLoading: false, testResult: '规则测试结果：' + ((err && err.message) || '未匹配') }));
     }
   },
   loadNet() {

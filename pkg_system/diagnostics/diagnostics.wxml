@@ -20,6 +20,7 @@
   <block wx:elif="{{tab === 'logs'}}">
     <view class="diag-tools"><view class="mp-search-box"><text class="diag-search-icon">⌕</text><input class="mp-search-input" value="{{logKeyword}}" placeholder="过滤日志" placeholder-class="mp-search-ph" bindinput="onLogKeyword" /></view><view class="mp-btn small ghost" bindtap="loadLogs">刷新</view></view>
     <view wx:if="{{logLoading}}" class="mp-loading">正在读取日志…</view>
+    <view wx:elif="{{error}}" class="mp-empty">{{error}}</view>
     <view wx:elif="{{!logs.length}}" class="mp-empty">暂无日志</view>
     <view wx:else class="diag-logs"><view wx:for="{{logs}}" wx:key="index" class="diag-log-line">{{item}}</view></view>
   </block>
@@ -39,6 +40,10 @@
     <view class="diag-form">
       <input class="diag-input" value="{{testTitle}}" placeholder="片名 / 资源标题" bindinput="onTestTitle" />
       <input class="diag-input" value="{{testSubtitle}}" placeholder="副标题（可选）" bindinput="onTestSubtitle" />
+      <block wx:if="{{testMode === 'ruletest'}}">
+        <view wx:if="{{ruleGroups.length}}" class="diag-rule-pick"><picker range="{{ruleGroups}}" range-key="name" value="{{ruleGroupIdx}}" bindchange="onRuleGroup"><view class="diag-input diag-picker">{{ruleGroupName || '选择过滤规则组'}} ▾</view></picker></view>
+        <view wx:elif="{{!loadingTab}}" class="diag-rule-empty">暂无过滤规则组，请先在 MoviePilot 网页端「规则管理」中创建后再测试。</view>
+      </block>
       <view class="mp-btn {{testLoading ? 'disabled' : ''}}" bindtap="runTest">{{testLoading ? '测试中…' : '开始测试'}}</view>
       <view wx:if="{{testResult}}" class="mp-glass diag-test-result">{{testResult}}</view>
     </view>

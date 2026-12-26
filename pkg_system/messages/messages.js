@@ -53,7 +53,7 @@ Page({
   openItem(e) {
     const item = e.currentTarget.dataset.item; if (!item) return;
     this.markRead(item);
-    wx.showModal({ title: item.title, content: (item.text || item.mtype).slice(0, 1600), showCancel: !!item.text, cancelText: '关闭', confirmText: '复制内容', success: (r) => { if (r.confirm) wx.setClipboardData({ data: item.title + '\n' + (item.text || '') }); } });
+    wx.showModal({ title: item.title, content: (item.text || item.mtype).slice(0, 1600), showCancel: !!item.text, cancelText: '关闭', confirmText: item.text ? '复制内容' : '知道了', success: (r) => { if (r.confirm && item.text) wx.setClipboardData({ data: item.title + '\n' + item.text }); } });
   },
   markAllRead() {
     const ids = (this.data.all || []).map((x) => String(x.id)); saveRead(ids);

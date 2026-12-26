@@ -54,7 +54,7 @@
     </view>
   </block>
 
-  <view class="mine-foot"><view class="mine-module-link" bindtap="openModules">自定义我的页模块</view><view class="mine-version">MoviePilot 小程序 3.8.4</view></view>
+  <view class="mine-foot"><view class="mine-module-link" bindtap="openModules">自定义我的页模块</view><view class="mine-version">MoviePilot 小程序 3.8.5</view></view>
 
   <view wx:if="{{passwordOpen}}" class="sheet-mask" bindtap="closePassword" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">

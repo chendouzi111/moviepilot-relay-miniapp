@@ -101,36 +101,15 @@ Page({
     const site = this.data.sites[this.data.siteIdx] || {};
     const siteIds = site && site.id ? [site.id] : [];
     this.setData({ loading: true, error: '', tab: 'resource' });
-    let items = reset ? [] : this.data.allResources.slice();
-    let parser;
-    let gotEnd = false;
-    const finish = () => {
-      if (gotEnd) return; gotEnd = true;
+    const prev = reset ? [] : this.data.allResources.slice();
+    const params = { keyword: kw, page, count: 30 };
+    if (siteIds.length) params.sites = siteIds.join(',');
+    return api.get('/api/v1/search/title', params, { timeout: 120000 }).then((data) => {
+      const arr = listOf(data).map((ctx, i) => resourceItem(ctx, prev.length + i));
+      const items = reset ? arr : prev.concat(arr);
       this.setData({ page: page + 1, loading: false });
       this.applyResourceView(items);
-    };
-    parser = sse.createParser({
-      onMessage: (ev) => {
-        const batch = (ev && (ev.items || ev.results || ev.data)) || [];
-        if (Array.isArray(batch)) batch.forEach((ctx) => { items.push(resourceItem(ctx, items.length)); });
-        this.applyResourceView(items);
-      }
-    });
-    const q = 'keyword=' + encodeURIComponent(kw) + '&page=' + page + '&manual_paging=' + (page > 0 ? 'true' : 'false') + (siteIds.length ? '&sites=' + siteIds.join(',') : '');
-    api.stream({ url: '/api/v1/search/title/stream?' + q, method: 'GET', timeout: 180000 }, {
-      onStart: () => {},
-      onChunk: (bytes) => { try { parser.feed(bytes); } catch (e) { /* ignore */ } },
-      onEnd: () => { try { parser.end(); } catch (e) { /* ignore */ } finish(); },
-      onFail: (err) => {
-        try { parser.end(); } catch (e) { /* ignore */ }
-        if (items.length) { this.applyResourceView(items); this.setData({ loading: false }); return; }
-        api.get('/api/v1/search/title', { keyword: kw, page, count: 30 }).then((data) => {
-          const arr = listOf(data).map(resourceItem);
-          this.applyResourceView(arr);
-          this.setData({ loading: false, page: page + 1 });
-        }).catch(() => this.setData({ loading: false, error: (err && err.message) || '资源搜索失败' }));
-      }
-    });
+    }).catch((err) => this.setData({ loading: false, error: (err && err.message) || '资源搜索失败' }));
   },
   applyResourceView(all) {
     const f = this.data.resFilter;

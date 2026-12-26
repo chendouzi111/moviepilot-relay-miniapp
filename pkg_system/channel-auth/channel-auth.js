@@ -41,7 +41,7 @@ Page({
     const id = e.currentTarget.dataset.id; const status = e.currentTarget.dataset.status;
     const item = this.data.items.filter((x) => String(x.id) === String(id))[0]; if (!item) return;
     const body = { status, role: item.role || 'member', scopes: item.scopes || [] };
-    api.put('/api/v1/authorization/' + encodeURIComponent(id), body).then(() => { mp.toast(status === 'approved' ? '已授权' : '已停用'); this.load(); })
+    api.put('/api/v1/authorization/' + encodeURIComponent(id), body).then(() => { mp.toast(status === 'approved' ? '已授权' : (status === 'rejected' ? '已拒绝' : '已停用')); this.load(); })
       .catch((err) => mp.toast((err && err.message) || '操作失败'));
   },
   detail(e) {

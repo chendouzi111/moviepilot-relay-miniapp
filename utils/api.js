@@ -13,19 +13,25 @@ function toLogin() {
   wx.reLaunch({ url: '/pages/login/login' });
 }
 
-function handleResponse(statusCode, body, resolve, reject) {
+function handleResponse(statusCode, body, resolve, reject, opts) {
   if (statusCode === 401) {
+    const detail = body && (body.message || body.detail || '');
+    const resourceErr = /resource token|resource_token|资源令牌|资源Cookie/i.test(String(detail || ''));
+    if ((opts && opts.noAuthRedirect) || resourceErr) {
+      const e = new Error(resourceErr ? '该接口需要 MoviePilot 网页端资源登录态，请更新插件后重试' : '当前接口需要网页端资源登录态，请更新插件后重试');
+      e.statusCode = statusCode; reject(e); return;
+    }
     toLogin();
-    reject(new Error('登录已过期，请重新登录'));
+    const e = new Error('登录已过期，请重新登录'); e.statusCode = statusCode; reject(e);
     return;
   }
   if (statusCode >= 400) {
     const msg = (body && (body.message || (body.detail && (body.detail.message || body.detail)))) || ('请求失败（' + statusCode + '）');
-    reject(new Error(typeof msg === 'string' ? msg : '请求失败'));
+    const e = new Error(typeof msg === 'string' ? msg : '请求失败'); e.statusCode = statusCode; reject(e);
     return;
   }
   if (body && body.success === false) {
-    reject(new Error(body.message || '请求失败'));
+    const e = new Error(body.message || '请求失败'); e.statusCode = statusCode; reject(e);
     return;
   }
   if (body && typeof body === 'object' && Object.prototype.hasOwnProperty.call(body, 'data')) {
@@ -88,8 +94,8 @@ function rawRequest(options) {
   });
 }
 
-function unwrap(res) {
-  return new Promise((resolve, reject) => handleResponse(res.statusCode, res.body, resolve, reject));
+function unwrap(res, opts) {
+  return new Promise((resolve, reject) => handleResponse(res.statusCode, res.body, resolve, reject, opts));
 }
 
 function request(options) {
@@ -103,9 +109,9 @@ function request(options) {
       hasExplicitPlugin = !!(site && site.plugin_id);
     } catch (e) { hasExplicitPlugin = false; }
     if (res.statusCode === 404 && alt && !hasExplicitPlugin) {
-      return rawRequest(Object.assign({}, opts, { url: alt })).then(unwrap);
+      return rawRequest(Object.assign({}, opts, { url: alt })).then((r) => unwrap(r, opts));
     }
-    return unwrap(res);
+    return unwrap(res, opts);
   });
 }
 
@@ -115,6 +121,7 @@ function requestRaw(options) {
   if (relay.isRelayMode() && relay.currentSite() && auth.getToken()) {
     return relay.requestRaw(opts).then((res) => {
       if (res.statusCode === 401) {
+        if (opts.noAuthRedirect) { const e = new Error('请更新插件后重试'); e.statusCode = 401; throw e; }
         toLogin();
         throw new Error('登录已过期，请重新登录');
       }

@@ -23,7 +23,7 @@ function norm(x, i, traffic, stats) {
 Page({
   data: { night: true, theme: 'night', mpStyle: '', loading: true, error: '', items: [], all: [], keyword: '', testing: '', busy: '' },
   onLoad() { mp.applyPage(this); this.load(); },
-  onShow() { mp.applyPage(this); },
+  onShow() { mp.applyPage(this); if (!this.data.loading) this.load(); },
   onPullDownRefresh() { this.load().then(() => wx.stopPullDownRefresh()); },
   back() { wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/more/more' }) }); },
   onInput(e) {

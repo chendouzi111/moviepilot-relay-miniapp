@@ -7,7 +7,7 @@ Page({
     keyword: ''
   },
   onLoad() { mp.applyPage(this); this.load(); },
-  onShow() { mp.applyPage(this); },
+  onShow() { mp.applyPage(this); if (!this.data.loading) this.load(); },
   onPullDownRefresh() { this.load().then(() => wx.stopPullDownRefresh()); },
   back() { wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/more/more' }) }); },
   onTab(e) { const tab = e.currentTarget.dataset.tab; if (tab === this.data.tab) return; this.setData({ tab }); this.load(); },

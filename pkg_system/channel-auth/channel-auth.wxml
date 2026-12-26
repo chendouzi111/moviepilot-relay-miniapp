@@ -14,6 +14,7 @@
       <view class="ca-scopes">权限：{{item.scopesText}}</view>
       <view class="ca-actions">
         <view wx:if="{{item.pending}}" class="mp-btn small" catchtap="setStatus" data-id="{{item.id}}" data-status="approved">允许</view>
+        <view wx:if="{{item.pending}}" class="mp-btn small ghost" catchtap="setStatus" data-id="{{item.id}}" data-status="rejected">拒绝</view>
         <view wx:if="{{item.approved}}" class="mp-btn small ghost" catchtap="setStatus" data-id="{{item.id}}" data-status="disabled">停用</view>
         <view wx:if="{{!item.approved && !item.pending}}" class="mp-btn small ghost" catchtap="setStatus" data-id="{{item.id}}" data-status="approved">恢复授权</view>
       </view>

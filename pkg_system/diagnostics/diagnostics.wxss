@@ -30,3 +30,6 @@
 .diag-test-result { margin-top: 16rpx; padding: 20rpx; font-size: 23rpx; line-height: 1.7; color: var(--mp-text-2); white-space: pre-wrap; }
 .diag-sub-title { padding: 8rpx 28rpx 12rpx; font-size: 23rpx; font-weight: 650; color: var(--mp-text-2); }
 .diag-status { font-size: 21rpx; color: var(--mp-accent); }
+.diag-rule-pick { margin-top: 12rpx; }
+.diag-picker { display: flex; align-items: center; justify-content: space-between; }
+.diag-rule-empty { margin-top: 12rpx; padding: 16rpx 18rpx; border-radius: 16rpx; font-size: 21rpx; line-height: 1.5; color: var(--mp-text-3); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
