@@ -68,7 +68,7 @@
       </view>
     </view>
   </block>
-  <view wx:if="{{dlSheet.show}}" class="sheet-mask" bindtap="closeDownload">
+  <view wx:if="{{dlSheet.show}}" class="sheet-mask" bindtap="closeDownload" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">添加下载</view><view class="sheet-close" bindtap="closeDownload">×</view></view>
       <view class="sheet-item-title">{{dlSheet.item.title}}</view>

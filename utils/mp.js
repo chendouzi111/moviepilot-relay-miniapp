@@ -29,6 +29,7 @@ function buildMpStyle(night, accent) {
     '--mp-card-2:' + (night ? 'rgba(255,255,255,.11)' : 'rgba(255,255,255,.86)'),
     '--mp-line:' + (night ? 'rgba(255,255,255,.12)' : 'rgba(28,26,36,.10)'),
     '--mp-panel:' + (night ? 'rgba(18,20,29,.72)' : 'rgba(255,255,255,.76)'),
+    '--mp-sheet-bg:' + (night ? '#1B1D28' : '#FFFFFF'),
     '--mp-nav:' + (night ? 'rgba(24,26,38,.72)' : 'rgba(255,255,255,.72)'),
     '--mp-shadow:' + (night ? '0 12rpx 40rpx rgba(0,0,0,.28)' : '0 8rpx 28rpx rgba(30,24,60,.10)'),
     '--mp-hero-fade:' + (night ? '#151724' : '#F0EDFC')

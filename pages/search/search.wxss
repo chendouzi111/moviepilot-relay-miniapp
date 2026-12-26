@@ -35,8 +35,8 @@
 .res-chip { padding: 6rpx 16rpx; border-radius: 999rpx; font-size: 21rpx; color: var(--mp-text-2); background: var(--mp-card); border: 1rpx solid var(--mp-line); }
 .res-chip.active { background: var(--mp-accent); color: #fff; border-color: transparent; }
 .resource-free { padding: 2rpx 10rpx; border-radius: 999rpx; font-size: 18rpx; color: #7CE2B1; background: rgba(61,199,143,.15); }
-.sheet-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 90; background: rgba(0,0,0,.5); display: flex; flex-direction: column; justify-content: flex-end; }
-.sheet-panel { border-radius: 32rpx 32rpx 0 0; background: var(--mp-bg, #151724); border-top: 1rpx solid var(--mp-line); padding: 24rpx 28rpx 46rpx; }
+.sheet-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 1000; background: rgba(0,0,0,.5); display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet-panel { border-radius: 32rpx 32rpx 0 0; background: var(--mp-sheet-bg, #1B1D28); border-top: 1rpx solid var(--mp-line); padding: 24rpx 28rpx 46rpx; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
 .sheet-title { font-size: 30rpx; font-weight: 750; color: var(--mp-text); }
 .sheet-close { font-size: 44rpx; color: var(--mp-text-3); padding: 0 10rpx; }

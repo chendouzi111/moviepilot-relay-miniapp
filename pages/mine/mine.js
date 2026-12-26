@@ -48,7 +48,12 @@ Page({
     if (openSheet !== false) patch.moduleSheet = { show: true, items: ordered.map((m) => ({ id: m.id, title: m.title, visible: !prefs.hidden[m.id] })) };
     this.setData(patch);
   },
-  openModules() { if (this.data.moduleSheet.show) { this.setData({ 'moduleSheet.show': false }); return; } this.applyModules(true); },
+  openModules() {
+    if (this.data.moduleSheet.show) { this.setData({ 'moduleSheet.show': false }); return; }
+    const prefs = this.loadPrefs(); const map = {}; MODULES.forEach((m) => { map[m.id] = m; });
+    const ordered = []; prefs.order.forEach((id) => { if (map[id] && ordered.indexOf(map[id]) < 0) ordered.push(map[id]); }); MODULES.forEach((m) => { if (ordered.indexOf(m) < 0) ordered.push(m); });
+    this.setData({ moduleSheet: { show: true, items: ordered.map((m) => ({ id: m.id, title: m.title, visible: !prefs.hidden[m.id] })) } });
+  },
   closeModules() { this.setData({ 'moduleSheet.show': false }); },
   noop() {},
   toggleModule(e) {

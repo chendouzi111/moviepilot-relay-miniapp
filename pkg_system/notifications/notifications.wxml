@@ -19,7 +19,7 @@
       </view>
     </view>
   </view>
-  <view wx:if="{{sheet.show}}" class="sheet-mask" bindtap="closeSheet">
+  <view wx:if="{{sheet.show}}" class="sheet-mask" bindtap="closeSheet" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">{{sheet.title}}</view><view class="sheet-close" bindtap="closeSheet">×</view></view>
       <textarea class="sheet-textarea" value="{{sheet.text}}" maxlength="{{-1}}" bindinput="onSheetInput" />

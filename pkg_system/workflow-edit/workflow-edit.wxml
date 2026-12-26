@@ -48,7 +48,7 @@
     </view>
   </view>
 
-  <view wx:if="{{actionSheet.show}}" class="sheet-mask" bindtap="closeActionSheet">
+  <view wx:if="{{actionSheet.show}}" class="sheet-mask" bindtap="closeActionSheet" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">编辑节点</view><view class="sheet-close" bindtap="closeActionSheet">×</view></view>
       <view class="wfe-field"><text class="wfe-label">名称</text><input class="wfe-input" value="{{actionSheet.name}}" bindinput="onActionName" /></view>
@@ -58,7 +58,7 @@
       <view class="mp-btn sheet-confirm" bindtap="saveActionSheet">保存节点</view>
     </view>
   </view>
-  <view wx:if="{{flowSheet.show}}" class="sheet-mask" bindtap="closeFlowSheet">
+  <view wx:if="{{flowSheet.show}}" class="sheet-mask" bindtap="closeFlowSheet" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">新增连线</view><view class="sheet-close" bindtap="closeFlowSheet">×</view></view>
       <view class="wfe-field"><text class="wfe-label">起点</text><picker range="{{actions}}" range-key="name" value="{{flowSheet.sourceIdx}}" bindchange="onFlowSource"><view class="wfe-picker">{{actions[flowSheet.sourceIdx].name}} ▾</view></picker></view>

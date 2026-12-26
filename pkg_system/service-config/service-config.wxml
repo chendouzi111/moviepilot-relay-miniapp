@@ -19,7 +19,7 @@
       </view>
     </view>
   </view>
-  <view wx:if="{{sheet.show}}" class="sheet-mask" bindtap="closeSheet">
+  <view wx:if="{{sheet.show}}" class="sheet-mask" bindtap="closeSheet" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">{{sheet.title}}</view><view class="sheet-close" bindtap="closeSheet">×</view></view>
       <view wx:if="{{sheet.isNew && templates.length > 1}}" class="sheet-row"><text class="sheet-label">模板</text><picker range="{{templates}}" range-key="label" bindchange="onTemplate"><view class="sheet-picker">{{templates[typeIdx].label}} ▾</view></picker></view>

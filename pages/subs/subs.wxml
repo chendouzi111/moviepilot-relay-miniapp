@@ -40,7 +40,7 @@
       </view>
     </view>
   </view>
-  <view wx:if="{{filesSheet.show}}" class="sheet-mask" bindtap="closeFiles">
+  <view wx:if="{{filesSheet.show}}" class="sheet-mask" bindtap="closeFiles" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">{{filesSheet.title}} · 文件</view><view class="sheet-close" bindtap="closeFiles">×</view></view>
       <view wx:if="{{filesSheet.loading}}" class="mp-loading">正在加载文件…</view>

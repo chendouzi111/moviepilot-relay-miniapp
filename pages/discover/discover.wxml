@@ -50,7 +50,7 @@
     </view>
     <view class="discover-foot">MoviePilot · 你的私人媒体中心</view>
   </block>
-  <view wx:if="{{moduleSheet.show}}" class="sheet-mask" bindtap="closeModules">
+  <view wx:if="{{moduleSheet.show}}" class="sheet-mask" bindtap="closeModules" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">发现页模块</view><view class="sheet-close" bindtap="closeModules">×</view></view>
       <view class="mod-tip">调整模块顺序与显示状态（仅影响本机显示）</view>

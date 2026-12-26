@@ -22,7 +22,7 @@ Page({
       ] },
       { title: '关于', items: [
         { title: 'MoviePilot 小程序', desc: '公共版 · 无播放 · 无上传', url: '' },
-        { title: '当前版本', desc: '3.8.1 · Relay 端到端加密', url: '' }
+        { title: '当前版本', desc: '3.8.2 · Relay 端到端加密', url: '' }
       ] }
     ]
   },
