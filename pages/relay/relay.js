@@ -337,7 +337,7 @@ Page({
   },
 
   onGoLogin() {
-    if (auth.getToken()) wx.reLaunch({ url: '/pages/discover/discover' });
+    if (auth.getToken()) wx.switchTab({ url: '/pages/discover/discover' });
     else wx.reLaunch({ url: '/pages/login/login' });
   },
 

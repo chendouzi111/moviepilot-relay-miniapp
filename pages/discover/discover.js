@@ -1,6 +1,10 @@
 const api = require('../../utils/api');
+const auth = require('../../utils/auth');
+const relay = require('../../utils/relay');
 const fmt = require('../../utils/format');
 const mp = require('../../utils/mp');
+
+const CACHE_PREFIX = 'mp_discover_cache_v2_';
 
 function arrOf(data) {
   if (Array.isArray(data)) return data;
@@ -16,20 +20,35 @@ function genresText(item) {
   if (typeof g === 'string') return g;
   return '';
 }
-function mediaCard(item) {
+function slimMedia(item) {
   const m = fmt.normalizeMedia(item);
-  m.initial = (m.title || '?').slice(0, 1);
-  m.metaText = [m.year, m.type, m.vote ? ('★ ' + Number(m.vote).toFixed(1)) : ''].filter(Boolean).join(' · ');
-  m.voteText = m.vote ? Number(m.vote).toFixed(1) : '';
-  m.key = [m.media_source, m.media_id, m.type].join(':');
-  return m;
+  const title = m.title || '未命名';
+  const overview = String(m.overview || '').replace(/\s+/g, ' ').slice(0, 110);
+  return {
+    media_source: m.media_source,
+    media_id: m.media_id,
+    title,
+    year: m.year,
+    type: m.type,
+    type_name: m.type_name,
+    poster: m.poster,
+    backdrop: m.backdrop,
+    overview,
+    vote: m.vote,
+    release_date: m.release_date,
+    genresText: genresText(item),
+    initial: title.slice(0, 1),
+    metaText: [m.year, m.type, m.vote ? ('★ ' + Number(m.vote).toFixed(1)) : ''].filter(Boolean).join(' · '),
+    voteText: m.vote ? Number(m.vote).toFixed(1) : '',
+    key: [m.media_source, m.media_id, m.type].join(':')
+  };
 }
 function heroItem(item) {
-  const m = mediaCard(item);
-  m.genresText = genresText(item);
+  const m = slimMedia(item);
   m.metaLine = [m.genresText, m.release_date].filter(Boolean).join(' · ');
   return m;
 }
+function safe(p) { return p.catch(() => []); }
 
 Page({
   data: {
@@ -41,6 +60,9 @@ Page({
 
   onLoad() {
     mp.applyPage(this);
+    this._data = { trend: [], douban: [], subs: [], plugins: [] };
+    this._coreDone = false;
+    this._allDone = false;
     this.load();
   },
   onShow() {
@@ -52,6 +74,43 @@ Page({
   },
   onHeroChange(e) { const idx = Number(e.detail.current) || 0; this.setData({ heroIndex: idx, currentHero: this.data.hero[idx] || {} }); },
   openSearch() { wx.navigateTo({ url: '/pages/search/search' }); },
+  cacheKey() {
+    let scope = 'local';
+    try {
+      if (relay.isRelayMode()) {
+        const site = relay.currentSite();
+        scope = (site && site.site_id) || 'relay';
+      }
+    } catch (e) { scope = 'local'; }
+    const user = auth.getUser() || {};
+    return CACHE_PREFIX + scope + '_' + (user.user_name || 'user');
+  },
+  readCache() {
+    try {
+      const raw = wx.getStorageSync(this.cacheKey());
+      if (!raw) return null;
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!data || !Array.isArray(data.sections) || !Array.isArray(data.hero)) return null;
+      return data;
+    } catch (e) { return null; }
+  },
+  saveCache(hero, sections) {
+    if (this._cacheTimer) clearTimeout(this._cacheTimer);
+    this._cacheTimer = setTimeout(() => {
+      try {
+        const payload = JSON.stringify({ hero: hero || [], sections: sections || [], t: Date.now() });
+        if (payload.length < 240000) wx.setStorageSync(this.cacheKey(), payload);
+      } catch (e) { /* ignore cache write failure */ }
+    }, 80);
+  },
+  applyCache() {
+    const cache = this.readCache();
+    if (!cache || (!cache.sections.length && !cache.hero.length)) return false;
+    const hero = cache.hero || [];
+    this.applyModules(cache.sections || []);
+    this.setData({ hero, heroIndex: 0, currentHero: hero[0] || {}, loading: false, error: '' });
+    return true;
+  },
   loadModulePrefs() {
     try {
       const p = JSON.parse(wx.getStorageSync('mp_discover_modules') || '{}');
@@ -98,40 +157,68 @@ Page({
     mp.openDetail(item);
   },
 
+  renderFromState(forceDone) {
+    const d = this._data || { trend: [], douban: [], subs: [], plugins: [] };
+    const trend = d.trend || []; const douban = d.douban || []; const subs = d.subs || [];
+    const heroSrc = (trend.length ? trend : douban).filter((x) => x && (x.backdrop_path || x.backdrop || x.poster_path || x.poster)).slice(0, 6);
+    const hero = heroSrc.map(heroItem);
+    const sections = [];
+    if (trend.length) sections.push({ id: 'trend', title: '热门趋势', items: trend.slice(0, 12).map(slimMedia) });
+    if (douban.length) sections.push({ id: 'douban', title: '豆瓣热映', items: douban.slice(0, 12).map(slimMedia) });
+    if (subs.length) sections.push({ id: 'subs', title: '我的订阅', items: subs.slice(0, 12).map(slimMedia) });
+    (d.plugins || []).forEach((p) => { sections.push({ id: p.id, title: p.title, items: p.items.slice(0, 12).map(slimMedia) }); });
+    if (!sections.length && !hero.length && ((this.data.sections || []).length || (this.data.hero || []).length)) {
+      // 已有缓存/旧内容时，某次刷新失败不清空首屏
+      this.setData({ loading: false });
+      return;
+    }
+    const ready = this._coreDone || sections.length > 0 || hero.length > 0;
+    if (!ready && !forceDone) return;
+    this.applyModules(sections);
+    this.setData({ hero, heroIndex: 0, currentHero: hero[0] || {}, loading: false, error: sections.length || hero.length ? '' : '加载失败，下拉重试' });
+    if (sections.length || hero.length) this.saveCache(hero, sections);
+  },
+
   load() {
-    this.setData({ loading: true, error: '' });
-    const safe = (p) => p.catch(() => []);
-    return Promise.all([
-      safe(api.get('/api/v1/recommend/tmdb_trending')),
-      safe(api.get('/api/v1/recommend/douban_showing')),
-      safe(api.get('/api/v1/recommend/source')),
-      safe(api.get('/api/v1/subscribe/', { page: 1, count: 12 }))
-    ]).then((res) => {
-      const trend = arrOf(res[0]);
-      const douban = arrOf(res[1]);
-      const sources = arrOf(res[2]);
-      const subs = arrOf(res[3]);
-      const heroSrc = (trend.length ? trend : douban).filter((x) => x && (x.backdrop_path || x.backdrop || x.poster_path)).slice(0, 6);
-      const hero = heroSrc.map(heroItem);
-      const sections = [];
-      if (trend.length) sections.push({ id: 'trend', title: '热门趋势', items: trend.slice(0, 12).map(mediaCard) });
-      if (douban.length) sections.push({ id: 'douban', title: '豆瓣热映', items: douban.slice(0, 12).map(mediaCard) });
-      if (subs.length) sections.push({ id: 'subs', title: '我的订阅', items: subs.slice(0, 12).map(mediaCard) });
-      const pluginSources = sources.filter((s) => s && s.api_path).slice(0, 2);
+    const hadCache = this.applyCache();
+    if (!hadCache) this.setData({ loading: true, error: '' });
+    this._data = { trend: [], douban: [], subs: [], plugins: [] };
+    this._coreDone = false;
+    this._allDone = false;
+    const trendP = safe(api.get('/api/v1/recommend/tmdb_trending'));
+    const doubanP = safe(api.get('/api/v1/recommend/douban_showing'));
+    const subsP = safe(api.get('/api/v1/subscribe/', { page: 1, count: 12 }));
+    const sourceP = safe(api.get('/api/v1/recommend/source'));
+
+    // 第一阶段：热门/豆瓣返回就立即渲染首屏，不再等待订阅、插件源
+    Promise.all([trendP, doubanP]).then((res) => {
+      this._data.trend = arrOf(res[0]);
+      this._data.douban = arrOf(res[1]);
+      this._coreDone = true;
+      this.renderFromState(!hadCache);
+    });
+
+    // 第二阶段：我的订阅、插件推荐源各自返回后增量补上
+    subsP.then((data) => { this._data.subs = arrOf(data); this.renderFromState(false); });
+    sourceP.then((data) => {
+      const sources = arrOf(data).filter((s) => s && s.api_path).slice(0, 2);
+      if (!sources.length) return;
       const quote = (p) => p.split('?')[0].split('/').map(encodeURIComponent).join('/') + (p.indexOf('?') >= 0 ? '?' + p.split('?').slice(1).join('?') : '');
-      const pluginPromise = pluginSources.length
-        ? Promise.all(pluginSources.map((s) => safe(api.get('/api/v1/' + quote(s.api_path)))))
-        : Promise.resolve([]);
-      return pluginPromise.then((pluginData) => {
-        pluginData.forEach((data, idx) => {
-          const list = arrOf(data);
-          if (list.length) sections.push({ id: 'src' + idx, title: pluginSources[idx].name || '推荐', items: list.slice(0, 12).map(mediaCard) });
+      return Promise.all(sources.map((s) => safe(api.get('/api/v1/' + quote(s.api_path))))).then((pluginData) => {
+        const plugins = [];
+        pluginData.forEach((pd, idx) => {
+          const list = arrOf(pd);
+          if (list.length) plugins.push({ id: 'src' + idx, title: sources[idx].name || '推荐', items: list });
         });
-        this.applyModules(sections);
-        this.setData({ hero, heroIndex: 0, currentHero: hero[0] || {}, loading: false });
+        this._data.plugins = plugins;
+        this.renderFromState(false);
       });
-    }).catch((err) => {
-      this.setData({ loading: false, error: (err && err.message) || '加载失败' });
-    }).then(() => { wx.stopPullDownRefresh(); });
+    }).catch(() => {});
+
+    return Promise.all([trendP, doubanP, subsP, sourceP]).then(() => {
+      this._allDone = true;
+      this.renderFromState(true);
+      wx.stopPullDownRefresh();
+    }).catch(() => { wx.stopPullDownRefresh(); });
   }
 });

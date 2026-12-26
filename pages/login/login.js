@@ -38,12 +38,12 @@ Page({
       }
       this.setData({ relaySite: site.name || site.site_id });
       if (auth.getToken()) {
-        wx.reLaunch({ url: '/pages/discover/discover' });
+        wx.switchTab({ url: '/pages/discover/discover' });
         return;
       }
     } else if (auth.getToken()) {
       // 已有登录态时直接进入聊天页
-      wx.reLaunch({ url: '/pages/discover/discover' });
+      wx.switchTab({ url: '/pages/discover/discover' });
       return;
     }
     this.restoreRemembered();
@@ -122,7 +122,7 @@ Page({
       else auth.setAuth(body.access_token, user);
       if (this.data.remember) this.rememberCredentials(username, password);
       else this.clearRemembered();
-      wx.reLaunch({ url: '/pages/discover/discover' });
+      wx.switchTab({ url: '/pages/discover/discover' });
       return;
     }
     const mfa = body.data && Array.isArray(body.data.mfa_methods) ? body.data.mfa_methods : null;
