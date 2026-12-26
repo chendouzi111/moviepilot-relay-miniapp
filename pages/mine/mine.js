@@ -36,6 +36,7 @@ Page({
   onShow() {
     mp.applyPage(this);
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().setData({ selected: 2 });
+    this.applyModules(false);
     this.load();
   },
   onPullDownRefresh() { this.load().then(() => wx.stopPullDownRefresh()); },
@@ -48,12 +49,7 @@ Page({
     if (openSheet !== false) patch.moduleSheet = { show: true, items: ordered.map((m) => ({ id: m.id, title: m.title, visible: !prefs.hidden[m.id] })) };
     this.setData(patch);
   },
-  openModules() {
-    if (this.data.moduleSheet.show) { this.setData({ 'moduleSheet.show': false }); return; }
-    const prefs = this.loadPrefs(); const map = {}; MODULES.forEach((m) => { map[m.id] = m; });
-    const ordered = []; prefs.order.forEach((id) => { if (map[id] && ordered.indexOf(map[id]) < 0) ordered.push(map[id]); }); MODULES.forEach((m) => { if (ordered.indexOf(m) < 0) ordered.push(m); });
-    this.setData({ moduleSheet: { show: true, items: ordered.map((m) => ({ id: m.id, title: m.title, visible: !prefs.hidden[m.id] })) } });
-  },
+  openModules() { wx.navigateTo({ url: '/pkg_manage/mine-modules/mine-modules' }); },
   closeModules() { this.setData({ 'moduleSheet.show': false }); },
   noop() {},
   toggleModule(e) {

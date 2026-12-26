@@ -54,15 +54,8 @@
     </view>
   </block>
 
-  <view class="mine-foot"><view class="mine-module-link" bindtap="openModules">自定义我的页模块</view><view class="mine-version">MoviePilot 小程序 3.8.2</view></view>
+  <view class="mine-foot"><view class="mine-module-link" bindtap="openModules">自定义我的页模块</view><view class="mine-version">MoviePilot 小程序 3.8.3</view></view>
 
-  <view wx:if="{{moduleSheet.show}}" class="sheet-mask" bindtap="closeModules" catchtouchmove="noop">
-    <view class="sheet-panel" catchtap="noop">
-      <view class="sheet-head"><view class="sheet-title">我的页模块</view><view class="sheet-close" bindtap="closeModules">×</view></view>
-      <view class="mine-sheet-tip">调整模块顺序与显示状态（仅影响本机）</view>
-      <view wx:for="{{moduleSheet.items}}" wx:key="id" class="mine-mod-row"><text class="mine-mod-name">{{item.title}}</text><view class="mine-mod-actions"><view class="mine-mod-btn" data-id="{{item.id}}" data-dir="-1" bindtap="moveModule">↑</view><view class="mine-mod-btn" data-id="{{item.id}}" data-dir="1" bindtap="moveModule">↓</view><view class="mine-mod-btn {{item.visible ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleModule">{{item.visible ? '显示' : '隐藏'}}</view></view></view>
-    </view>
-  </view>
   <view wx:if="{{passwordOpen}}" class="sheet-mask" bindtap="closePassword" catchtouchmove="noop">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-head"><view class="sheet-title">修改密码</view><view class="sheet-close" bindtap="closePassword">×</view></view>
